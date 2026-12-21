@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cazarratas — bocetos de interfaz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1a1220; --parch:#e9dcb8; --parch2:#d6c393; --wood:#5a3822; --wood2:#3d2616; --gold:#e8b923; --blood:#9e2a35; --stone:#4d4853; --stone2:#36323c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#0f0c14; color:var(--parch); font-family:'VT323', 'Courier New', monospace; font-size:20px; line-height:1.2; }
+  header, section { max-width:1180px; margin:auto; padding:0 28px; }
+  header { padding-top:26px; }
+  h1 { font-family:'Pixelify Sans', monospace; font-size:42px; margin:0; color:var(--gold); text-shadow:3px 3px 0 var(--blood), 6px 6px 0 #000; }
+  .intro { color:#c9bc98; max-width:80ch; }
+  section { margin:40px auto 10px; }
+  section > h2 { font-family:'Pixelify Sans', monospace; font-size:30px; color:var(--gold); margin:0; }
+  section > p { color:#a89d82; margin:4px 0 12px; max-width:90ch; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; display:block; width:100%; }
+  a { color:var(--gold); }
+
+  /* piezas comunes */
+  .pixbox { border:4px solid var(--ink); box-shadow: inset 0 0 0 3px rgba(255,255,255,.08), 4px 4px 0 #000; }
+  .parch { background:var(--parch); color:var(--ink); }
+  .wood { background: repeating-linear-gradient(0deg, var(--wood) 0 6px, #4f3019 6px 8px); color:var(--parch); }
+  .stone { background: var(--stone); background-image: linear-gradient(var(--stone2) 2px, transparent 2px), linear-gradient(90deg, var(--stone2) 2px, transparent 2px); background-size: 28px 14px; color:var(--parch); }
+  .title { font-family:'Pixelify Sans', monospace; }
+  .coin { display:inline-block; width:14px; height:14px; background:var(--gold); border:2px solid var(--ink); border-radius:0; box-shadow: inset -3px -3px 0 #b07d12; vertical-align:-1px; margin-right:4px; }
+  .btn { font-family:'VT323', monospace; font-size:19px; border:3px solid var(--ink); background:#c9a96e; color:var(--ink); padding:2px 8px; box-shadow: inset -3px -3px 0 #9c7c4a, inset 3px 3px 0 #ead6a4; cursor:pointer; }
+  .btn:active { box-shadow: inset 3px 3px 0 #9c7c4a; }
+  .btn[disabled] { filter: grayscale(.8) brightness(.8); cursor:not-allowed; }
+  .upg { display:grid; grid-template-columns:44px 1fr auto; gap:8px; align-items:center; padding:6px; border-bottom:2px dashed rgba(74,46,28,.35); }
+  .upg .ic { width:44px; height:44px; background:#cdbb8c; border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; }
+  .upg .ic canvas { width:auto; }
+  .upg b { font-family:'Pixelify Sans', monospace; font-weight:700; font-size:18px; display:block; }
+  .upg small { color:#5a4630; font-size:16px; }
+  .upg.locked { opacity:.45; }
+  .num { font-family:'Pixelify Sans', monospace; font-weight:700; }
+
+  /* A */
+  .mA { display:grid; grid-template-columns: 1fr 300px; grid-template-rows:auto 1fr auto; gap:0; }
+  .mA .top { grid-column:1/3; display:flex; gap:24px; align-items:center; padding:8px 14px; }
+  .mA .top .title { font-size:26px; color:var(--gold); margin-right:auto; text-shadow:2px 2px 0 #000; }
+  .mA .top .stat { font-size:22px; }
+  .mA .scene { border-right:4px solid var(--ink); background:#000; }
+  .mA .side { padding:8px; overflow:auto; }
+  .mA .side h3 { margin:2px 0 6px; font-family:'Pixelify Sans', monospace; text-align:center; border-bottom:3px solid var(--ink); padding-bottom:4px; }
+  .mA .log { grid-column:1/3; padding:6px 14px; font-size:18px; color:#d8c9a0; }
+
+  /* B */
+  .mB { position:relative; background:#000; }
+  .mB .hud { position:absolute; top:10px; left:12px; display:flex; gap:10px; pointer-events:none; }
+  .mB .hud > div { padding:4px 10px; font-size:24px; background:rgba(26,18,32,.78); border:3px solid var(--ink); color:var(--parch); }
+  .mB .hud .gold { color:var(--gold); }
+  .mB .bar { display:grid; grid-template-columns: auto 1fr auto; gap:16px; align-items:center; padding:10px 14px; border-top:4px solid var(--ink); }
+  .mB .slots { display:flex; gap:8px; }
+  .mB .slot { width:64px; height:64px; background:#2b1d12; border:3px solid var(--ink); box-shadow: inset 0 0 0 2px #7a5434; position:relative; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .mB .slot.on { box-shadow: inset 0 0 0 3px var(--gold); }
+  .mB .slot .k { position:absolute; top:0; left:3px; font-size:16px; color:var(--gold); }
+  .mB .slot .c { position:absolute; bottom:-2px; right:3px; font-size:15px; }
+  .mB .slot.locked canvas { filter: brightness(0) opacity(.5); }
+  .mB .slot canvas { width:auto; }
+  .prog { height:22px; border:3px solid var(--ink); background:#2b1d12; position:relative; }
+  .prog > i { position:absolute; inset:0 auto 0 0; background: repeating-linear-gradient(90deg, #6f8a4e 0 8px, #94b06a 8px 10px); }
+  .prog > span { position:absolute; inset:0; text-align:center; font-size:17px; line-height:16px; color:var(--parch); text-shadow:1px 1px 0 #000; }
+
+  /* C */
+  .mC { display:grid; grid-template-columns: 210px 1fr 280px; }
+  .mC .map { padding:10px; border-right:4px solid var(--ink); }
+  .mC .map h3, .mC .tabs-wrap h3 { margin:0 0 8px; font-family:'Pixelify Sans', monospace; color:var(--gold); text-shadow:2px 2px 0 #000; }
+  .dist { padding:8px; margin-bottom:8px; border:3px solid var(--ink); background:#2b1d12; cursor:pointer; }
+  .dist.on { background:var(--parch); color:var(--ink); }
+  .dist.lock { opacity:.5; cursor:default; }
+  .dist .n { font-family:'Pixelify Sans', monospace; font-size:18px; }
+  .dist .s { font-size:15px; }
+  .mC .center { display:flex; flex-direction:column; justify-content:space-between; background:#000; }
+  .mC .plague { display:flex; gap:10px; align-items:center; padding:6px 10px; background:#1a1220; }
+  .mC .plague .prog { flex:1; }
+  .mC .plague .prog > i { background: repeating-linear-gradient(90deg, #6f8a4e 0 6px, #475e30 6px 8px); }
+  .mC .tabs-wrap { border-left:4px solid var(--ink); padding:10px; display:flex; flex-direction:column; }
+  .tabs { display:flex; gap:4px; }
+  .tabs button { flex:1; font-family:'VT323', monospace; font-size:18px; border:3px solid var(--ink); border-bottom:none; background:#8a6a42; color:var(--ink); padding:4px 0; cursor:pointer; }
+  .tabs button.on { background:var(--parch); }
+  .tabpane { flex:1; padding:6px; border:3px solid var(--ink); }
+  .mC .foot { grid-column:1/4; display:flex; gap:28px; padding:6px 14px; border-top:4px solid var(--ink); font-size:20px; }
+
+  @media (max-width:900px) { .mA, .mC { grid-template-columns:1fr; } .mA .top, .mA .log, .mC .foot { grid-column:auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>CAZARRATAS · bocetos de interfaz</h1>
+  <p class="intro">Tres formas distintas de organizar la pantalla. En las tres <b>puedes clicar las ratas</b> para ver cómo se siente el golpe (es un boceto: los botones de mejora todavía no hacen nada, solo se encienden cuando te llega el dinero). <a href="index.html">← volver al arte conceptual</a></p>
+</header>
+
+<!-- ================= A ================= -->
+<section>
+  <h2>A · «La taberna»: clicker clásico</h2>
+  <p>Escena a la izquierda, tienda de mejoras fija a la derecha, contadores arriba. Es el diseño de casi todos los clickers: todo visible a la vez, fácil de leer. Pega con una partida en escritorio con la pestaña abierta.</p>
+  <div class="mA pixbox stone" id="A">
+    <div class="top wood">
+      <span class="title">Cazarratas</span>
+      <span class="stat"><span class="coin"></span><span class="num" data-coins>0</span></span>
+      <span class="stat">☠ <span class="num" data-kills>0</span> ratas</span>
+      <span class="stat">⏱ 0,0 /s</span>
+    </div>
+    <div class="scene"><canvas data-field></canvas></div>
+    <div class="side parch">
+      <h3>Gremio de cazarratas</h3>
+      <div data-shop></div>
+    </div>
+    <div class="log wood">📜 El alguacil paga una moneda por cada cola de rata. ¡A trabajar!</div>
+  </div>
+</section>
+
+<!-- ================= B ================= -->
+<section>
+  <h2>B · «La calle a pantalla completa»</h2>
+  <p>La ciudad ocupa todo; la interfaz se reduce a una barra de madera abajo con herramientas en ranuras (teclas 1-4), como un juego de acción. Más inmersivo; las mejoras irían en un menú aparte (botón «Gremio»). Encaja si el click y las herramientas activas son el centro del juego.</p>
+  <div class="mB pixbox" id="B">
+    <canvas data-field></canvas>
+    <div class="hud">
+      <div class="gold"><span class="coin"></span><span class="num" data-coins>0</span></div>
+      <div>☠ <span class="num" data-kills>0</span></div>
+    </div>
+    <div class="bar wood">
+      <div class="slots" data-slots></div>
+      <div>
+        <div style="font-size:17px;margin-bottom:3px">Arrabal de San Roque · limpieza del barrio</div>
+        <div class="prog"><i data-prog style="width:0%"></i><span data-progt>0 / 50 ratas</span></div>
+      </div>
+      <button class="btn">⚒ Gremio</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= C ================= -->
+<section>
+  <h2>C · «El libro de cuentas»: distritos y gestión</h2>
+  <p>Tres columnas: mapa de distritos a la izquierda (progresión por barrios), escena en el centro con un medidor de peste, y pestañas de Mejoras / Ayudantes / Logros a la derecha. Es el más «incremental»: prepara el terreno para cuando el juego se automatice y haya mucho que gestionar.</p>
+  <div class="mC pixbox stone" id="C">
+    <div class="map wood">
+      <h3>Ciudad</h3>
+      <div class="dist on"><div class="n">Arrabal</div><div class="s">Ratas comunes · 0 %</div></div>
+      <div class="dist lock"><div class="n">🔒 Mercado</div><div class="s">Requiere 500 monedas</div></div>
+      <div class="dist lock"><div class="n">🔒 Puerto</div><div class="s">Ratas de cloaca</div></div>
+      <div class="dist lock"><div class="n">🔒 Catedral</div><div class="s">Ratas de la peste</div></div>
+      <div class="dist lock"><div class="n">🔒 Castillo</div><div class="s">El Rey Rata</div></div>
+    </div>
+    <div class="center">
+      <canvas data-field></canvas>
+      <div class="plague"><span>☣ Peste</span><div class="prog"><i data-plague style="width:30%"></i><span>baja si cazas rápido</span></div></div>
+    </div>
+    <div class="tabs-wrap parch">
+      <div class="tabs"><button class="on">Mejoras</button><button>Ayudantes</button><button>Logros</button></div>
+      <div class="tabpane" data-shop></div>
+    </div>
+    <div class="foot wood">
+      <span><span class="coin"></span><span class="num" data-coins>0</span> monedas</span>
+      <span>☠ <span class="num" data-kills>0</span> ratas</span>
+      <span>⚔ 1 daño/clic</span>
+      <span style="margin-left:auto">⚙ Guardar · Opciones</span>
+    </div>
+  </div>
+</section>
+<div style="height:60px"></div>
+
+<script src="sprites.js"></script>
+<script>
+  const A = RatArt;
+  const SHOP = [
+    { obj: 'mazo', name: 'Mazo de roble', desc: '+1 daño por clic', cost: 10 },
+    { obj: 'gato', name: 'Gato callejero', desc: 'Caza 1 rata cada 5 s', cost: 50 },
+    { obj: 'trampa', name: 'Ratonera', desc: 'Atrapa ratas que pasan', cost: 150 },
+    { obj: 'queso', name: 'Cebo de queso', desc: 'Salen más ratas', cost: 400 },
+    { obj: 'veneno', name: 'Veneno', desc: 'Daño en área', cost: 1200, locked: true },
+    { obj: 'cazador', name: 'Aprendiz', desc: 'Un ayudante que clica por ti', cost: 5000, locked: true },
+  ];
+  function icon(key, box) {
+    const o = A.OBJ[key]; const cv = document.createElement('canvas');
+    const w = o.rows[0].length, h = o.rows.length; const sc = Math.max(1, Math.floor(box / Math.max(w, h)));
+    cv.width = w; cv.height = h; cv.style.width = (w * sc) + 'px'; cv.style.height = (h * sc) + 'px';
+    A.drawSprite(cv.getContext('2d'), o, 0, 0); return cv;
+  }
+  function shop(el) {
+    SHOP.forEach(s => {
+      const row = document.createElement('div'); row.className = 'upg' + (s.locked ? ' locked' : '');
+      const ic = document.createElement('div'); ic.className = 'ic'; ic.appendChild(icon(s.obj, 36)); row.appendChild(ic);
+      row.insertAdjacentHTML('beforeend', `<div><b>${s.locked ? '???' : s.name}</b><small>${s.locked ? 'Aún no descubierto' : s.desc}</small></div>
+        <button class="btn" data-cost="${s.cost}" disabled><span class="coin"></span>${s.cost}</button>`);
+      el.appendChild(row);
+    });
+  }
+
+  function mockup(id, fieldOpts, extra) {
+    const root = document.getElementById(id);
+    const st = { coins: 0, kills: 0 };
+    const upd = () => {
+      root.querySelectorAll('[data-coins]').forEach(e => e.textContent = st.coins);
+      root.querySelectorAll('[data-kills]').forEach(e => e.textContent = st.kills);
+      root.querySelectorAll('[data-cost]').forEach(b => b.disabled = st.coins < +b.dataset.cost || b.closest('.locked'));
+      extra && extra(root, st);
+    };
+    root.querySelectorAll('[data-shop]').forEach(shop);
+    new A.RatField(root.querySelector('[data-field]'), Object.assign({
+      onKill: (t, r) => { st.coins += r; st.kills++; upd(); }
+    }, fieldOpts));
+    upd();
+  }
+
+  mockup('A', { w: 320, h: 180, time: 'day', seed: 23, grates: [0.62] });
+
+  // B: escena panorámica más ancha
+  const slots = document.querySelector('#B [data-slots]');
+  [['mazo', 1, '', true], ['trampa', 2, '150'], ['gato', 3, '50'], ['veneno', 4, '1200']].forEach(([k, n, c, on], i) => {
+    const s = document.createElement('div'); s.className = 'slot' + (on ? ' on' : '') + (i === 3 ? ' locked' : '');
+    s.appendChild(icon(k, 44)); s.insertAdjacentHTML('beforeend', `<span class="k">${n}</span><span class="c">${c}</span>`);
+    s.onclick = () => { slots.querySelectorAll('.slot').forEach(x => x.classList.remove('on')); s.classList.add('on'); };
+    slots.appendChild(s);
+  });
+  mockup('B', { w: 400, h: 160, time: 'night', seed: 11, grates: [0.3, 0.75], maxRats: 8 }, (root, st) => {
+    root.querySelector('[data-prog]').style.width = Math.min(100, st.kills * 2) + '%';
+    root.querySelector('[data-progt]').textContent = Math.min(50, st.kills) + ' / 50 ratas';
+  });
+
+  mockup('C', { w: 300, h: 250, time: 'night', seed: 5, grates: [0.5], types: { comun: 60, cloaca: 25, peste: 15 } }, (root, st) => {
+    root.querySelector('[data-plague]').style.width = Math.max(0, 30 - st.kills) + '%';
+    root.querySelector('.dist.on .s').textContent = 'Ratas comunes · ' + Math.min(100, st.kills * 2) + ' %';
+  });
+</script>
+</body>
+</html>

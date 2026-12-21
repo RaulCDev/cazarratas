@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cazarratas — arte conceptual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1a1220; --parch:#e9dcb8; --parch2:#d6c393; --wood:#4a2e1c; --gold:#e8b923; --blood:#9e2a35; --night:#141a33; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#0f0c14; color:var(--parch); font-family:'VT323', 'Courier New', monospace; font-size:21px; line-height:1.25; }
+  header { padding:28px 32px 8px; max-width:1100px; margin:auto; }
+  h1 { font-family:'Pixelify Sans', monospace; font-size:48px; margin:0; color:var(--gold); text-shadow:3px 3px 0 var(--blood), 6px 6px 0 #000; letter-spacing:2px; }
+  h2 { font-family:'Pixelify Sans', monospace; font-size:28px; color:var(--gold); margin:36px 0 6px; }
+  p.lead { color:#c9bc98; max-width:70ch; margin:8px 0 0; }
+  main { max-width:1100px; margin:auto; padding:0 32px 60px; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; display:block; }
+  .scene { width:100%; border:4px solid var(--ink); outline:4px solid var(--wood); box-shadow: 0 0 0 8px #000; margin:14px 0 4px; }
+  .caption { color:#9c917a; font-size:18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; margin-top:12px; }
+  .card { background:var(--parch); color:var(--ink); padding:12px; border:3px solid var(--ink); box-shadow: 4px 4px 0 #000; position:relative; }
+  .card::before { content:''; position:absolute; inset:3px; border:2px dashed rgba(74,46,28,.35); pointer-events:none; }
+  .card .art { background:#cdbb8c; border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; height:120px; margin-bottom:8px;
+    background-image: linear-gradient(45deg, rgba(0,0,0,.04) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.04) 75%), linear-gradient(45deg, rgba(0,0,0,.04) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.04) 75%);
+    background-size: 12px 12px; background-position: 0 0, 6px 6px; }
+  .card h3 { font-family:'Pixelify Sans', monospace; margin:0; font-size:22px; }
+  .card .stats { display:flex; gap:12px; font-size:18px; color:#4a2e1c; margin:2px 0 4px; }
+  .card p { margin:0; font-size:18px; color:#3a2a20; }
+  .objgrid { grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); }
+  .objgrid .art { height:110px; }
+  .objgrid h3 { font-size:19px; text-align:center; }
+  .pal { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .pal div { width:54px; height:54px; border:3px solid #000; display:flex; align-items:flex-end; justify-content:center; font-size:13px; color:#000; text-shadow:0 0 2px #fff; }
+  nav { margin-top:16px; }
+  nav a { color:var(--gold); }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:800px) { .row2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>CAZARRATAS</h1>
+  <p class="lead">Arte conceptual para un clicker incremental en una ciudad medieval. Todo es pixel art dibujado a 320×180 y escalado sin suavizado. Las ratas se animan solas.</p>
+  <nav>→ <a href="ui.html">Ver los bocetos de interfaz (con ratas clicables)</a></nav>
+</header>
+<main>
+  <h2>La ciudad</h2>
+  <p class="caption">La misma calle de noche y de día. Casas de entramado de madera con voladizo, tejados a dos aguas, taberna, alcantarilla, castillo y catedral al fondo.</p>
+  <canvas id="night" class="scene"></canvas>
+  <p class="caption">Noche: ventanas encendidas, antorchas y ojos rojos en la alcantarilla.</p>
+  <canvas id="day" class="scene"></canvas>
+  <p class="caption">Día: mismo barrio, otra semilla de generación.</p>
+
+  <h2>Bestiario de ratas</h2>
+  <p class="caption">Vida y botín son una propuesta inicial para hablar de jugabilidad, no valores cerrados.</p>
+  <div class="grid" id="rats"></div>
+
+  <h2>Objetos y personajes</h2>
+  <div class="grid objgrid" id="objs"></div>
+
+  <h2>Paleta</h2>
+  <div class="pal" id="pal"></div>
+</main>
+<script src="sprites.js"></script>
+<script>
+  const A = RatArt;
+  function scene(id, time, seed) {
+    const cv = document.getElementById(id); cv.width = 320; cv.height = 180;
+    A.renderStreet(cv.getContext('2d'), { w: 320, h: 180, time, seed, grates: [0.62] });
+    return cv;
+  }
+  const nightCv = scene('night', 'night', 11);
+  const dayCv = scene('day', 'day', 23);
+  // ratas vivas en las escenas de muestra
+  [['night', 11, ['comun', 'cloaca', 'peste', 'comun']], ['day', 23, ['comun', 'albina', 'soldado', 'ladrona']]].forEach(([id, seed, types]) => {
+    const cv = document.getElementById(id);
+    new A.RatField(cv, { w: 320, h: 180, time: id, seed, grates: [0.62], maxRats: 5, types: Object.fromEntries(types.map(t => [t, 1])) });
+  });
+
+  // bestiario
+  const ratsEl = document.getElementById('rats');
+  const ratCanvases = [];
+  for (const [key, t] of Object.entries(A.RAT_TYPES)) {
+    const card = document.createElement('div'); card.className = 'card';
+    const art = document.createElement('div'); art.className = 'art';
+    const cv = document.createElement('canvas');
+    const sc = t.boss ? 3 : 6;
+    cv.width = 34; cv.height = 30; cv.style.width = (34 * sc) + 'px'; cv.style.height = (30 * sc) + 'px';
+    if (!t.boss) { cv.width = 18; cv.height = 15; cv.style.width = (18 * 6) + 'px'; cv.style.height = (15 * 6) + 'px'; }
+    art.appendChild(cv); card.appendChild(art);
+    card.insertAdjacentHTML('beforeend', `<h3>${t.name}</h3><div class="stats"><span>❤ ${t.hp} golpe${t.hp > 1 ? 's' : ''}</span><span>● ${t.reward} moneda${t.reward > 1 ? 's' : ''}</span></div><p>${t.desc}</p>`);
+    ratsEl.appendChild(card);
+    ratCanvases.push({ cv, key });
+  }
+  let frame = 1;
+  const tick = () => {
+    frame ^= 1;
+    ratCanvases.forEach(({ cv, key }) => {
+      const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+      A.drawRat(c, key, 1, 1, { frame });
+    });
+  };
+  tick(); setInterval(tick, 180);
+
+  // objetos
+  const objEl = document.getElementById('objs');
+  for (const [key, o] of Object.entries(A.OBJ)) {
+    const card = document.createElement('div'); card.className = 'card';
+    const art = document.createElement('div'); art.className = 'art';
+    const cv = document.createElement('canvas');
+    const w = o.rows[0].length, h = o.rows.length;
+    const sc = Math.max(2, Math.min(6, Math.floor(96 / Math.max(w, h))));
+    cv.width = w; cv.height = h; cv.style.width = (w * sc) + 'px'; cv.style.height = (h * sc) + 'px';
+    A.drawSprite(cv.getContext('2d'), o, 0, 0);
+    art.appendChild(cv); card.appendChild(art);
+    card.insertAdjacentHTML('beforeend', `<h3>${o.name}</h3>`);
+    objEl.appendChild(card);
+  }
+
+  // paleta
+  const pal = [['#1a1220', 'contorno'], ['#4a2e1c', 'viga'], ['#e6d6b0', 'yeso'], ['#8a3a2c', 'teja'], ['#8b8378', 'adoquín'],
+    ['#7d7685', 'rata'], ['#d98a98', 'cola'], ['#6f8a4e', 'peste'], ['#e8b923', 'oro'], ['#9e2a35', 'sangre'],
+    ['#ffcf5a', 'luz'], ['#141a33', 'noche'], ['#6fa8dc', 'cielo']];
+  document.getElementById('pal').innerHTML = pal.map(([c, n]) => `<div style="background:${c}"><span style="background:#e9dcb8;padding:0 3px">${n}</span></div>`).join('');
+</script>
+</body>
+</html>
