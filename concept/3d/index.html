@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cazarratas 3D: pruebas de estilo</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0c0a0e; color: #e6dcc6; font: 16px/1.3 Georgia, serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  canvas { width: min(100vw, calc((100vh - 72px) * 16 / 9)); aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: crosshair; touch-action: none; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: center; align-items: center; min-height: 40px; padding: 0 12px 8px; }
+  nav div { display: flex; gap: 4px; align-items: center; }
+  button { font: inherit; background: #241d1a; color: inherit; border: 1px solid #5a4636; padding: 5px 11px; cursor: pointer; }
+  button:hover { background: #3a2c24; } button[aria-pressed=true] { background: #b9822f; color: #140e08; border-color: #b9822f; }
+  button:focus-visible { outline: 2px solid #f0c060; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<canvas id="juego"></canvas>
+<nav>
+  <div data-grupo="camara"><button value="iso" aria-pressed="true">Isométrica</button><button value="frontal">Frontal</button><button value="calle">A pie de calle</button><button value="ras">A ras de suelo</button></div>
+  <div data-grupo="ambiente"><button value="dia">Día</button><button value="atardecer">Atardecer</button><button value="noche" aria-pressed="true">Noche</button><button value="lluvia">Lluvia</button></div>
+  <div data-grupo="px"><button value="2">Píxel fino</button><button value="3" aria-pressed="true">Medio</button><button value="5">Grueso</button></div>
+  <span>Ratas cazadas: <b id="cuenta">0</b></span>
+</nav>
+<script src="bundle.js"></script>
+</body>
+</html>

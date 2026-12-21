@@ -1,0 +1,16 @@
+{
+  "name": "cazarratas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild concept/3d/src/main.js --bundle --minify --format=iife --outfile=concept/3d/bundle.js",
+    "capturas": "npm run build && node concept/3d/capturar.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  }
+}

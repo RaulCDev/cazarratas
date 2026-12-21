@@ -1,0 +1,80 @@
+// Render a baja resolución + oclusión + contornos + paleta reducida.
+import * as THREE from 'three';
+
+export class PixelPost {
+  constructor(renderer) {
+    this.r = renderer;
+    this.normales = new THREE.MeshNormalMaterial();
+    this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.mat = new THREE.ShaderMaterial({
+      depthTest: false, depthWrite: false,
+      uniforms: {
+        tC: { value: null }, tN: { value: null }, tD: { value: null },
+        res: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2() }, orto: { value: 0 },
+        cielo1: { value: new THREE.Color() }, cielo2: { value: new THREE.Color() },
+        niveles: { value: 20 }, contorno: { value: 1 }, expo: { value: 1 }, sat: { value: 1 },
+        ppu: { value: 20 }, lluvia: { value: 0 }, t: { value: 0 }, transparente: { value: 0 },
+      },
+      vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }',
+      fragmentShader: `
+        varying vec2 u; uniform sampler2D tC,tN,tD; uniform vec2 res,nf; uniform float orto,niveles,contorno,expo,sat,ppu,lluvia,t,transparente;
+        uniform vec3 cielo1,cielo2;
+        float ld(vec2 p){ float d=texture2D(tD,p).r; return orto>.5? nf.x+d*(nf.y-nf.x) : nf.x*nf.y/(nf.y-d*(nf.y-nf.x)); }
+        vec3 nn(vec2 p){ return texture2D(tN,p).xyz*2.-1.; }
+        float bayer(vec2 p){ vec2 q=mod(floor(p),4.); float a=mod(q.x,2.),b=mod(q.y,2.),c=floor(q.x/2.),d=floor(q.y/2.);
+          return (4.*(2.*mod(a+b,2.)+b)+(2.*mod(c+d,2.)+d))/16.-.47; }
+        float hh(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
+        vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+        void main(){
+          vec2 px=1./res; float raw=texture2D(tD,u).r; float d=ld(u); vec3 n=nn(u);
+          bool fondo=raw>.99999;
+          vec3 c=texture2D(tC,u).rgb;
+          if(fondo) c=mix(cielo2,cielo1,smoothstep(.35,1.,u.y));
+          // oclusión ambiental barata
+          float k=orto>.5? ppu : ppu/d, oc=0.;
+          if(!fondo){ for(int i=0;i<16;i++){ float a=float(i)*2.4; float r=(.12+.5*float(i)/16.)*k;
+              vec2 o=vec2(cos(a),sin(a))*clamp(r,1.,26.)*px; float dd=d-ld(u+o);
+              oc+=smoothstep(.04,.25,dd)*(1.-smoothstep(.7,1.6,dd)); }
+            c*=1.-.62*oc/16.*1.6; }
+          // contornos: silueta oscura y aristas iluminadas
+          float s=0.,e=0.; vec2 dir[4]; dir[0]=vec2(1,0);dir[1]=vec2(-1,0);dir[2]=vec2(0,1);dir[3]=vec2(0,-1);
+          float um=orto>.5? .28 : .10+.035*d;
+          for(int i=0;i<4;i++){ vec2 q=u+dir[i]*px; float dd=ld(q)-d; s=max(s,smoothstep(um,um*2.,dd));
+            if(abs(dd)<um) e=max(e,smoothstep(.35,.9,1.-dot(n,nn(q)))*step(0.,dot(n-nn(q),vec3(.5,1.,.3)))); }
+          if(!fondo){ c*=mix(1.,.38,s*contorno); c*=1.+.35*e*(1.-s)*contorno; }
+          if(lluvia>.5){ vec2 g=gl_FragCoord.xy; float col=floor(g.x+g.y*.18); float v=fract(hh(vec2(col,3.))+t*(1.6+hh(vec2(col,7.)))+g.y/res.y*(1.+hh(vec2(col,1.))));
+            if(hh(vec2(col,9.))>.72 && v<.07) c+=vec3(.10,.13,.17); }
+          c=pow(aces(c*expo),vec3(1./2.2));
+          float y=dot(c,vec3(.299,.587,.114)); c=mix(vec3(y),c,sat);
+          // paleta: luminancia y croma por escalones, con tramado muy leve
+          float b=bayer(gl_FragCoord.xy); vec3 cr=c-y;
+          float yq=clamp(floor(y*niveles+.5+b*.3)/niveles,0.,1.); cr=floor(cr*niveles*1.2+.5)/(niveles*1.2);
+          gl_FragColor=vec4(clamp(yq+cr,0.,1.), fondo&&transparente>.5?0.:1.);
+        }`,
+    });
+    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
+    this.quad.frustumCulled = false;
+  }
+  tam(w, h) {
+    this.a?.dispose(); this.b?.dispose();
+    const o = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
+    this.a = new THREE.WebGLRenderTarget(w, h, { ...o, type: THREE.HalfFloatType });
+    this.a.depthTexture = new THREE.DepthTexture(w, h, THREE.FloatType);
+    this.b = new THREE.WebGLRenderTarget(w, h, o);
+    this.r.setSize(w, h, false);
+    this.mat.uniforms.res.value.set(w, h);
+  }
+  render(scene, cam) {
+    const U = this.mat.uniforms;
+    U.orto.value = cam.isOrthographicCamera ? 1 : 0;
+    U.nf.value.set(cam.near, cam.far);
+    U.ppu.value = cam.isOrthographicCamera ? U.res.value.y / (cam.top - cam.bottom) * cam.zoom
+      : U.res.value.y / (2 * Math.tan(cam.fov * Math.PI / 360));
+    this.r.setRenderTarget(this.a); this.r.clear(); this.r.render(scene, cam);
+    const f = scene.fog; scene.fog = null; scene.overrideMaterial = this.normales;
+    this.r.setRenderTarget(this.b); this.r.clear(); this.r.render(scene, cam);
+    scene.overrideMaterial = null; scene.fog = f;
+    U.tC.value = this.a.texture; U.tN.value = this.b.texture; U.tD.value = this.a.depthTexture;
+    this.r.setRenderTarget(null); this.r.render(this.quad, this.cam);
+  }
+}
