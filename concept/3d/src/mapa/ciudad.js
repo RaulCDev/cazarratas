@@ -1,6 +1,6 @@
 // Casas, monumentos, muralla, bosque y ratas del mapa.
 import * as THREE from 'three';
-import { matGrano, rng } from '../mat.js';
+import { matGrano, rng } from '../../../../src/motor/mat.js';
 import { DISTRITOS, ALDEA, K } from './datos.js';
 import { altura, bosque, caminos, dCamino, dentro, distrito, dRio, muro, ruido, ANCHO, FONDO, CAMPOS } from './terreno.js';
 

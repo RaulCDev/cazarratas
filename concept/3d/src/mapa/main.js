@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { PixelPost } from '../post.js';
-import { crearRata, BRILLO } from '../rata.js';
-import { rng } from '../mat.js';
+import { PixelPost } from '../../../../src/motor/post.js';
+import { crearRata, BRILLO } from '../../../../src/motor/rata.js';
+import { rng } from '../../../../src/motor/mat.js';
 import { CIUDAD, DISTRITOS, K } from './datos.js';
 import { altura, crearTerreno, ANCHO, FONDO } from './terreno.js';
 import { crearCiudad } from './ciudad.js';

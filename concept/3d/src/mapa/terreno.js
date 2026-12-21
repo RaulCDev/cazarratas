@@ -1,6 +1,6 @@
 // Geografía: funciones de distancia, altura del terreno y pintura del suelo.
 import * as THREE from 'three';
-import { matGrano, RUIDO } from '../mat.js';
+import { matGrano, RUIDO } from '../../../../src/motor/mat.js';
 import { DISTRITOS, RIO, CAMINOS, ALDEA, K } from './datos.js';
 
 export const ANCHO = 390, FONDO = 340;

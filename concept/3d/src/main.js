@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { crearMundo } from './mundo.js';
-import { crearRata, TIPOS, BRILLO } from './rata.js';
-import { PixelPost } from './post.js';
-import { matGrano, rng } from './mat.js';
+import { crearRata, TIPOS, BRILLO } from '../../../src/motor/rata.js';
+import { PixelPost } from '../../../src/motor/post.js';
+import { matGrano, rng } from '../../../src/motor/mat.js';
 
 const C = (h) => new THREE.Color(h);
 export const AMBIENTES = {

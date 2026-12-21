@@ -1,7 +1,7 @@
 // Calle medieval 3D procedural. Casi todo son cajas instanciadas en una sola malla.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { matGrano, rng } from './mat.js';
+import { matGrano, rng } from '../../../src/motor/mat.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const MADERA = 0x4a3020, MADERA2 = 0x6e4c30, PIEDRA = 0x8a8274, HIERRO = 0x2c2b2e;
