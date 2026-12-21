@@ -14,18 +14,18 @@ export const SECTORES = [
 export const POR_AGUJA = SECTORES.length, AGUJAS = 9999;
 
 // valores por rata en pantalla; cada una representa una camada de `camada` ratas
-const HP = [1, 5, 30, 190, 1200, 7500, 45000, 270000, 1.6e6];
+const HP = [1, 5, 80, 4000, 90000, 900000, 5.5e6, 2.5e7, 1.05e8];
 const CAMADA = [1, 1, 2, 5, 12, 30, 80, 200, 500];
 const TARIFA = [1, 1.5, 2, 3, 4, 5, 6.5, 8, 10];
-const CUOTA = [150, 2400, 14000, 45000, 90000, 160000, 260000, 380000, 520000];
-const CAMPO = [70, 130, 220, 360, 560, 820, 1150, 1500, 1900];
+const CUOTA = [150, 2400, 16000, 56000, 115000, 200000, 320000, 460000, 640000];
+const CAMPO = [70, 140, 260, 430, 680, 1000, 1400, 1850, 2400];
 
 export function sector(i) {
   const k = Math.min(i, 8), n = i - k, s = SECTORES[i % POR_AGUJA], camada = CAMADA[k] * 3 ** n;
   const cuota = Math.round(CUOTA[k] * 1.12 ** n);
   return {
-    i, ...s, aguja: Math.floor(i / POR_AGUJA) + 1, hp: HP[k] * 3.3 ** n, camada, tarifa: TARIFA[k] * 1.3 ** n,
-    cuota, total: cuota * camada, campo: Math.min(2400, CAMPO[k] + 60 * n), vidaJefe: 45 + 30 * Math.min(i, 12),
+    i, ...s, aguja: Math.floor(i / POR_AGUJA) + 1, hp: HP[k] * 3.9 ** n, camada, tarifa: TARIFA[k] * 1.3 ** n,
+    cuota, total: cuota * camada, campo: Math.min(3000, CAMPO[k] + 60 * n), vidaJefe: 45 + 30 * Math.min(i, 12),
   };
 }
 // ratas que quedan en toda la ciudad (la cifra absurda de la cabecera)

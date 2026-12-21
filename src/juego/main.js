@@ -3,7 +3,7 @@ import './estilo.css';
 import * as THREE from 'three';
 import { PixelPost } from '../motor/post.js';
 import { AGUJAS, CIUDAD_TOTAL, POR_AGUJA, RATAS, TIPOS, SECTORES, ausencia, nuevo, num, sector } from './logica.js';
-import { Campo, MAX, ZF, ZB, anchoEn } from './campo.js';
+import { Campo, MAX, SALIDA } from './campo.js';
 import { ANCHO_U, CH, CW, FILA, FR, Particulas, Sprites, crearAtlas } from './sprites.js';
 import { RUTA, TEMAS, crearMapa, crearPlaza } from './ciudad.js';
 import { crearArbol, urlIcono } from './arbol.js';
@@ -27,17 +27,18 @@ const campo = new Campo(e);
 const lienzo = $('lienzo'), renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'high-performance' });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const atlas = crearAtlas(renderer), post = new PixelPost(renderer), U = post.mat.uniforms; U.niveles.value = 26; U.contorno.value = 0.8;
-const esc3 = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, 1, 700), camMapa = new THREE.PerspectiveCamera(38, 1, 5, 1600);
+const esc3 = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, 1, 1100), camMapa = new THREE.PerspectiveCamera(38, 1, 5, 1600);
 const sol = new THREE.DirectionalLight(0xffffff, 2), cielo = new THREE.HemisphereLight(0xffffff, 0x404040, 1); esc3.add(sol, sol.target, cielo);
 sol.position.set(-14, 26, 14); sol.target.position.set(0, 0, -3); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -30, right: 30, top: 26, bottom: -22, near: 1, far: 80 }); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.05;
 const ratas = new Sprites(MAX + 80, atlas.tex), part = new Particulas(5000);
-const anillos = Array.from({ length: 28 }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { c: { value: new THREE.Color() }, a: { value: 0 }, g: { value: 0.2 } }, vertexShader: 'varying vec2 q; void main(){ q=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; uniform vec3 c; uniform float a,g; void main(){ float d=length(q); if(d>1.) discard; gl_FragColor=vec4(c, d>1.-g? a : a*.16); }' })); m.frustumCulled = false; m.visible = false; m.userData = { t: 1, d: 1 }; return m; });
+const anillos = Array.from({ length: 40 }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { c: { value: new THREE.Color() }, a: { value: 0 }, g: { value: 0.2 } }, vertexShader: 'varying vec2 q; void main(){ q=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; uniform vec3 c; uniform float a,g; void main(){ float d=length(q); if(d>1.) discard; gl_FragColor=vec4(c, d>1.-g? a : a*.16); }' })); m.frustumCulled = false; m.visible = false; m.userData = { t: 1, d: 1 }; return m; });
 const sueltos = new THREE.Group(); sueltos.add(ratas.sombra, ratas.malla, part.malla, ...anillos); esc3.add(sueltos);
 const cur = anillos[0], halo = anillos[1]; let sigAn = 2;
 function anillo(x, z, r, color, d = 0.28, g = 0.16) { const m = anillos[sigAn]; sigAn = sigAn + 1 >= anillos.length ? 2 : sigAn + 1; m.position.set(x, 0.14, z); m.userData = { t: 0, d, r }; m.material.uniforms.c.value.set(color); m.material.uniforms.g.value = g; m.visible = true; }
 
-let plaza, mapa, mapaDe = -1;
+let plaza, mapa, mapaDe = -1; const vis = { z: 1, x: 0, y: 0, zz: 1, xx: 0, yy: 0 }; // acercamiento y desplazamiento de la cámara
 function monta() {
+  Object.assign(vis, { z: 1, x: 0, y: 0, zz: 1, xx: 0, yy: 0 }); const E = campo.E, sc = sol.shadow.camera; sol.position.set(-14 * E, 26 * E, 14 * E); Object.assign(sc, { left: -30 * E, right: 30 * E, top: 26 * E, bottom: -22 * E, far: 80 * E }); sc.updateProjectionMatrix(); const tm = E > 1.5 ? 4096 : 2048; if (sol.shadow.mapSize.x !== tm) { sol.shadow.mapSize.set(tm, tm); sol.shadow.map?.dispose(); sol.shadow.map = null; } sol.shadow.normalBias = 0.05 * E; ajusta();
   if (plaza) { esc3.remove(plaza.raiz); plaza.tira(); } plaza = crearPlaza(campo.D); esc3.add(plaza.raiz); const T = plaza.T;
   sol.color.set(T.sol).lerp(new THREE.Color(1, 1, 1), 0.55); sol.intensity = T.iSol; cielo.color.set(T.cieloL); cielo.groundColor.set(T.sueloL); cielo.intensity = T.h; ratas.u.uLuz.value.set(T.rata);
 }
@@ -45,7 +46,7 @@ function cieloDe(a, b, expo) { U.cielo1.value.set(a); U.cielo2.value.set(b); U.e
 
 let alto = false, W = 1, H = 1, px = 2; const num2 = $('numeros'), g2 = num2.getContext('2d');
 function ajusta() {
-  const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; px = Math.max(1, Math.round(Math.min(W, H * 1.6) * d / 640) || 1); if (W < 700) px = 2;
+  const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; px = Math.max(1, Math.round(Math.min(W, H * 1.6) * d / 640 / campo.E ** 0.6) || 1); if (W < 700) px = campo.E > 1.6 ? 1 : 2;
   const w = Math.max(2, Math.floor(W * d / px)), h = Math.max(2, Math.floor(H * d / px)); post.tam(w, h); num2.width = W * d; num2.height = H * d; g2.setTransform(d, 0, 0, d, 0, 0);
   const as = W / H; alto = as < 0.9; const v = alto ? 2 * Math.atan(0.44 / as) * 180 / Math.PI : 2 * Math.atan(Math.max(Math.tan(20.5 * Math.PI / 180), 14.2 / 25 / as)) * 180 / Math.PI; cam.aspect = camMapa.aspect = as; cam.fov = Math.min(84, v); cam.updateProjectionMatrix(); camMapa.fov = as < 1 ? 62 : 38; camMapa.updateProjectionMatrix();
 }
@@ -61,25 +62,39 @@ function pintaFlot(dt) {
 }
 
 // ---- herramientas ----
-const ARMAS = [{ k: 'mazo', ico: 'mazo', n: 'Mazo', si: () => true }, { k: 'veneno', ico: 'frasco', n: 'Frasco de veneno', si: () => campo.S.veneno }, { k: 'fuego', ico: 'fuego', n: 'Lanzallamas', si: () => campo.S.fuego }, { k: 'campana', ico: 'campana', n: 'Campana del Juicio', si: () => campo.S.campana }];
+const ARMAS = [{ k: 'mazo', ico: 'mazo', n: 'Mazo', si: () => true }, { k: 'veneno', ico: 'frasco', n: 'Frasco de veneno', si: () => campo.S.veneno }, { k: 'fuego', ico: 'fuego', n: 'Lanzallamas', si: () => campo.S.fuego }, { k: 'campana', ico: 'campana', n: 'Campana del Juicio', si: () => campo.S.campana }, { k: 'silbato', ico: 'gato', n: 'Silbato: manda un gato a tapar una madriguera', si: () => campo.S.gatos > 0 }];
 let arma = 'mazo', vista = 'caza', abajoP = false, cdMano = 0, quemando = false, temblor = 0; const rat = { x: innerWidth / 2, y: innerHeight * 0.6, gx: 0, gz: 0, dentro: false };
 const curEl = $('cursor'), icoCur = {}; for (const a of ARMAS) icoCur[a.k] = icono(a.ico, 4);
 const ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3), pt = new THREE.Vector3(), v2 = new THREE.Vector2();
-function apunta() { v2.set(rat.x / W * 2 - 1, 1 - rat.y / H * 2); ray.setFromCamera(v2, cam); if (ray.ray.intersectPlane(plano, pt)) { const z = Math.max(ZB - 0.5, Math.min(ZF + 1.5, pt.z)), w = anchoEn(z) + 0.8; rat.gx = Math.max(-w, Math.min(w, pt.x)); rat.gz = z; } }
+function apunta() { v2.set(rat.x / W * 2 - 1, 1 - rat.y / H * 2); ray.setFromCamera(v2, cam); if (ray.ray.intersectPlane(plano, pt)) { const z = Math.max(campo.zb - 0.5, Math.min(campo.zf + 1.5, pt.z)), w = campo.ancho(z) + 0.8; rat.gx = Math.max(-w, Math.min(w, pt.x)); rat.gz = z; } }
 function elige(k) {
   const a = ARMAS.find((q) => q.k === k); if (!a?.si()) return; if (k === 'campana') { if (campo.taner()) temblor = calma ? 0 : 0.7; else suena('no'); return; }
   arma = k; curEl.replaceChildren(icoCur[k]); pintaArmas();
 }
+const ORDEN = { guarda: ['¡A tapar!', '#ffc060'], libre: ['¡Suelta!', '#a0f050'], sin: ['No hay gatos libres', '#ff9080'] };
+function manda(r) { const q = campo.manda(rat.gx, rat.gz, r); if (!q) return false; flota(ORDEN[q][0], rat.gx, 0.9, rat.gz, ORDEN[q][1], 26, 1.1); suena(q === 'sin' ? 'no' : 'compra'); return true; }
 const mazazo = () => { campo.golpe(rat.gx, rat.gz); cdMano = campo.S.auto ? 1 / campo.S.auto : 9; curEl.classList.remove('da'); void curEl.offsetWidth; curEl.classList.add('da'); };
 lienzo.addEventListener('pointerdown', (v) => {
-  despierta(); if (vista === 'mapa') { gira = v.clientX; lienzo.setPointerCapture(v.pointerId); return; } if (v.button) return; lienzo.setPointerCapture(v.pointerId); mueve(v); apunta(); abajoP = true;
+  despierta(); if (vista === 'mapa') { gira = v.clientX; lienzo.setPointerCapture(v.pointerId); return; } lienzo.setPointerCapture(v.pointerId); mueve(v); apunta();
+  if (v.pointerType === 'touch') { dedos.set(v.pointerId, [v.clientX, v.clientY]); if (dedos.size > 1) { abajoP = false; return; } }
+  if (v.button) { arr = { x: v.clientX, y: v.clientY, m: 0, b: v.button }; return; } abajoP = true; if (arma === 'silbato') { abajoP = false; if (!manda(3 * campo.E)) avisa('Pulsa sobre una madriguera para mandar un gato a taparla.', 3); return; }
   if (arma === 'fuego' && !campo.vacio) return; if (arma === 'veneno' && campo.frasco(rat.gx, rat.gz)) { cdMano = 0.25; return; } mazazo();
 });
-let gira = null, angulo = 0;
+let gira = null, angulo = 0, arr = null; const dedos = new Map();
+// arrastrar con el botón derecho o con dos dedos mueve la vista; la rueda acerca
+const zMax = () => Math.max(1.6, campo.E * 1.5);
+function limita() { vis.z = Math.max(1, Math.min(zMax(), vis.z)); const k = 1 - 1 / vis.z, x = 15 * campo.E * k, y = 10.5 * campo.E * k; vis.x = Math.max(-x, Math.min(x, vis.x)); vis.y = Math.max(-y, Math.min(y, vis.y)); }
+function desplaza(dx, dy) { const u = 27 * campo.E / vis.z / Math.min(W, H * 1.78); vis.x -= dx * u; vis.y -= dy * u * 1.9; limita(); }
+function acerca(f) { const a = vis.z; apunta(); vis.z *= f; limita(); const k = 1 - a / vis.z; vis.x += (rat.gx - vis.x) * k; vis.y += (rat.gz + 2.5 - vis.y) * k; limita(); }
+lienzo.addEventListener('wheel', (v) => { v.preventDefault(); if (vista === 'caza') acerca(Math.exp(-v.deltaY * 0.0011)); }, { passive: false });
+lienzo.addEventListener('pointermove', (v) => {
+  if (arr) { const dx = v.clientX - arr.x, dy = v.clientY - arr.y; arr.m += Math.abs(dx) + Math.abs(dy); if (arr.m > 6) desplaza(dx, dy); arr.x = v.clientX; arr.y = v.clientY; }
+  const a = dedos.get(v.pointerId); if (a && dedos.size === 2) { const o = [...dedos].find(([k]) => k !== v.pointerId)[1], d0 = Math.hypot(a[0] - o[0], a[1] - o[1]); desplaza((v.clientX - a[0]) / 2, (v.clientY - a[1]) / 2); vis.z *= Math.hypot(v.clientX - o[0], v.clientY - o[1]) / Math.max(1, d0); limita(); } if (a) { a[0] = v.clientX; a[1] = v.clientY; }
+});
 function mueve(v) { rat.x = v.clientX; rat.y = v.clientY; rat.dentro = v.pointerType === 'mouse'; lienzo.classList.toggle('raton', rat.dentro && vista === 'caza'); }
 lienzo.addEventListener('pointermove', (v) => { if (gira !== null) { angulo -= (v.clientX - gira) * 0.005; gira = v.clientX; } mueve(v); });
 lienzo.addEventListener('pointerleave', () => { if (!abajoP) rat.dentro = false; });
-for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { abajoP = false; gira = null; });
+for (const k of ['pointerup', 'pointercancel']) addEventListener(k, (v) => { if (arr && arr.m <= 6 && arr.b === 2 && k === 'pointerup' && campo.S.gatos) { apunta(); manda(3 * Math.sqrt(campo.E)); } arr = null; dedos.delete(v.pointerId); abajoP = false; gira = null; });
 addEventListener('blur', () => { abajoP = false; }); lienzo.addEventListener('contextmenu', (v) => v.preventDefault());
 
 function pintaArmas() {
@@ -104,7 +119,8 @@ function sucesos() {
     else if (v.k === 'explota') { anillo(v.x, v.z, v.r, 0xffa030, 0.35, 0.4); chispas(v.x, 0.4, v.z, 34, 0xff8020, 7, 0.24, 0.6); suena('explota'); if (!calma) temblor = Math.max(temblor, 0.25); }
     else if (v.k === 'zarpa') { suena('zarpa'); if (Math.random() < 0.5) anillo(v.x, v.z, v.r, 0xffc080, 0.14, 0.12); }
     else if (v.k === 'trampa') { suena('trampa'); chispas(v.x, 0.3, v.z, 5, 0xc0c8d0, 3); }
-    else if (v.k === 'campana') { suena('campana'); for (let i = 0; i < 4; i++) anillo(0, -2, 7 + i * 7, 0xffe080, 0.6 + i * 0.25, 0.08); }
+    else if (v.k === 'campana') { suena('campana'); for (let i = 0; i < 4; i++) anillo(0, -2, (7 + i * 7) * campo.E, 0xffe080, 0.6 + i * 0.25, 0.08); }
+    else if (v.k === 'avalancha') { flota('¡Avalancha!', v.x, 1.2, v.z, '#ff9080', 28, 1.2); chispas(v.x, 0.3, v.z, 16, 0x8a7a60, 5, 0.22, 0.7); if (!calma) temblor = Math.max(temblor, 0.12); }
     else if (v.k === 'jefe') { suena('jefe'); avisa('¡El Rey Rata sale a defender el sector!', 5); }
     else if (v.k === 'escapa') { flota('¡Se escapa!', v.x, 0.9, v.z, '#c090ff', 24, 1.2); }
     else if (v.k === 'jefeMuerto') { suena('victoria'); chispas(v.x, 0.6, v.z, 120, 0xffc830, 9, 0.22, 1.4); $('premio').textContent = `+${v.sellos} ${v.sellos === 1 ? 'Sello' : 'Sellos'} del Gremio`; guarda(); }
@@ -115,25 +131,27 @@ function sucesos() {
 // ---- fotograma ----
 const cuadroDe = (f, v) => Math.floor(f * v) % FR, nubeC = [0x6fb832, 0x8ed848, 0x4f8c28].map((c) => new THREE.Color(c).toArray());
 function dibujaCaza(t, dt) {
-  const { S } = campo; ratas.empieza(); part.empieza();
-  for (let i = 0; i < MAX; i++) { const s = campo.est[i]; if (!s) continue; ratas.pon(campo.x[i], 0.06, campo.z[i], campo.tipo[i], cuadroDe(campo.fase[i], 4.4), Math.cos(campo.a[i]) >= 0 ? 1 : -1, 1, s === 2 && campo.t[i] > 0.07 ? 0 : Math.max(0, campo.flash[i] / 0.12) * 0.75, campo.ven[i] > 0 ? 0.5 : 0, s === 2 ? campo.t[i] / 0.45 : 0, (i * 0.618) % 1); }
-  for (const g of campo.gatos) ratas.pon(g.x, 0.06, g.z + 0.05, FILA.gato, cuadroDe(g.f, 1), g.dir, 1.35);
-  for (const a of campo.automatas) ratas.pon(a.x, 0.06, a.z, FILA.automata, cuadroDe(a.f, 1), a.dir, 1.9);
-  for (const q of campo.trampas) ratas.pon(q.x, 0.06, q.z, FILA.trampa, q.cd > 0.2 ? 1 : 0, 1, 0.8);
+  const { S } = campo; const { E, bocas } = campo, tr = 1 + (E - 1) * 0.14; ratas.empieza(); part.empieza();
+  for (let i = 0; i < MAX; i++) { const s = campo.est[i]; if (!s) continue; const q = campo.t[i], sal = s === 1 && q < SALIDA ? q / SALIDA : 1; ratas.pon(campo.x[i], 0.06 + (sal < 1 ? Math.sin(sal * 3.1416) * 1.1 : 0), campo.z[i], campo.tipo[i], cuadroDe(campo.fase[i], 4.4), Math.cos(campo.a[i]) >= 0 ? 1 : -1, tr * (0.45 + 0.55 * Math.min(1, sal * 2)), s === 2 && campo.t[i] > 0.07 ? 0 : Math.max(0, campo.flash[i] / 0.12) * 0.75, campo.ven[i] > 0 ? 0.5 : 0, s === 2 ? campo.t[i] / 0.45 : 0, (i * 0.618) % 1); }
+  for (const g of campo.gatos) ratas.pon(g.x, 0.06, g.z + 0.05, FILA.gato, cuadroDe(g.f, 1), g.dir, 1.35 * tr);
+  for (const a of campo.automatas) ratas.pon(a.x, 0.06, a.z, FILA.automata, cuadroDe(a.f, 1), a.dir, 1.9 * tr);
+  for (const q of campo.trampas) ratas.pon(q.x, 0.06, q.z, FILA.trampa, q.cd > 0.2 ? 1 : 0, 1, 0.8 * tr);
   ratas.acaba(); ratas.u.uT.value = t;
   let pu = 0; for (const n of campo.nubes) { const N = Math.min(n.omega ? 260 : 60, Math.round(n.r * n.r * 1.7) + 8), al = Math.min(1, n.t * 3, (n.dur - n.t) * 1.2) * 0.62; for (let i = 0; i < N && pu < 1500; i++, pu++) { const a = i * 2.4 + t * 0.25 * (i % 2 ? 1 : -1), r = Math.sqrt((i + 0.5) / N) * n.r; part.pon(n.x + Math.cos(a) * r, 0.35 + (i % 5) * 0.16 + Math.sin(t * 1.4 + i) * 0.12, n.z + Math.sin(a) * r, 1.1 + (i % 3) * 0.3, nubeC[i % 3], al); } }
-  if (S.niebla) for (let i = 0; i < 90; i++) { const z = ZB + ((i * 7.13) % (ZF - ZB)); part.pon(((i * 5.77 + t * 0.7) % 38) - 19, 0.3, z, 1.8, nubeC[2], 0.1 + 0.06 * S.niebla / 0.12); }
-  if (Math.random() < dt * 60) for (const f of plaza.fuegos) part.suelta(f.x + ent(-0.3, 0.3), f.y, f.z + ent(-0.2, 0.2), ent(-0.2, 0.2), ent(1.4, 2.8), 0, ent(0.3, 0.55), Math.random() < 0.4 ? 0xffd860 : 0xff7820, 0.6, -1);
-  if (quemando) for (let i = 0; i < 9; i++) { const k = Math.random(), x0 = rat.gx * 0.35, z0 = 11.5; part.suelta(x0 + (rat.gx - x0) * k + ent(-1, 1) * k * 1.7, 1.6 * (1 - k) + 0.3 + ent(0, 0.6), z0 + (rat.gz - z0) * k + ent(-1, 1) * k * 1.5, ent(-0.6, 0.6), ent(1, 3), ent(-1, 0.4), 0.25 + k * 0.6, [0xfff0a0, 0xffb030, 0xff6a18, 0xd83010][Math.floor(Math.random() * 4)], ent(0.2, 0.45), -2, 0.98); }
+  if (S.niebla) for (let i = 0; i < 90 * E; i++) { const z = campo.zb + ((i * 7.13) % (campo.zf - campo.zb)); part.pon(((i * 5.77 + t * 0.7) % (38 * E)) - 19 * E, 0.3, z, 1.8, nubeC[2], 0.1 + 0.06 * S.niebla / 0.12); }
+  plaza.bocas(bocas, t); for (const b of bocas) { if (b.sopla > 0 && Math.random() < dt * 14) part.suelta(b.x + ent(-0.6, 0.6), 0.2, b.z + ent(-0.4, 0.4), ent(-1.5, 1.5), ent(1, 3), ent(-1, 1), 0.2, 0x8a7660, 0.5); }
+  plaza.humos.forEach(([x, y, z, w], i) => { for (let k = 0; k < 7; k++) { const q = (t * 0.11 + k / 7 + i * 0.37) % 1; part.pon(x + q * w * 2.2 + Math.sin(t * 0.5 + k + i) * w * 0.15, y + q * w * 3.6, z, w * (0.5 + q * 1.5), plaza.colHumo, 0.62 * (1 - q)); } });
+  if (Math.random() < dt * 26) for (const f of plaza.fuegos) part.suelta(f.x + ent(-0.3, 0.3), f.y, f.z + ent(-0.2, 0.2), ent(-0.2, 0.2), ent(1.4, 2.8), 0, ent(0.3, 0.55), Math.random() < 0.4 ? 0xffd860 : 0xff7820, 0.6, -1);
+  if (quemando) for (let i = 0; i < 9; i++) { const k = Math.random(), x0 = rat.gx * 0.35, z0 = campo.zf + 3.5; part.suelta(x0 + (rat.gx - x0) * k + ent(-1, 1) * k * 1.7, 1.6 * (1 - k) + 0.3 + ent(0, 0.6), z0 + (rat.gz - z0) * k + ent(-1, 1) * k * 1.5, ent(-0.6, 0.6), ent(1, 3), ent(-1, 0.4), 0.25 + k * 0.6, [0xfff0a0, 0xffb030, 0xff6a18, 0xd83010][Math.floor(Math.random() * 4)], ent(0.2, 0.45), -2, 0.98); }
   part.paso(dt); part.acaba();
   for (let i = 2; i < anillos.length; i++) { const m = anillos[i], u = m.userData; if (!m.visible) continue; u.t += dt; const k = u.t / u.d; if (k >= 1) { m.visible = false; continue; } m.scale.setScalar(u.r * (0.45 + 0.55 * Math.sqrt(k))); m.material.uniforms.a.value = 0.9 * (1 - k); }
-  cur.visible = rat.dentro && vista === 'caza'; const r = arma === 'fuego' ? 2 : arma === 'veneno' && campo.cdNube <= 0 ? S.radioNube : S.radio || 0.5; cur.position.set(rat.gx, 0.15, rat.gz); cur.scale.setScalar(r); cur.material.uniforms.c.value.set(arma === 'fuego' ? 0xff8030 : arma === 'veneno' ? 0xa0f050 : 0xffffff); cur.material.uniforms.a.value = 0.65; cur.material.uniforms.g.value = 0.07 / r + 0.02;
+  cur.visible = rat.dentro && vista === 'caza'; const r = arma === 'silbato' ? 1.3 : arma === 'fuego' ? 2 : arma === 'veneno' && campo.cdNube <= 0 ? S.radioNube : S.radio || 0.5; cur.position.set(rat.gx, 0.15, rat.gz); cur.scale.setScalar(r); cur.material.uniforms.c.value.set(arma === 'silbato' ? 0xffc060 : arma === 'fuego' ? 0xff8030 : arma === 'veneno' ? 0xa0f050 : 0xffffff); cur.material.uniforms.a.value = 0.65; cur.material.uniforms.g.value = 0.07 / r + 0.02;
   halo.visible = campo.jefe >= 0; if (halo.visible) { const j = campo.jefe; halo.position.set(campo.x[j], 0.13, campo.z[j]); halo.scale.setScalar(1.7 + Math.sin(t * 6) * 0.15); halo.material.uniforms.c.value.set(0xffc830); halo.material.uniforms.a.value = 0.95; halo.material.uniforms.g.value = 0.15; }
   plaza.anima(t, dt);
-  temblor = Math.max(0, temblor - dt * 1.3); const q = temblor * temblor * 4 + temblor * 0.3, mx = calma ? 0 : (rat.x / W - 0.5) * 1.5; camX += (mx - camX) * Math.min(1, dt * 4);
-  cam.position.set(camX + ent(-q, q), 13.4 + ent(-q, q), 22.6); cam.lookAt(camX * 0.35, 3.6, -5.4); cam.updateMatrixWorld();
-  if (alto) { cam.position.set(camX * 0.5 + ent(-q, q), 31 + ent(-q, q), 19); cam.lookAt(0, 0, -5.5); cam.updateMatrixWorld(); } // en vertical, casi desde arriba
-  const T = plaza.T; cieloDe(T.c1, T.c2, 1.05); post.render(esc3, cam, [sueltos]);
+  temblor = Math.max(0, temblor - dt * 1.3); const q = temblor * temblor * 4 + temblor * 0.3, mx = calma ? 0 : (rat.x / W - 0.5) * 1.5; camX += (mx * E - camX) * Math.min(1, dt * 4); const su = Math.min(1, dt * 9); vis.zz += (vis.z - vis.zz) * su; vis.xx += (vis.x - vis.xx) * su; vis.yy += (vis.y - vis.yy) * su; const e1 = E / vis.zz, cz = vis.yy - 2.5;
+  cam.position.set(vis.xx + camX + ent(-q, q), 13.4 * e1 + ent(-q, q), cz + 25.1 * e1); cam.lookAt(vis.xx + camX * 0.35, 3.6 * e1, cz - 2.9 * e1); cam.updateMatrixWorld();
+  if (alto) { cam.position.set(vis.xx + camX * 0.5 + ent(-q, q), 31 * e1 + ent(-q, q), cz + 21.5 * e1); cam.lookAt(vis.xx, 0, cz - 3 * e1); cam.updateMatrixWorld(); } // en vertical, casi desde arriba
+  const T = plaza.T; cieloDe(T.c1, T.c2, 1.05); post.render(esc3, cam, [sueltos, plaza.encima]);
 }
 let camX = 0;
 
@@ -150,21 +168,21 @@ function fichaMapa() {
 }
 function dibujaMapa(t, dt) {
   if (!calma && gira === null) angulo += dt * 0.025; camA += (angulo - camA) * Math.min(1, dt * 6); const base = Math.PI * 0.62 + camA, R = W < H ? 350 : 325; camMapa.position.set(Math.cos(base) * R, 128, Math.sin(base) * R); camMapa.lookAt(0, W < H ? 40 : 56, 0); camMapa.updateMatrixWorld();
-  cieloDe(0x1c1826, 0xb8683c, 1.15); U.t.value = t; post.render(escM, camMapa);
+  mapa.anima(t, camMapa); cieloDe(0x1c1826, 0xb8683c, 1.15); U.t.value = t; post.render(escM, camMapa);
   const ocup = []; const orden = [...$('puntos').children].map((b, i) => { pv.copy(mapa.punto(i)).project(camMapa); return { b, x: (pv.x + 1) / 2 * W, y: (1 - pv.y) / 2 * H }; }).sort((a, b) => a.y - b.y);
   for (const o of orden) { const w = o.b.offsetWidth, h = o.b.offsetHeight; let x = Math.max(6, Math.min(W - w - 6, o.x - w / 2)), y = Math.max(W < 700 ? 130 : 76, o.y - h); for (const q of ocup) if (x < q.x + q.w && x + w > q.x && y < q.y + q.h + 3 && y + h > q.y) y = q.y + q.h + 4; ocup.push({ x, y, w, h }); o.b.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; }
 }
 
 // ---- interfaz ----
 const pon = (id, t) => { const o = $(id); if (o.textContent !== t) o.textContent = t; };
-let hist = [], tHud = 0; const arbol = crearArbol(e, (id) => { campo.refresca(); pintaArmas(); if (id === 'frasco') elige('veneno'); if (id === 'fuego') elige('fuego'); if (id === 'campana') avisa('Campana del Juicio: pulsa 4 o su botón.'); guarda(); hud(); });
+let hist = [], tHud = 0; const arbol = crearArbol(e, (id) => { campo.refresca(); pintaArmas(); if (id === 'frasco') elige('veneno'); if (id === 'fuego') elige('fuego'); if (id === 'gato' && e.arbol.gato === 1) avisa('Un gato pegado a una madriguera la tapona. Pulsa 5 para elegir cuál.', 6); if (id === 'campana') avisa('Campana del Juicio: pulsa 4 o su botón.'); guarda(); hud(); });
 function hud() {
   const D = campo.D, S = campo.S; pon('oro', num(e.oro)); hist.push([e.tiempo, e.ganado]); while (hist.length > 40) hist.shift(); const [t0, g0] = hist[0], dt = e.tiempo - t0; pon('porseg', num(dt > 0.5 ? (e.ganado - g0) / dt : 0)); $('lsellos').hidden = !e.sellos && e.sector === 0; pon('sellos', `${num(e.sellos)} ${e.sellos === 1 ? 'sello' : 'sellos'}`);
   pon('nombre', D.nombre); const b = $('barra'), j = campo.jefe; b.classList.toggle('jefe', j >= 0); let f = 1 - e.quedan / D.total, txt = `Quedan ${num(e.quedan)} ratas`; if (j >= 0) { f = campo.hp[j] / campo.hpM[j]; txt = 'Rey Rata'; } else if (campo.limpio) { f = 1; txt = 'Sector limpio'; } b.firstElementChild.style.width = `${Math.max(0, Math.min(1, f)) * 100}%`; pon('quedan', txt);
   pon('ciudad', `Aguja ${esc(D.aguja)} de ${esc(AGUJAS)}. En la ciudad: ${esc(Math.max(0, Math.round(CIUDAD_TOTAL - e.muertes)))}`);
   const n = arbol.cuantas(), c = $('cuantas'); c.hidden = !n; pon('cuantas', String(n)); $('siguiente').hidden = !campo.limpio;
   const r = $('racha'), v = S.racha ? Math.min(S.racha, campo.racha * 0.004) : 0; r.hidden = v < 0.05; pon('racha', `Racha +${Math.round(v * 100)} %`); pintaArmas(); if (vista === 'arbol') arbol.pinta();
-  if (e.muertes < 4 && !avT) avisa('Haz clic en las ratas para cazarlas. Te pagan por cada una.', 1); else if (n && Object.keys(e.arbol).length === 1 && !avT) avisa('Ya puedes comprar una mejora en el árbol de habilidades.', 1);
+  if (vista !== 'caza') return; if (e.muertes < 4 && !avT) avisa('Haz clic en las ratas para cazarlas. Te pagan por cada una.', 1); else if (n && Object.keys(e.arbol).length === 1 && !avT) avisa('Ya puedes comprar una mejora en el árbol de habilidades.', 1);
 }
 function ve(v) {
   if (vista === 'arbol') arbol.cierra(); vista = v; abajoP = false; $('hud').hidden = v !== 'caza'; $('mapa').hidden = v !== 'mapa'; num2.hidden = v !== 'caza'; lienzo.classList.toggle('raton', v === 'caza' && rat.dentro);
@@ -178,13 +196,13 @@ function plagas() {
   for (const k of TIPOS.slice(3)) { const n = e.vistas[k] || 0, d = document.createElement('div'); d.className = `plaga${n ? '' : ' no'}`; const v = document.createElement('canvas'); v.width = CW; v.height = CH; v.getContext('2d').drawImage(atlas.lienzo, 0, TIPOS.indexOf(k) * CH, CW, CH, 0, 0, CW, CH); const t = document.createElement('div'); t.innerHTML = n ? `<h3>${RATAS[k].nombre}</h3><p>${RATAS[k].texto}</p><p>Cazadas: ${num(n)}</p>` : `<h3>Sin descubrir</h3><p>Aparece a partir del sector ${(RATAS[k].desde || 0) + 1}.</p>`; if (!n && k === 'rey') t.lastChild.textContent = 'Sale cuando el sector se queda sin ratas.'; d.append(v, t); c.append(d); }
 }
 function ajustes() {
-  modal(`<h2>Ajustes</h2><p>La partida se guarda sola en este navegador.</p><p>Teclas: 1 a 4 herramientas, A árbol, M mapa, B plagas.</p><div class="fila"><button class="marco" id="asonido"></button><button class="marco peligro" id="aborra">Borrar partida</button><button class="oroso cierra">Cerrar</button></div>`);
+  modal(`<h2>Ajustes</h2><p>La partida se guarda sola en este navegador.</p><p>Teclas: 1 a 5 herramientas, A árbol, M mapa, B plagas.</p><p>Rueda para acercar la vista y botón derecho para arrastrarla. Clic derecho en una madriguera manda un gato a taparla.</p><div class="fila"><button class="marco" id="asonido"></button><button class="marco peligro" id="aborra">Borrar partida</button><button class="oroso cierra">Cerrar</button></div>`);
   const s = $('asonido'), p = () => { s.textContent = `Sonido: ${e.sonido ? 'sí' : 'no'}`; }; p(); s.onclick = () => { e.sonido = son.si = !e.sonido; despierta(); p(); suena('compra'); guarda(); };
   $('aborra').onclick = () => { modal('<h2>¿Borrar la partida?</h2><p>Perderás monedas, sellos y habilidades. No se puede deshacer.</p><div class="fila"><button class="oroso cierra">Conservar</button><button class="marco peligro" id="asi">Borrar todo</button></div>'); $('asi').onclick = () => { borrando = true; localStorage.removeItem(CLAVE); location.reload(); }; };
 }
 function dice(f) { const h = Math.floor(f.s / 3600), m = Math.floor(f.s % 3600 / 60); modal(`<h2>Has vuelto</h2><p>Tus máquinas han seguido cazando ${h ? `${h} h ` : ''}${m} min.</p><p class="oro"><i data-ico style="background-image:url(${urlIcono('moneda')})"></i><b>+${num(f.oro)}</b></p><div class="fila"><button class="oroso cierra">Recoger</button></div>`); }
 function siguiente() {
-  const fin = e.sector % POR_AGUJA === POR_AGUJA - 1, ag = campo.D.aguja; if (!campo.avanza()) return; part.vivas.length = 0; flot.length = 0; hist = []; monta(); guarda(); hud(); ve('mapa'); $('mcerrar').textContent = `Entrar en ${campo.D.nombre}`;
+  const fin = e.sector % POR_AGUJA === POR_AGUJA - 1, ag = campo.D.aguja; if (!campo.avanza()) return; part.vivas.length = 0; flot.length = 0; hist = []; monta(); guarda(); hud(); ve('mapa'); $('mcerrar').textContent = `Entrar en ${campo.D.nombre}`; avisa(`Plaza más grande: ${campo.bocas.length} madrigueras.`, 6);
   if (fin) { e.fin = true; modal(`<h2>Aguja ${esc(ag)} limpia</h2><p>Has llegado a la cima y el Rey Rata ha caído. Desde arriba se ven las demás Agujas.</p><p>Quedan ${esc(AGUJAS - ag)}.</p><div class="fila"><button class="oroso cierra">Seguir con la Aguja ${esc(ag + 1)}</button></div>`); }
 }
 document.querySelectorAll('i[data-ico]').forEach((i) => { if (i.dataset.ico) i.style.backgroundImage = `url(${urlIcono(i.dataset.ico)})`; });
@@ -192,7 +210,7 @@ $('barbol').onclick = () => { despierta(); ve('arbol'); }; $('bmapa').onclick = 
 addEventListener('keydown', (v) => {
   if (v.repeat || v.ctrlKey || v.metaKey || v.altKey) return; const k = v.key.toLowerCase(); despierta();
   if (k === 'escape') { if (!$('modal').hidden) cierraModal(); else if (vista !== 'caza') ve('caza'); return; } if (!$('modal').hidden) return;
-  if (k === 'a') ve(vista === 'arbol' ? 'caza' : 'arbol'); else if (k === 'm') ve(vista === 'mapa' ? 'caza' : 'mapa'); else if (k === 'b') plagas(); else if (vista === 'caza' && '1234'.includes(k)) elige(ARMAS[k - 1].k);
+  if (k === 'a') ve(vista === 'arbol' ? 'caza' : 'arbol'); else if (k === 'm') ve(vista === 'mapa' ? 'caza' : 'mapa'); else if (k === 'b') plagas(); else if (vista === 'caza' && '12345'.includes(k)) elige(ARMAS[k - 1].k);
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { guarda(); return; } const f = ausencia(e, Date.now()); guarda(); if (f) dice(f); ult = performance.now(); });
 addEventListener('pagehide', guarda); setInterval(() => { if (!document.hidden) guarda(); }, 10000);

@@ -75,3 +75,33 @@ export function estatua(k) { // encapuchado de piedra con mazo o con campana
   if (k % 2) r.r(14, 22, 2, 26, b).r(9, 20, 12, 7, c).r(9, 25, 12, 2, b); else r.t([[11, 24], [19, 24], [22, 34], [8, 34]], 0xb08838).r(13, 34, 4, 3, 0x806020);
   r.r(2, 54, 26, 6, b).r(2, 54, 26, 1, c); return r.borde(0x1a161c);
 }
+export function nave(k) { // aeronave de purga: casco dorado, velas y bodega iluminada
+  const r = new Raster(72, 36), a = [0x6a5a50, 0x5a5468, 0x4e5c5a][k % 3], b = 0x3c3438, O2 = 0xd8a038, L2 = 0xffe090;
+  r.e(34, 14, 28, 9, a).e(34, 11, 25, 5, 0x8c7c70).r(6, 14, 57, 2, O2).t([[2, 4], [14, 12], [4, 16]], 0xa03028).t([[2, 26], [14, 16], [4, 14]], 0x7a2420).t([[60, 10], [70, 14], [60, 18]], O2);
+  for (const x of [18, 28, 38, 48]) r.r(x, 6, 1, 17, b); r.t([[18, 25], [50, 25], [45, 32], [23, 32]], b).r(18, 24, 33, 2, O2); for (let x = 23; x < 47; x += 4) r.r(x, 27, 2, 3, L2);
+  for (const x of [26, 34, 42]) r.t([[x - 2, 6], [x, 0], [x + 2, 6]], O2); r.l(20, 22, 22, 25, b).l(48, 22, 46, 25, b); return r.borde(N);
+}
+export function emblemaSuelo(c, metal) { // mosaico: cráneo de rata y dos mazos dentro de un anillo
+  const r = new Raster(64, 64), h = 0xe8dcc0; r.e(31.5, 31.5, 31, 31, metal).e(31.5, 31.5, 29, 29, 0x2a2428).e(31.5, 31.5, 27.5, 27.5, c);
+  for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; r.r(31 + Math.cos(a) * 25, 31 + Math.sin(a) * 25, 2, 2, O); }
+  r.l(14, 16, 47, 49, O, 3).l(48, 16, 15, 49, O, 3).t([[9, 17], [17, 9], [23, 15], [15, 23]], metal).t([[54, 17], [46, 9], [40, 15], [48, 23]], metal);
+  r.e(22, 23, 5, 5, h).e(41, 23, 5, 5, h).t([[19, 24], [44, 24], [36, 47], [27, 47]], h).e(31.5, 25, 12, 7, h).r(25, 26, 4, 5, N).r(35, 26, 4, 5, N).r(30, 42, 4, 3, N).r(29, 47, 2, 5, h).r(33, 47, 2, 5, h);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if ((x * 7 + y * 13) % 29 === 0 && r.hay(x, y)) r.p(x, y, 0x3a3236); return r;
+}
+export function brumoso(r, c, k) { // mezcla con el color de la niebla: así una figura lejana no recorta en negro
+  const f = [c >> 16, (c >> 8) & 255, c & 255]; for (let i = 0; i < r.d.length; i += 4) if (r.d[i + 3]) for (let j = 0; j < 3; j++) r.d[i + j] = r.d[i + j] * (1 - k) + f[j] * k; return r;
+}
+export function coloso(k) { // estatua gigante: santo encapuchado con mazo o campana, llena de andamios y nidos
+  const r = new Raster(76, 150), a = 0x8c8894, b = 0x605c6a, c = 0xb4b0bc, d = 0x45414e;
+  r.t([[20, 44], [56, 44], [68, 136], [8, 136]], a).t([[42, 44], [56, 44], [68, 136], [46, 136]], b); for (const [x0, x1] of [[26, 18], [33, 29], [40, 41], [48, 55]]) r.l(x0, 60, x1, 134, d, 1).l(x0 + 1, 60, x1 + 1, 134, c, 1);
+  r.e(38, 48, 21, 11, a).e(45, 50, 14, 9, b).e(38, 28, 14, 19, a).t([[26, 20], [38, 0], [50, 20]], a).t([[38, 0], [50, 20], [52, 40], [42, 40]], b).e(38, 32, 8.5, 12, 0x201c28).r(33, 30, 3, 2, 0xffc860).r(41, 30, 3, 2, 0xffc860);
+  if (k % 2) r.r(36, 58, 5, 74, d).r(37, 58, 1, 74, c).r(24, 52, 29, 16, c).r(24, 62, 29, 6, b).r(28, 52, 3, 16, 0xb08838).r(46, 52, 3, 16, 0xb08838); else r.t([[30, 62], [46, 62], [54, 92], [22, 92]], 0xb08838).t([[40, 62], [46, 62], [54, 92], [43, 92]], 0x86641f).r(21, 90, 34, 4, 0xd0a850).r(35, 94, 7, 5, 0x6a4c18);
+  r.e(24, 74, 6, 5, c).e(52, 74, 6, 5, a); r.r(4, 134, 68, 16, b).r(4, 134, 68, 2, c).r(8, 142, 60, 1, d); for (let x = 10; x < 68; x += 9) r.r(x, 138, 4, 8, 0x2a2632).r(x + 1, 139, 2, 5, 0xffc860);
+  r.l(12, 100, 26, 100, 0x5a4030).l(12, 112, 24, 112, 0x5a4030).l(12, 96, 12, 134, 0x5a4030).l(22, 96, 20, 134, 0x5a4030); return r;
+}
+export function madriguera(k, piedra, metal) { // montón de escombro con una boca negra: se ve por encima de la horda
+  const r = new Raster(48, 32), cl = (c, m) => [16, 8, 0].reduce((s, d) => s | (Math.min(255, Math.round(((c >> d) & 255) * m)) << d), 0), a = [cl(piedra, 0.75), piedra, cl(piedra, 1.25), cl(metal, 0.9)]; let s = k * 97 + 5; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  r.e(24, 27, 21, 15, cl(piedra, 0.5)); for (let i = 0; i < 70; i++) { const q = R() * 3.1416, d = 0.55 + R() * 0.42, x = 24 + Math.cos(q) * 20 * d, y = 28 - Math.sin(q) * 16 * d, w = 3 + Math.floor(R() * 4); r.r(x - w / 2, y, w, 3, a[Math.floor(R() * 4)]).r(x - w / 2, y + 2, w, 1, cl(piedra, 0.4)); }
+  r.e(24, 27, 12, 10.5, 0x3c2c28).e(24, 28, 10.5, 9.5, 0x080508).r(13, 28, 23, 4, 0x080508); for (const x of [17, 28]) r.r(x, 22 + (k % 3), 2, 2, 0xff3020).r(x + 4, 22 + (k % 3), 2, 2, 0xff3020); r.l(35, 26, 43, 10, metal, 2).l(39, 28, 47, 14, metal, 2).l(37, 22, 43, 25, metal, 1).l(41, 14, 46, 17, metal, 1);
+  return r.borde(N);
+}

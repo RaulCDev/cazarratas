@@ -75,3 +75,4 @@ i[data-ico] { display: inline-block; width: 32px; height: 32px; background-size:
 }
 @media (max-height: 560px) and (min-width: 640px) { #sector { top: 8px; width: 300px; } #sector h1 { font-size: 24px; margin-bottom: 3px; } #ciudad { display: none; } #abajo { flex-direction: row; } #barbol { position: absolute; font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { #cursor.da canvas { animation: none; } #aviso { transition: none; } }
+@media (max-width: 430px) { #armas { gap: 10px; } .arma { width: 60px; height: 60px; padding: 5px; } .arma i { width: 44px; height: 44px; } }
