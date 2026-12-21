@@ -16,4 +16,5 @@ Fase de concepto. Dirección visual actual: **3D con acabado pixel art realista*
 
 Abre `concept/3d/index.html` con doble clic. No necesita servidor.
 
-Para cambiar el código: `npm install`, `npm run build`, y `npm run capturas` para regenerar las imágenes (usa Chrome).
+Para desarrollar: `npm install` y `npm run dev`; abre http://localhost:8123 (se recarga solo al guardar).
+Antes de subir cambios: `npm run build`. `npm run capturas` regenera las imágenes (usa Chrome).

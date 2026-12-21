@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "node dev.mjs",
     "build": "esbuild concept/3d/src/main.js --bundle --minify --format=iife --outfile=concept/3d/bundle.js",
     "capturas": "npm run build && node concept/3d/capturar.mjs"
   },
