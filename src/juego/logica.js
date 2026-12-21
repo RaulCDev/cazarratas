@@ -2,15 +2,18 @@
 
 export const SECTORES = [
   { nombre: 'Valdeheno, Extramuros', tema: 'extramuros', nota: 'Chabolas a la sombra de la muralla. Aquí empieza tu contrato.' },
-  { nombre: 'Hacinamiento Poniente', tema: 'bloques', nota: 'Cuatrocientos pisos de viviendas. Nadie recuerda el primero.' },
+  { nombre: 'Taberna La Rata Coja', tema: 'taberna', escena: 'taberna', nota: 'La clientela huyó. La cerveza sigue aquí, y las ratas también.' },
   { nombre: 'La Gran Fundición', tema: 'fundicion', nota: 'Las ratas de aquí duermen junto a los hornos.' },
-  { nombre: 'Cisternas Negras', tema: 'cisternas', nota: 'El agua que bebe la ciudad. Mejor no pensarlo.' },
+  { nombre: 'Cisternas Negras', tema: 'cisternas', escena: 'cloaca', nota: 'El agua que bebe la ciudad. Mejor no pensarlo.' },
   { nombre: 'Archivo de los Escribas', tema: 'archivo', nota: 'Mil años de papeles roídos.' },
-  { nombre: 'Catedral de la Santa Escoba', tema: 'catedral', nota: 'Las campanas llevan un siglo mudas: hay nidos dentro.' },
-  { nombre: 'Puerto de Naves', tema: 'puerto', nota: 'Cada bodega que se abre trae otra plaga.' },
+  { nombre: 'Catedral de la Santa Escoba', tema: 'catedral', escena: 'nave', nota: 'Las campanas llevan un siglo mudas: hay nidos dentro.' },
+  { nombre: 'Cubierta de La Polizona', tema: 'puerto', escena: 'cubierta', nota: 'Una nave de carga en pleno vuelo. Cada bodega que se abre trae otra plaga.' },
   { nombre: 'Jardines Altos', tema: 'jardines', nota: 'Los nobles pagan bien por no verlas.' },
-  { nombre: 'La Aguja', tema: 'aguja', nota: 'La cima. Aquí tiene su trono el Rey Rata.' },
+  { nombre: 'Salón de Banquetes del Rey', tema: 'banquete', escena: 'banquete', nota: 'La cima de la Aguja. El Rey Rata está cenando y no te ha invitado.' },
 ];
+// en las Agujas pares, dos sectores cambian de escenario
+const OTROS = { 1: { nombre: 'Hacinamiento Poniente', tema: 'bloques', nota: 'Cuatrocientos pisos de viviendas. Nadie recuerda el primero.' }, 7: { nombre: 'Plaza de la Coronación', tema: 'aguja', nota: 'Oro por todas partes, y ratas por todo el oro.' } };
+export const lugar = (i) => (Math.floor(i / SECTORES.length) % 2 && OTROS[i % SECTORES.length]) || SECTORES[i % SECTORES.length];
 export const POR_AGUJA = SECTORES.length, AGUJAS = 9999;
 
 // valores por rata en pantalla; cada una representa una camada de `camada` ratas
@@ -21,10 +24,10 @@ const CUOTA = [150, 2400, 16000, 56000, 115000, 200000, 320000, 460000, 640000];
 const CAMPO = [70, 140, 260, 430, 680, 1000, 1400, 1850, 2400];
 
 export function sector(i) {
-  const k = Math.min(i, 8), n = i - k, s = SECTORES[i % POR_AGUJA], camada = CAMADA[k] * 3 ** n;
+  const k = Math.min(i, 8), n = i - k, s = lugar(i), camada = CAMADA[k] * 3 ** n;
   const cuota = Math.round(CUOTA[k] * 1.12 ** n);
   return {
-    i, ...s, aguja: Math.floor(i / POR_AGUJA) + 1, hp: HP[k] * 3.9 ** n, camada, tarifa: TARIFA[k] * 1.3 ** n,
+    i, escena: 'plaza', ...s, aguja: Math.floor(i / POR_AGUJA) + 1, hp: HP[k] * 3.9 ** n, camada, tarifa: TARIFA[k] * 1.3 ** n,
     cuota, total: cuota * camada, campo: Math.min(3000, CAMPO[k] + 60 * n), vidaJefe: 45 + 30 * Math.min(i, 12),
   };
 }

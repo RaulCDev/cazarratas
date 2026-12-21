@@ -1,0 +1,138 @@
+// Escenarios que no son plaza. Cada uno levanta su suelo, sus paredes y lo suyo con las herramientas de `c`.
+import { cartel, retratoRey } from './raster.js';
+
+const MAD = 0x7a4e2c, OSC = 0x4a2e1c, HIE = 0x2c2a30, VELA = 0xffc850;
+
+// ---- piezas comunes ----
+function tablas(c, col, fin, z0 = c.zb0 - 1.4) { // entarimado, tabla a tabla
+  for (let z = z0, k = 0; z < fin; z += 1, k++) for (let x = -c.anc(Math.max(c.zb0, Math.min(c.zf, z))) - 3.4 - (k % 3) * 1.3; x < c.anc(Math.max(c.zb0, Math.min(c.zf, z))) + 3.4;) { const l = c.ent(3.5, 6.5); c.F.pon('caja', x + l / 2, -0.06 + c.R() * 0.03, z + 0.5, l - 0.06, 0.2, 0.93, col, { v: 0.32, g: [2, 9, 14, 0.3] }); if (c.R() < 0.3) for (const e of [0.25, l - 0.25]) c.F.pon('caja', x + e, 0.05, z + 0.5, 0.12, 0.05, 0.12, HIE); x += l; }
+}
+function losas(c, a, b, lado, libre = () => true) {
+  const X = Math.ceil(24 * c.E / lado) * lado; for (let z = c.zb0 - 1.4, j = 0; z < 27 * c.E; z += lado, j++) for (let x = -X, i = 0; x < X; x += lado, i++) if (libre(x + lado / 2, z + lado / 2)) c.F.pon('caja', x + lado / 2, -0.06 + c.R() * 0.02, z + lado / 2, lado - 0.06, 0.2, lado - 0.06, (i + j) & 1 ? a : b, { v: 0.12, g: c.PG });
+}
+function base(c, col) { c.F.pon('muro', 0, -6.3, (c.zb0 + 28 * c.E) / 2, 64 * c.E, 12, 28 * c.E - c.zb0 + 6, col, { v: 0 }); }
+const arana = (c, x, y, z, r, vig = 30) => { // lámpara de rueda con velas
+  c.F.pon('caja', x, y + vig / 2, z, 0.1, vig, 0.1, HIE); c.F.pon('aroH', x, y, z, r, r, r, OSC); for (let i = 0; i < 8; i++) { const a = i * 0.785, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; c.F.pon('cil', X, y + 0.3, Z, 0.12, 0.5, 0.12, 0xf0e6cc); c.F.pon('luzEsf', X, y + 0.75, Z, 0.16, 0.26, 0.16, VELA); } for (let i = 0; i < 4; i++) c.F.pon('caja', x, y, z, r * 2, 0.1, 0.12, OSC, { ry: i * 0.785 }); c.luces.push([x, z + 2, r * 2.6, c.tono(c.T.punto, 0.35)]);
+};
+
+const ESC = {
+  // ---------------------------------------------------------------- taberna
+  taberna(c) {
+    const { F, E, T, R, de, ent, HW, zb0 } = c, zm = zb0 - 1.6, an = c.anc(zb0) + 3.5; base(c, OSC); tablas(c, 0x8a5a34, 27 * E);
+    F.pon('muro', 0, HW / 2, zm - 1, an * 2, HW, 2, 0xb08a5c, { v: 0, g: c.PG }); F.pon('caja', 0, 0.9, zm + 0.1, an * 2, 1.8, 0.3, OSC, { v: 0 });
+    for (let x = -an; x <= an; x += 3.4) { F.pon('caja', x, HW / 2, zm + 0.1, 0.5, HW, 0.4, OSC); F.pon('caja', x + 1.7, 7.2, zm + 0.08, 0.35, 4.6, 0.3, OSC, { rz: 0.62 * (Math.round(x) % 2 ? 1 : -1) }); } for (const y of [1.9, 5.2, 9.2, 13]) F.pon('caja', 0, y, zm + 0.12, an * 2, 0.45, 0.44, OSC, { v: 0 });
+    // barra, estantes de botellas y toneles
+    const b = c.P.zonas.find((q) => q.tipo === 'barra'); F.pon('caja', b.x, b.h / 2, b.z, b.w, b.h, b.d, MAD, { v: 0 }); F.pon('caja', b.x, b.h, b.z, b.w + 0.4, 0.16, b.d + 0.4, OSC, { v: 0 }); for (let x = -b.w / 2 + 0.7; x < b.w / 2; x += 1.4) { F.pon('caja', b.x + x, b.h * 0.5, b.z + b.d / 2 + 0.04, 1.05, b.h * 0.66, 0.1, OSC); F.pon('caja', b.x + x, b.h * 0.5, b.z + b.d / 2 + 0.09, 0.7, b.h * 0.42, 0.08, 0x9a6436); }
+    for (let i = 0; i < 9; i++) jarra(c, b.x + ent(-0.46, 0.46) * b.w, b.h + 0.08, b.z + ent(-0.4, 0.4));
+    for (let f = 0; f < 3; f++) { const y = 3 + f * 1.35; F.pon('caja', b.x, y, zm + 0.55, b.w, 0.14, 0.9, OSC, { v: 0 }); for (let x = -b.w / 2 + 0.3; x < b.w / 2; x += 0.42) if (R() < 0.9) { const co = de([0x3a8a4a, 0x8a3020, 0xc8902a, 0x3a5a8a, 0x7a3a7a]), h = ent(0.45, 0.75); F.pon(R() < 0.25 ? 'luzCil' : 'cil', b.x + x, y + 0.08 + h / 2, zm + 0.6, 0.14, h, 0.14, co, { v: 0.3 }); F.pon('cil', b.x + x, y + 0.16 + h, zm + 0.6, 0.06, 0.24, 0.06, co); } }
+    for (const [x, y] of [[0, 0.95], [1.9, 0.95], [3.8, 0.95], [0.95, 2.55], [2.85, 2.55], [1.9, 4.15]]) tonel(c, an - 6 + x * 0.98, y, zm + 1.4);
+    // chimenea grande a la izquierda
+    const cx = -an + 5.2; F.pon('caja', cx, 3, zm + 0.7, 6, 6, 1.8, 0x6a5a54, { v: 0 }); F.pon('caja', cx, HW / 2 + 3, zm + 0.4, 3.6, HW - 6, 1.3, 0x5a4c48, { v: 0 }); F.pon('caja', cx, 6.1, zm + 0.9, 6.8, 0.4, 2.4, OSC); for (let i = 0; i < 26; i++) F.pon('caja', cx + ent(-2.9, 2.9), ent(0.3, 5.7), zm + 1.62, ent(0.5, 0.9), 0.4, 0.1, de([0x7a6a62, 0x5a4a46, 0x8a7a70])); F.pon('ojiva', cx, 0.1, zm + 1.6, 3.6, 4, 0.2, 0x140c0c, { v: 0 }); F.pon('luzOjiva', cx, 0.2, zm + 1.68, 2.6, 1.7, 0.16, 0xff7a20); for (const q of [-0.8, 0, 0.8]) c.fuegos.push(c.V(cx + q, 0.6, zm + 2)); F.pon('cil', cx, 0.35, zm + 2, 0.24, 3, 0.24, 0x2a1810, { rz: 1.57 }); c.luces.push([cx, zb0 + 2, 7, c.tono(0xff7a30, 0.75)]);
+    c.recorte(cartel().lienzo(), 7, 4.2, 0, 8.3, zm + 0.6, false); for (const x of [-9, 9]) { F.pon('ojiva', x, 6.6, zm + 0.1, 2.6, 4.6, 0.3, OSC); F.pon('luzOjiva', x, 6.8, zm + 0.2, 2.1, 4, 0.3, 0x5a78b8); F.pon('caja', x, 8.7, zm + 0.5, 0.12, 4, 0.1, OSC); F.pon('caja', x, 8.6, zm + 0.5, 2.1, 0.12, 0.1, OSC); }
+    // laterales: entramado, galería con barandilla, ventanas y toneles
+    c.lados(({ p, lz, k, q }) => {
+      p('muro', 0, HW / 2, -1.2, 4.6, HW, 2, 0xb08a5c, { v: 0 }); p('caja', 0, 0.9, -0.1, 4.5, 1.8, 0.3, OSC); p('caja', -2.1, HW / 2, 0, 0.5, HW, 0.5, OSC); for (const y of [5.4, 9.6]) p('caja', 0, y, 0, 4.5, 0.45, 0.4, OSC); p('caja', 0, 7.4, -0.05, 0.35, 4.8, 0.3, OSC, { rz: k % 2 ? 0.8 : -0.8 });
+      p('caja', 0, 5.7, 1, 4.5, 0.25, 2.2, MAD); p('caja', 0, 7, 2, 4.5, 0.18, 0.2, OSC); for (let i = 0; i < 6; i++) p('cil', -1.9 + i * 0.76, 6.4, 2, 0.09, 1.2, 0.09, MAD); p('caja', -2.1, 2.9, 1.9, 0.4, 5.8, 0.4, OSC); p('caja', -2.1, 4.9, 1.2, 0.25, 0.25, 2, OSC, { rx: -0.7 });
+      if (k % 2) { p('ojiva', 0.2, 1.9, -0.1, 2, 2.9, 0.3, OSC); lz('luzOjiva', 0.2, 2.1, 0, 1.6, 2.4, 0.3, 0x5a78b8); } else for (const x of [-1, 0.9]) { p('cilz', x, 0.95, 0.9, 0.9, 1.7, 0.9, 0xa87040); p('cilz', x, 0.95, 1.76, 0.78, 0.06, 0.78, 0xc08a54); for (const z of [0.2, 1.5]) p('cilz', x, 0.95, z, 0.95, 0.14, 0.95, HIE); }
+      lz('luz', -2.1, 3.7, 2.25, 0.34, 0.5, 0.34, VELA); const w = q(-2.1, 0, 3); c.luces.push([w.x, w.z, 3.4, c.tono(T.punto, 0.35)]); if (k % 3 === 1) for (let i = 0; i < 5; i++) p('cono', -1.4 + i * 0.7, 5, 1.6, 0.3, -1, 0.3, de([0xb06a3a, 0xc8b080, 0x8a3a2a])); // jamones y ristras
+    });
+    for (const x of [-7.5, 7.5]) arana(c, x * E, 8.6, zb0 + 4, 2.1); for (const y of [12.2, 14.4]) F.pon('caja', 0, y, zb0 + 1.5 + (y - 12) * 1.2, an * 2, 0.8, 0.8, OSC, { v: 0 });
+    for (const t of c.P.zonas) if (t.tipo === 'mesa') { const { x, z, r, h } = t; F.pon('cil', x, h - 0.12, z, r, 0.24, r, MAD, { v: 0 }); F.pon('cil', x, h - 0.28, z, r * 0.94, 0.12, r * 0.94, OSC); F.pon('cil', x, h / 2, z, 0.3, h, 0.3, OSC); F.pon('cil', x, 0.12, z, 0.9, 0.2, 0.9, OSC); for (let i = 0; i < 5; i++) { const a = i * 1.257 + x; F.pon('cil', x + Math.cos(a) * (r + 0.7), 0.62, z + Math.sin(a) * (r + 0.7), 0.42, 0.16, 0.42, MAD); F.pon('cil', x + Math.cos(a) * (r + 0.7), 0.3, z + Math.sin(a) * (r + 0.7), 0.14, 0.6, 0.14, OSC); } for (let i = 0; i < 4; i++) { const a = i * 1.57 + z; jarra(c, x + Math.cos(a) * r * 0.62, h, z + Math.sin(a) * r * 0.62); } F.pon('cil', x, h + 0.22, z, 0.1, 0.45, 0.1, 0xf0e6cc); F.pon('luzEsf', x, h + 0.58, z, 0.1, 0.18, 0.1, VELA); F.pon('cil', x + 0.4, h + 0.04, z + 0.3, 0.4, 0.06, 0.4, 0xc8b8a0); F.pon('esf', x + 0.4, h + 0.18, z + 0.3, 0.26, 0.2, 0.22, 0xa85a2a); }
+  },
+
+  // ---------------------------------------------------------------- alcantarillas
+  cloaca(c) {
+    const { F, E, T, R, de, ent, HW, zb0 } = c, zm = zb0 - 1.6, an = c.anc(zb0) + 4, LAD = [0x5a6a5c, 0x4c5a50, 0x687464]; F.pon('muro', 0, -7, (zb0 + 28 * E) / 2, 64 * E, 12, 28 * E - zb0 + 6, 0x1c2a26, { v: 0 });
+    const seco = (x, z) => !c.P.zonas.some((q) => q.tipo === 'agua' && Math.abs(x - q.x) < q.w / 2 && Math.abs(z - q.z) < q.d / 2);
+    for (let z = zb0 - 1.4, j = 0; z < 27 * E; z += 1, j++) for (let x = -24 * E - (j % 2); x < 24 * E; x += 2) if (seco(x + 1, z + 0.5)) F.pon('caja', x + 1, -0.35 + R() * 0.03, z + 0.5, 1.94, 0.8, 0.94, de(LAD), { v: 0.2, g: c.PG });
+    for (const q of c.P.zonas) {
+      if (q.tipo === 'agua') { c.agua(q.w, q.d, q.x, -0.28, q.z, q.w > q.d ? [0.5, 0] : [0, -0.5]); const largo = q.w > q.d, L = largo ? q.w : q.d; for (const s of [-1, 1]) for (let t = -L / 2 + 0.5; t < L / 2; t += 1) { const x = largo ? q.x + t : q.x + s * q.w / 2, z = largo ? q.z + s * q.d / 2 : q.z + t; if (seco(x + (largo ? 0 : s * 0.3), z + (largo ? s * 0.3 : 0))) F.pon('caja', x, 0.02, z, largo ? 0.95 : 0.6, 0.34, largo ? 0.6 : 0.95, 0x7a8a78, { v: 0.2 }); } }
+      if (q.tipo === 'puente') { F.pon('caja', q.x, q.h - 0.12, q.z, q.w, 0.24, q.d, T.metal, { v: 0 }); const lx = q.w > q.d; for (let i = 0; i < 7; i++) F.pon('caja', q.x + (lx ? (i / 6 - 0.5) * q.w * 0.94 : 0), q.h + 0.02, q.z + (lx ? 0 : (i / 6 - 0.5) * q.d * 0.94), lx ? 0.16 : q.w, 0.1, lx ? q.d : 0.16, HIE); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) F.pon('cil', q.x + (lx ? (i / 3 - 0.5) * q.w * 0.95 : s * q.w / 2), q.h + 0.4, q.z + (lx ? s * q.d / 2 : (i / 3 - 0.5) * q.d * 0.95), 0.08, 0.8, 0.08, HIE); }
+    }
+    // fondo: muro de ladrillo con bocas de túnel que escupen agua
+    F.pon('muro', 0, HW / 2, zm - 1.4, an * 2, HW, 2, 0x3c4a42, { v: 0, g: c.PG }); for (let i = 0; i < 300 * E; i++) F.pon('caja', ent(-an, an), ent(0.3, HW), zm - 0.36, ent(0.8, 1.3), 0.42, 0.14, de(LAD), { v: 0.3 });
+    const na = Math.round(2 * E); for (let i = -na; i <= na; i++) {
+      const x = i * 7.4, g = i === 0 ? 1.45 : 1; F.pon('ojiva', x, 0, zm - 0.3, 5.4 * g, 7.4 * g, 0.7, 0x7a8a78); F.pon('ojiva', x, 0, zm - 0.1, 4.4 * g, 6.6 * g, 0.62, 0x060c0a, { v: 0 }); for (let k = -2; k <= 2; k++) F.pon('caja', x + k * 0.8 * g, 3 * g, zm + 0.26, 0.13, 6 * g, 0.13, HIE); for (const y of [1.6, 3.6]) F.pon('caja', x, y * g, zm + 0.28, 4.3 * g, 0.13, 0.13, HIE);
+      F.pon('caja', x + 3.7, HW / 2, zm, 1.2, HW, 1.4, 0x55645a); F.pon('caja', x + 3.7, 7.6, zm + 0.1, 1.7, 0.5, 1.8, T.metal); F.pon('luz', x + 3.7, 5, zm + 0.9, 0.4, 0.6, 0.4, T.punto); c.luces.push([x + 3.7, zb0 + 1.4, 4, c.tono(T.punto, 0.35)]);
+      if (i % 2) { const y = 11.5; F.pon('cilz', x, y, zm + 0.4, 1.5, 2.2, 1.5, T.metal); F.pon('cilz', x, y, zm + 1.52, 1.2, 0.06, 1.2, 0x060c0a, { v: 0 }); c.cascada(1.9, y - 0.2, x, zm + 1.7); c.luces.push([x, zb0 + 1.2, 3.4, new c.THREE.Color(0.05, 0.45, 0.28)]); }
+    }
+    for (const y of [9.3, 14.2]) { F.pon('cil', 0, y, zm + 0.7, 0.55, an * 2, 0.55, T.metal, { rz: 1.571, v: 0 }); for (let x = -an; x < an; x += 4.6) F.pon('cil', x, y, zm + 0.7, 0.72, 0.4, 0.72, HIE, { rz: 1.571 }); }
+    c.cascada(3.6, 5.2, 0, zm + 0.5);
+    c.lados(({ p, lz, k, q }) => {
+      p('muro', 0, HW / 2, -1.4, 4.6, HW, 2, 0x3c4a42, { v: 0 }); for (let i = 0; i < 22; i++) p('caja', ent(-2, 2), ent(0.3, HW), -0.36, ent(0.8, 1.3), 0.42, 0.14, de(LAD), { v: 0.3 }); p('caja', -2.1, HW / 2, 0, 0.9, HW, 1.2, 0x55645a); p('caja', -2.1, 7.6, 0.1, 1.3, 0.5, 1.6, T.metal); p('caja', 0, 11.4, 0.2, 4.6, 0.6, 1, 0x55645a);
+      if (k % 2) { p('cilz', 0.2, 2.6, 0, 1.3, 1.6, 1.3, T.metal); p('cilz', 0.2, 2.6, 0.82, 1, 0.06, 1, 0x060c0a, { v: 0 }); lz('luz', 0.2, 1.1, 0.95, 1.2, 2.2, 0.1, 0x2fae7c); const w = q(0.2, 0, 1.8); c.luces.push([w.x, w.z, 2.8, new c.THREE.Color(0.05, 0.45, 0.28)]); } else { p('ojiva', 0.2, 0, -0.3, 3, 5, 0.4, 0x7a8a78); p('ojiva', 0.2, 0, -0.2, 2.4, 4.4, 0.4, 0x060c0a, { v: 0 }); for (const e of [-0.5, 0.2, 0.9]) for (const d of [0, 0.3]) lz('luz', e + d, 1.2 + (e > 0 ? 0.6 : 0), 0.1, 0.12, 0.12, 0.05, 0xff3020); lz('luz', -2.1, 5, 0.8, 0.4, 0.6, 0.4, T.punto); }
+      p('cil', 1.6, HW / 2, 0.4, 0.28, HW, 0.28, T.metal); p('cil', 1.6, 6, 0.4, 0.42, 0.4, 0.42, HIE);
+    });
+  },
+
+  // ---------------------------------------------------------------- catedral por dentro
+  nave(c) {
+    const { F, E, T, R, de, ent, HW, zb0, zf } = c, zm = zb0 - 1.8, an = c.anc(zb0) + 4, VID = [0xff3a7a, 0x4a7aff, 0xffc040, 0x9a4aff, 0x40d0a0], P1 = 0x6e6684; base(c, 0x2c2438); losas(c, 0x8a84a0, 0x5a5270, 2, (x) => Math.abs(x) > 2);
+    for (let z = zb0 - 1.4; z < 27 * E; z += 1) F.pon('caja', 0, -0.03, z + 0.5, 4, 0.2, 0.98, 0x9a1c3c, { v: 0.1, g: [12, 12, 12, 0.2] }); for (const s of [-1, 1]) F.pon('caja', s * 1.75, 0.03, (zb0 + 27 * E) / 2, 0.2, 0.12, 27 * E - zb0, T.metal, { v: 0 });
+    for (const q of c.P.zonas) if (q.tipo === 'banco') { F.pon('caja', q.x, q.h - 0.08, q.z, q.w, 0.16, q.d, MAD, { v: 0.1 }); F.pon('caja', q.x, q.h + 0.35, q.z + q.d / 2, q.w, 0.75, 0.14, OSC, { v: 0.1 }); for (const s of [-1, 0, 1]) F.pon('caja', q.x + s * q.w * 0.49, q.h * 0.75, q.z, 0.18, q.h * 1.5, q.d + 0.2, OSC); for (const s of [-1, 1]) F.pon('cono', q.x + s * q.w * 0.49, q.h * 1.5 + 0.3, q.z, 0.34, 0.5, 0.34, T.metal); } else if (q.tipo === 'grada') { F.pon('caja', q.x, q.h / 2, q.z, q.w, q.h, q.d, 0x8a84a0, { v: 0 }); F.pon('caja', q.x, q.h - 0.05, q.z + q.d / 2, q.w + 0.1, 0.16, 0.16, T.metal, { v: 0 }); }
+    // cabecera: rosetón, órgano y altar
+    F.pon('muro', 0, HW / 2, zm - 1, an * 2, HW, 2, 0x3e3850, { v: 0, g: c.PG }); const ry = 13, rr = 5.8; // a la altura justa para que no lo tape el panel del sector F.pon('cilz', 0, ry, zm + 0.1, rr + 0.9, 0.6, rr + 0.9, P1); F.pon('cilz', 0, ry, zm + 0.2, rr + 0.3, 0.6, rr + 0.3, T.metal); F.pon('cilz', 0, ry, zm + 0.3, rr, 0.6, rr, 0x140e1c, { v: 0 });
+    for (let a = 0; a < 16; a++) { const t = a / 16 * 6.283; F.pon('luzOjiva', Math.sin(t) * rr * 0.42, ry + Math.cos(t) * rr * 0.42, zm + 0.62, rr * 0.19, rr * 0.5, 0.1, VID[a % 4], { rz: -t }); F.pon('luzCilz', Math.sin(t + 0.2) * rr * 0.84, ry + Math.cos(t + 0.2) * rr * 0.84, zm + 0.66, rr * 0.1, 0.1, rr * 0.1, VID[(a + 2) % 5]); } F.pon('luzCilz', 0, ry, zm + 0.7, rr * 0.3, 0.1, rr * 0.3, 0xffd060);
+    for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const h = 9 - Math.abs(i - 4) * 1.2 + E * 2, x = s * (rr + 3.2 + i * 0.95); F.pon('cil', x, 3.4 + h / 2, zm + 0.8, 0.4, h, 0.4, i % 2 ? 0xd8c080 : T.metal, { v: 0.1 }); F.pon('cono', x, 3.4 + h + 0.4, zm + 0.8, 0.7, 0.9, 0.7, T.metal); F.pon('caja', x, 4.4, zm + 1.2, 0.4, 0.5, 0.1, 0x140e1c); F.pon('caja', x, 1.7, zm + 0.8, 1, 3.4, 1.8, OSC); }
+    const al = c.P.zonas.find((q) => q.tipo === 'grada'); F.pon('caja', 0, al.h + 0.8, zb0 + 1.1, 5, 1.6, 1.6, 0xd8d0e0, { v: 0 }); F.pon('caja', 0, al.h + 1.65, zb0 + 1.1, 5.6, 0.2, 2, T.metal); F.pon('caja', 0, al.h + 0.9, zb0 + 1.95, 2.4, 1.5, 0.08, 0x9a1c3c); for (const x of [-2.2, -1.3, 1.3, 2.2]) { F.pon('cil', x, al.h + 2.1, zb0 + 1.1, 0.1, 0.8, 0.1, 0xf0e6cc); F.pon('luzEsf', x, al.h + 2.65, zb0 + 1.1, 0.12, 0.24, 0.12, VELA); } c.recorte(c.estatua(0).lienzo(), 2.4, 4.8, 0, al.h + 1.7, zb0 + 0.9); c.luces.push([0, zb0 + 4, 7, c.tono(0xffb060, 0.5)]);
+    // columnas de la nave, con lámparas colgadas entre ellas
+    for (const q of c.P.cosas) if (q.tipo === 'pilar') { const { x, z } = q; F.pon('cil', x, 0.4, z, 1.35, 0.8, 1.35, P1); F.pon('cil', x, HW / 2, z, 0.72, HW, 0.72, P1, { v: 0 }); for (let a = 0; a < 6; a++) F.pon('cil', x + Math.cos(a * 1.047) * 0.72, HW / 2, z + Math.sin(a * 1.047) * 0.72, 0.24, HW, 0.24, 0x857ca0); for (const y of [1, 7.5, 14]) F.pon('cil', x, y, z, 1.12, 0.34, 1.12, T.metal); F.pon('luz', x, 4.6, z + 1.1, 0.3, 0.5, 0.3, VELA); c.luces.push([x, z + 1.6, 3.6, c.tono(T.punto, 0.28)]); }
+    for (const s of [-1, 1]) for (let k = 0; k < 2; k++) arana(c, s * 6.2 * E, 11.5 + k * 3, zb0 + 3 + k * 4.5, 1.7);
+    c.lados(({ p, lz, k, q, s }) => {
+      p('muro', 0, HW / 2, -1.6, 4.6, HW, 2, 0x4a4460, { v: 0 }); p('caja', -2.1, HW / 2, 0, 0.8, HW, 1.3, P1); p('cil', -2.1, HW / 2, 0.8, 0.26, HW, 0.26, 0x857ca0); p('caja', 0, 1, -0.3, 4.5, 2, 0.8, P1); p('caja', 0, 2.1, -0.2, 4.6, 0.24, 1.1, T.metal);
+      const co = VID[k % 5]; p('ojiva', 0.2, 2.6, -0.5, 3.1, 11.4, 0.4, T.metal); p('ojiva', 0.2, 2.8, -0.42, 2.7, 10.9, 0.4, 0x140e1c, { v: 0 }); for (let f = 0; f < 6; f++) for (let e = 0; e < 3; e++) lz('luz', 0.2 + (e - 1) * 0.86, 3.7 + f * 1.36, 0, 0.72, 1.16, 0.06, f === 2 && e === 1 ? 0xffe0a0 : VID[(k + f * 2 + e) % 5], { v: 0.4 }); lz('luzOjiva', 0.2, 11.5, -0.02, 1.8, 1.6, 0.08, co);
+      const w = q(0.2, 0, 4.2); c.luces.push([w.x, w.z, 3.6, c.tono(co, 0.42)]); if (k % 2) { p('caja', 0.2, 1.4, 1.1, 1.8, 0.2, 0.9, HIE); for (let i = 0; i < 7; i++) { p('cil', -0.5 + i * 0.23, 1.7, 1.1 + (i % 2) * 0.24, 0.07, 0.4, 0.07, 0xf0e6cc); lz('luzEsf', -0.5 + i * 0.23, 2, 1.1 + (i % 2) * 0.24, 0.08, 0.14, 0.08, VELA); } }
+    });
+  },
+
+  // ---------------------------------------------------------------- cubierta de una aeronave en vuelo
+  cubierta(c) {
+    const { F, E, T, ent, de, zb0, zf } = c, borde = (z) => c.anc(z) + 0.9;
+    for (let z = zb0 - 0.6, k = 0; z < zf + 1; z += 1, k++) { const w = borde(z + 0.5); for (let x = -w - (k % 3) * 1.4; x < w;) { const l = ent(4, 7), a = Math.max(-w, x), b = Math.min(w, x + l); if (b - a > 0.3) F.pon('caja', (a + b) / 2, -0.06 + c.R() * 0.03, z + 0.5, b - a - 0.05, 0.2, 0.93, 0x9a7448, { v: 0.28, g: [2, 9, 14, 0.3] }); x += l; } F.pon('caja', 0, -1.2, z + 0.5, w * 2 - 0.2, 2.1, 1, 0x4a3424, { v: 0 }); F.pon('caja', 0, -3.6, z + 0.5, w * 1.8, 3, 1, 0x3a4a5c, { v: 0 }); }
+    for (const s of [-1, 1]) for (let z = zb0 - 0.6; z < zf + 1; z += 1) { const w = borde(z + 0.5), w2 = borde(z + 1.5), g = Math.atan2(s * (w2 - w), 1); F.pon('caja', s * w, 1.5, z + 0.5, 0.35, 0.22, 1.12, 0xc89030, { ry: g }); F.pon('caja', s * w, 0.3, z + 0.5, 0.45, 0.6, 1.12, 0x5a3c24, { ry: g }); F.pon('cil', s * w, 0.9, z + 0.5, 0.13, 1.2, 0.13, 0x9a7448); }
+    const wb = borde(zb0); F.pon('caja', 0, 0.3, zb0 - 0.8, wb * 2, 0.6, 0.45, 0x5a3c24); F.pon('caja', 0, 1.5, zb0 - 0.8, wb * 2, 0.22, 0.4, 0xc89030); for (let x = -wb; x <= wb; x += 0.95) F.pon('cil', x, 0.9, zb0 - 0.8, 0.13, 1.2, 0.13, 0x9a7448); for (let x = -wb + 3; x < wb; x += 6.5) { F.pon('caja', x, 2, zb0 - 0.8, 0.2, 1, 0.2, HIE); F.pon('luz', x, 2.7, zb0 - 0.8, 0.5, 0.7, 0.5, T.punto); F.pon('cono', x, 3.3, zb0 - 0.8, 0.8, 0.5, 0.8, HIE); c.luces.push([x, zb0 + 1, 3.6, c.tono(T.punto, 0.3)]); }
+    // palos con velas; quedan al fondo para no tapar la caza
+    const al = 17 * E ** 0.7; for (const [x, k] of [[-8.6 * E, 0.86], [0, 1], [8.6 * E, 0.86]]) { const z = zb0 + 0.6, h = al * k; F.pon('cil', x, h / 2, z, 0.42, h, 0.42, 0x6a4a2c, { v: 0 }); for (const y of [0.5, 3, 6]) F.pon('cil', x, y, z, 0.56, 0.3, 0.56, 0xc89030); for (const [y, w] of [[0.4, 7.4], [0.72, 5.6]]) { F.pon('caja', x, h * y + h * 0.24, z, w * E ** 0.5 + 1, 0.3, 0.3, 0x5a3c24); c.vela(w * E ** 0.5, h * 0.25, x, h * y + h * 0.235, z + 0.35, y < 0.5); } F.pon('cil', x, h * 0.36, z, 1, 0.8, 1, 0x5a3c24); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) F.pon('caja', x + s * (0.5 + i * 0.42), h * 0.36 * (1 - i / 9), z - 0.3, 0.07, h * 0.055, 0.07, HIE, { rz: s * 0.9 }); }
+    // castillo de popa con el timón, a la derecha
+    for (const q of c.P.zonas) {
+      if (q.tipo === 'castillo') { F.pon('caja', q.x, q.h / 2, q.z, q.w, q.h, q.d, 0x6a4a2c, { v: 0 }); for (let z = -q.d / 2 + 0.5; z < q.d / 2; z += 1) F.pon('caja', q.x, q.h, q.z + z, q.w, 0.12, 0.93, 0xb08a58, { v: 0.2, g: [2, 9, 14, 0.3] }); F.pon('caja', q.x, q.h - 0.1, q.z + q.d / 2, q.w + 0.2, 0.3, 0.3, 0xc89030); for (let i = 0; i < 4; i++) { const x = q.x - q.w / 2 + (i + 0.5) * q.w / 4; F.pon('ojiva', x, 0.25, q.z + q.d / 2, 0.8, 1.2, 0.12, 0xc89030); F.pon('luzOjiva', x, 0.32, q.z + q.d / 2 + 0.06, 0.55, 0.95, 0.1, 0xffd080); } F.pon('caja', q.x, q.h + 0.8, q.z - 1, 0.4, 1.6, 0.4, 0x5a3c24); F.pon('aro', q.x, q.h + 1.7, q.z - 0.7, 1, 1, 0.8, 0xc89030); for (let i = 0; i < 4; i++) F.pon('caja', q.x, q.h + 1.7, q.z - 0.7, 2.7, 0.1, 0.1, 0x7a5232, { rz: i * 0.785 }); }
+      if (q.tipo === 'escotilla') { F.pon('caja', q.x, q.h / 2, q.z, q.w, q.h, q.d, 0x5a3c24, { v: 0 }); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) F.pon('caja', q.x - q.w / 2 + (i + 0.5) * q.w / 5, q.h + 0.01, q.z - q.d / 2 + (j + 0.5) * q.d / 4, q.w / 5 * 0.62, 0.05, q.d / 4 * 0.6, 0x120e10, { v: 0 }); }
+    }
+  },
+
+  // ---------------------------------------------------------------- salón de banquetes del Rey
+  banquete(c) {
+    const { F, E, T, R, de, ent, HW, zb0 } = c, zm = zb0 - 2, an = c.anc(zb0) + 4, ORO = 0xe0a830, MUR = 0x6a2630; base(c, 0x2a1820); losas(c, 0xd8ccb4, 0x4a3038, 2, (x) => Math.abs(x) > 3);
+    for (let z = zb0 - 1.4; z < 27 * E; z += 1) F.pon('caja', 0, -0.03, z + 0.5, 6, 0.2, 0.98, 0xa81c2c, { v: 0.08, g: [12, 12, 12, 0.2] }); for (const s of [-1, 1]) F.pon('caja', s * 2.7, 0.03, (zb0 + 27 * E) / 2, 0.3, 0.12, 27 * E - zb0, ORO, { v: 0 });
+    // estrado y trono
+    F.pon('muro', 0, HW / 2, zm - 1, an * 2, HW, 2, MUR, { v: 0, g: c.PG }); for (const q of c.P.zonas) if (q.tipo === 'grada') { F.pon('caja', q.x, q.h / 2, q.z, q.w, q.h, q.d, 0xc8b898, { v: 0 }); F.pon('caja', q.x, q.h - 0.06, q.z + q.d / 2, q.w + 0.1, 0.2, 0.2, ORO, { v: 0 }); F.pon('caja', q.x, q.h + 0.03, q.z, 6, 0.1, q.d + 0.1, 0xa81c2c, { v: 0 }); }
+    const ht = c.P.zonas.filter((q) => q.tipo === 'grada').at(-1).h, zt = zb0 + 0.6; F.pon('caja', 0, ht + 0.7, zt, 5.4, 1.4, 2.6, ORO, { v: 0 }); F.pon('caja', 0, ht + 1.5, zt, 4.4, 0.4, 2.4, 0xa81c2c); F.pon('ojiva', 0, ht, zt - 1.2, 6.4, 13, 0.7, ORO); F.pon('ojiva', 0, ht + 0.5, zt - 0.9, 5, 11.4, 0.6, 0x8a1424, { v: 0 }); for (const s of [-1, 1]) { F.pon('caja', s * 2.6, ht + 2, zt, 0.8, 1.6, 2.6, ORO); F.pon('esf', s * 2.6, ht + 3.1, zt + 1.1, 0.6, 0.6, 0.6, 0xc82040); F.pon('caja', s * 3.4, ht + 5.5, zt - 1.1, 0.7, 11, 0.7, ORO); F.pon('cono', s * 3.4, ht + 12.2, zt - 1.1, 1.1, 2.6, 1.1, ORO); } for (let i = -2; i <= 2; i++) F.pon('cono', i * 0.95, ht + 13.4 - Math.abs(i) * 1.1, zt - 1, 0.8, 2.4, 0.7, ORO); F.pon('luzEsf', 0, ht + 11, zt - 0.4, 0.55, 0.7, 0.4, 0xff3050); c.luces.push([0, zb0 + 5, 8, c.tono(0xffc060, 0.6)]);
+    for (const s of [-1, 1]) { c.recorte(retratoRey().lienzo(), 8, 10.6, s * 9.6, 6, zm + 0.5, false); F.pon('caja', s * 9.6, 5.7, zm + 0.5, 9, 0.6, 0.7, ORO); F.pon('caja', s * 9.6, 16.9, zm + 0.5, 9, 0.6, 0.7, ORO); for (const e of [-1, 1]) F.pon('caja', s * 9.6 + e * 4.3, 11.3, zm + 0.5, 0.6, 11.6, 0.7, ORO); }
+    for (let x = 16; x < an; x += 7) for (const s of [-1, 1]) { F.pon('ojiva', s * x, 2.4, zm + 0.1, 4.4, 17, 0.3, ORO); F.pon('ojiva', s * x, 2.7, zm + 0.2, 3.8, 16.2, 0.3, 0x141028, { v: 0 }); for (let f = 0; f < 7; f++) for (const e of [-0.85, 0.85]) F.pon('luz', s * x + e, 4.2 + f * 1.75, zm + 0.42, 1.45, 1.5, 0.1, f > 4 ? 0x3a4a90 : 0x5a6ab8, { v: 0.25 }); F.pon('cil', s * (x + 3.5), HW / 2, zm + 0.6, 0.85, HW, 0.85, 0xc8b898); for (const y of [0.6, 9, 17]) F.pon('cil', s * (x + 3.5), y, zm + 0.6, 1.2, 0.7, 1.2, ORO); }
+    // mesas larguísimas puestas para mil invitados
+    for (const q of c.P.zonas) if (q.tipo === 'mesa') {
+      const x0 = q.x, zi = q.z - q.d / 2; F.pon('caja', x0, q.h - 0.1, q.z, q.w, 0.2, q.d, 0xf0e4d0, { v: 0 }); for (const s of [-1, 1]) { F.pon('caja', x0 + s * q.w / 2, q.h - 0.55, q.z, 0.1, 1, q.d, 0xe0d0b8, { v: 0 }); F.pon('caja', x0 + s * (q.w / 2 + 0.03), q.h - 1, q.z, 0.1, 0.16, q.d, ORO, { v: 0 }); } for (const s of [-1, 1]) F.pon('caja', x0, q.h - 0.55, q.z + s * q.d / 2, q.w, 1, 0.1, 0xe0d0b8, { v: 0 }); F.pon('caja', x0, q.h + 0.02, q.z, 1.2, 0.05, q.d, 0xa81c2c, { v: 0 }); for (let z = 1; z < q.d; z += 3) for (const s of [-1, 1]) F.pon('caja', x0 + s * (q.w / 2 - 0.4), q.h / 2, zi + z, 0.3, q.h, 0.3, OSC);
+      for (let z = 1, i = 0; z < q.d - 0.6; z += 1.75, i++) { for (const s of [-1, 1]) { const X = x0 + s * q.w * 0.36; F.pon('cil', X, q.h + 0.05, zi + z, 0.42, 0.06, 0.42, ORO); if (i % 2) copa(c, X - s * 0.1, q.h, zi + z + 0.65); if (i % 2 === 0) { F.pon('caja', x0 + s * (q.w / 2 + 0.95), 0.85, zi + z, 0.95, 0.16, 0.95, 0xa81c2c); F.pon('caja', x0 + s * (q.w / 2 + 1.4), 1.6, zi + z, 0.14, 1.7, 1, ORO); F.pon('caja', x0 + s * (q.w / 2 + 0.95), 0.4, zi + z, 0.8, 0.8, 0.8, OSC); } } manjar(c, i + Math.round(x0), x0, q.h, zi + z); }
+    }
+    c.lados(({ p, lz, k, q }) => {
+      p('muro', 0, HW / 2, -1.6, 4.6, HW, 2, MUR, { v: 0 }); p('caja', 0, 1.2, -0.4, 4.5, 2.4, 0.6, 0x4a2a20); p('caja', 0, 2.5, -0.3, 4.6, 0.26, 0.9, ORO); p('cil', -2.1, HW / 2, 0.2, 0.75, HW, 0.75, 0xc8b898, { v: 0 }); for (const y of [0.5, 8, 16]) p('cil', -2.1, y, 0.2, 1.05, 0.6, 1.05, ORO); p('caja', 0, 18, 0, 4.6, 0.8, 1.4, ORO);
+      if (k % 3 === 1) c.tapiz(3, 8, 0.2, 13.4, 0.3, 0xa81c2c); else if (k % 3 === 2) { p('ojiva', 0.2, 3, -0.4, 3, 11, 0.3, ORO); for (let f = 0; f < 5; f++) for (const e of [-0.6, 0.6]) lz('luz', 0.2 + e, 4.2 + f * 1.75, -0.1, 1, 1.5, 0.1, 0x5a6ab8, { v: 0.25 }); } else { c.armadura(0.2, 0, 0.9); }
+      lz('luz', -2.1, 5.2, 1.3, 0.34, 0.5, 0.34, VELA); p('caja', -2.1, 4.7, 1.1, 0.5, 0.14, 0.7, ORO); const w = q(-2.1, 0, 3); c.luces.push([w.x, w.z, 4, c.tono(T.punto, 0.34)]);
+    });
+    for (const s of [-1, 1]) for (let k = 0; k < 2; k++) { const x = s * (7 + k * 6.5) * E, y = 13 + k * 3 + E * 2, z = zb0 + 4 + k * 4; arana(c, x, y, z, 2.6); F.pon('aroH', x, y + 1.6, z, 1.5, 1.5, 1.5, ORO); for (let i = 0; i < 6; i++) F.pon('luzEsf', x + Math.cos(i * 1.047) * 1.5, y + 2.1, z + Math.sin(i * 1.047) * 1.5, 0.16, 0.26, 0.16, VELA); F.pon('esf', x, y - 0.4, z, 0.6, 0.8, 0.6, ORO); }
+  },
+};
+function jarra(c, x, y, z) { c.F.pon('cil', x, y + 0.24, z, 0.19, 0.48, 0.19, 0x9a6a3a); c.F.pon('cil', x, y + 0.1, z, 0.21, 0.06, 0.21, HIE); c.F.pon('esf', x, y + 0.5, z, 0.2, 0.12, 0.2, 0xf4ead0); c.F.pon('caja', x + 0.25, y + 0.26, z, 0.1, 0.26, 0.08, 0x6a4424); }
+function tonel(c, x, y, z) { c.F.pon('cilz', x, y, z, 0.92, 2, 0.92, 0xa87040); c.F.pon('cilz', x, y, z + 1, 0.8, 0.06, 0.8, 0xc08a54); for (const e of [-0.9, 0, 0.9]) c.F.pon('cilz', x, y, z + e, 0.97, 0.16, 0.97, HIE); c.F.pon('cil', x, y - 0.4, z + 1.15, 0.08, 0.3, 0.08, 0xc89030, { rx: 1.57 }); }
+function copa(c, x, y, z) { c.F.pon('cil', x, y + 0.04, z, 0.16, 0.06, 0.16, 0xe0a830); c.F.pon('cil', x, y + 0.2, z, 0.05, 0.3, 0.05, 0xe0a830); c.F.pon('cil', x, y + 0.44, z, 0.17, 0.26, 0.17, 0xe0a830); c.F.pon('cil', x, y + 0.58, z, 0.13, 0.02, 0.13, 0x7a1030); }
+function manjar(c, i, x, y, z) {
+  const p = (...a) => c.F.pon(...a), k = ((i % 7) + 7) % 7; if (k < 6) p('cil', x, y + 0.08, z, 0.72, 0.08, 0.6, 0xd8d0c8);
+  if (k === 0) { p('esf', x, y + 0.45, z, 0.62, 0.42, 0.44, 0xb8622a); for (const s of [-1, 1]) { p('esf', x + s * 0.55, y + 0.4, z + 0.2, 0.3, 0.17, 0.17, 0xa85424); p('cil', x + s * 0.85, y + 0.44, z + 0.22, 0.06, 0.3, 0.06, 0xf4ead0, { rz: 1.57 }); } } // pavo
+  else if (k === 1) { for (let f = 0; f < 3; f++) { p('cil', x, y + 0.3 + f * 0.4, z, 0.62 - f * 0.17, 0.38, 0.62 - f * 0.17, f % 2 ? 0xf6e8e0 : 0xe88aa8); } p('esf', x, y + 1.4, z, 0.12, 0.12, 0.12, 0xe02030); } // tarta
+  else if (k === 2) { p('cil', x, y + 0.34, z, 0.6, 0.46, 0.55, 0xf0c848); for (let j = 0; j < 5; j++) p('cil', x + Math.cos(j * 1.3) * 0.36, y + 0.58, z + Math.sin(j * 1.3) * 0.32, 0.09, 0.02, 0.09, 0xb88a20); } // queso
+  else if (k === 3) { for (let j = 0; j < 9; j++) p('esf', x + ((j % 3) - 1) * 0.28, y + 0.25 + (j > 5 ? 0.24 : 0), z + (Math.floor(j / 3) % 2 - 0.5) * 0.4, 0.18, 0.18, 0.18, [0x7a3a9a, 0xd83a2a, 0x7ab03a][j % 3]); }
+  else if (k === 4) { p('esf', x, y + 0.42, z, 0.75, 0.36, 0.36, 0xc87a5a); p('esf', x - 0.75, y + 0.45, z, 0.26, 0.26, 0.26, 0xc87a5a); p('esf', x - 1, y + 0.42, z, 0.12, 0.12, 0.12, 0xd82a2a); } // lechón con manzana
+  else if (k === 5) { for (let j = 0; j < 4; j++) p('esf', x + (j - 1.5) * 0.3, y + 0.24, z + (j % 2) * 0.2, 0.3, 0.17, 0.18, 0xd09850, { ry: j }); }
+  else { p('cil', x, y + 0.55, z, 0.09, 1.1, 0.09, 0xe0a830); p('caja', x, y + 1, z, 1.3, 0.1, 0.1, 0xe0a830); for (let j = -2; j <= 2; j++) { p('cil', x + j * 0.32, y + 1.25, z, 0.07, 0.4, 0.07, 0xf0e6cc); p('luzEsf', x + j * 0.32, y + 1.55, z, 0.09, 0.16, 0.09, VELA); } }
+}
+export function levanta(escena, c) { ESC[escena](c); }

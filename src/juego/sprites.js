@@ -107,7 +107,7 @@ export class Sprites {
     }));
     this.sombra = new THREE.Mesh(g, new THREE.ShaderMaterial({
       depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-      vertexShader: `${comun} varying vec2 vQ; varying float vM; void main(){ vQ=position.xy*vec2(2.,2.)-vec2(0.,1.); vM=aB.z; vec3 w=aP; w.x+=vQ.x*.62*aA.w; w.z+=vQ.y*.26*aA.w; w.y=.12; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
+      vertexShader: `${comun} varying vec2 vQ; varying float vM; void main(){ vQ=position.xy*vec2(2.,2.)-vec2(0.,1.); vM=aB.z; vec3 w=aP; w.x+=vQ.x*.62*aA.w; w.z+=vQ.y*.26*aA.w; w.y+=.06; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
       fragmentShader: `varying vec2 vQ; varying float vM; void main(){ if(dot(vQ,vQ)>1.||vM>.7) discard; gl_FragColor=vec4(0.,0.,0.,.5); }`,
     }));
     this.malla.frustumCulled = this.sombra.frustumCulled = false; this.sombra.renderOrder = 1; this.malla.renderOrder = 2;

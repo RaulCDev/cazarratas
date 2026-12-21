@@ -1,5 +1,5 @@
 // Simulación de la plaza: miles de ratas, nubes, gatos y trampas. Sin dibujo, para poder probarla en Node.
-import { LADO_MAX, anchoEn, plano, zB, zF } from './plano.js';
+import { LADO_MAX, anchoEn, dentroDe, plano, zB, zF } from './plano.js';
 import { RATAS, TIPOS, calc, sector } from './logica.js';
 
 export const MAX = 7000, SALIDA = 0.55; // al asomar, las máquinas no la tocan: si no, morirían sin que las vieras
@@ -11,7 +11,7 @@ const T = Object.fromEntries(TIPOS.map((k, i) => [k, i])), DEF = TIPOS.map((k) =
 export class Campo {
   constructor(estado, azar = Math.random) {
     this.e = estado; this.R = azar; this.ev = [];
-    for (const k of ['x', 'z', 'a', 'v', 'hp', 'hpM', 'fase', 'flash', 'ven', 't']) this[k] = new Float32Array(MAX);
+    for (const k of ['x', 'z', 'a', 'v', 'hp', 'hpM', 'fase', 'flash', 'ven', 't', 'y']) this[k] = new Float32Array(MAX);
     this.tipo = new Uint8Array(MAX); this.est = new Uint8Array(MAX); // 0 libre, 1 viva, 2 muriendo
     this.cab = new Int16Array(GW * GH); this.sig = new Int16Array(MAX); this.lista = new Uint16Array(MAX); this.nl = 0;
     this.libres = []; this.refresca(); this.empieza();
@@ -20,7 +20,7 @@ export class Campo {
   emite(k, x, z, d) { if (this.ev.length < 600) this.ev.push({ k, x, z, ...d }); }
 
   empieza() {
-    this.D = sector(this.e.sector); this.P = plano(this.e.sector, this.D.tema); this.E = this.P.E; this.zf = zF(this.E); this.zb = zB(this.E);
+    this.D = sector(this.e.sector); this.P = plano(this.e.sector, this.D.tema, this.D.escena); this.E = this.P.E; this.zf = zF(this.E); this.zb = zB(this.E);
     this.bocas = this.P.bocas.map((b) => ({ ...b, dentro: 0, gato: false, guardia: null, sopla: 0 })); this.turno = 0;
     this.obs = new Int16Array(GW * GH).fill(-1); this.P.cosas.forEach((c, k) => { const q = c.r + 1.4; for (let z = c.z - q; z <= c.z + q; z += CEL / 2) for (let x = c.x - q; x <= c.x + q; x += CEL / 2) this.obs[celda(x, z)] = k; }); this.est.fill(0); this.libres = Array.from({ length: MAX }, (_, i) => MAX - 1 - i);
     Object.assign(this, { vivas: 0, jefe: -1, limpio: false, nubes: [], gatos: [], automatas: [], trampas: [], incen: [], racha: 0, tRacha: 0, cdNube: 0, cdCampana: 0, gas: this.S.tanque, tic: 0, oroAuto: 0, tRitmo: 0, manual: 0 });
@@ -34,7 +34,8 @@ export class Campo {
   }
   tope() { return Math.min(MAX - 500, Math.round(this.D.campo * this.S.campo)); }
 
-  ancho(z) { return anchoEn(z, this.E); }
+  ancho(z) { return anchoEn(z, this.E, this.P.casco); }
+  altura(x, z) { let h = 0; for (const q of this.P.zonas) if (dentroDe(q, x, z)) h = q.h; return h; } // manda la última: los puentes van sobre el agua
   estorbo(x, z, r) { const k = this.obs[celda(x, z)]; if (k < 0) return null; const c = this.P.cosas[k], a = x - c.x, b = z - c.z, q = c.r + r; return a * a + b * b < q * q ? c : null; }
   // madrigueras: con un gato pegado no sale ninguna; se acumulan dentro y salen en avalancha cuando se va
   mana(n) {
@@ -73,7 +74,7 @@ export class Campo {
       const b = boca || this.bocas[0]; a = R() * 6.283; x = b.x + Math.cos(a) * 0.3; z = b.z + Math.sin(a) * 0.3;
     }
     this.x[i] = x; this.z[i] = z; this.a[i] = a; this.v[i] = (1.3 + R() * 1.3) * (d.vel || 1); this.tipo[i] = tipo; this.est[i] = 1;
-    this.hp[i] = this.hpM[i] = this.D.hp * d.hp * (d.jefe ? this.D.vidaJefe : 1); this.fase[i] = R() * 9; this.flash[i] = this.ven[i] = 0; this.t[i] = dentro || d.jefe ? 1 : 0;
+    this.hp[i] = this.hpM[i] = this.D.hp * d.hp * (d.jefe ? this.D.vidaJefe : 1); this.fase[i] = R() * 9; this.flash[i] = this.ven[i] = 0; this.t[i] = dentro || d.jefe ? 1 : 0; this.y[i] = this.altura(x, z);
     this.vivas++; if (tipo > 2) this.emite('nace', x, z, { tipo: TIPOS[tipo] }); return i;
   }
 
@@ -137,21 +138,21 @@ export class Campo {
     if ((this.tRacha -= dt) < 0) this.racha = Math.max(0, this.racha - dt * (20 + this.racha));
     // llegada de ratas
     const tope = this.limpio ? 0 : this.tope(); this.mana(this.vivas < tope ? dt * tope * 0.2 * S.llegada : 0); this.salen(dt, tope);
-    if (!this.limpio && e.quedan <= 0 && this.jefe < 0) { this.jefe = this.nace(T.rey); if (this.jefe >= 0) { const j = this.jefe, b = this.bocas[0]; this.x[j] = b.x; this.z[j] = b.z; this.v[j] = 1.5; this.emite('jefe', b.x, b.z, {}); } }
+    if (!this.limpio && e.quedan <= 0 && this.jefe < 0) { this.jefe = this.nace(T.rey); if (this.jefe >= 0) { const j = this.jefe, b = this.P.trono || this.bocas[0]; this.x[j] = b.x; this.z[j] = b.z; this.v[j] = 1.5; this.emite('jefe', b.x, b.z, {}); } }
     // movimiento
     for (let i = 0; i < MAX; i++) {
       const s = this.est[i]; if (!s) continue;
       this.t[i] += dt;
       if (s === 2) { if (this.t[i] > 0.45) { this.est[i] = 0; this.libres.push(i); } continue; }
       if (this.flash[i] > 0) this.flash[i] -= dt; if (this.ven[i] > 0) this.ven[i] -= dt;
-      const v = this.v[i] * (this.limpio ? 3 : this.t[i] < 1 ? 2.4 : 1); this.fase[i] += dt * v;
+      const v = this.v[i] * (this.limpio ? 3 : this.t[i] < 1 ? 2.4 : 1) * (this.y[i] < -0.2 ? 0.6 : 1); this.fase[i] += dt * v;
       let a = this.a[i]; if (R() < dt * 0.9) a += (R() - 0.5) * 2.4;
       let x = this.x[i] + Math.cos(a) * v * dt, z = this.z[i] + Math.sin(a) * v * dt * 0.8;
       if (this.tipo[i] === T.ladrona && this.t[i] > 12) { this.est[i] = 0; this.libres.push(i); this.vivas--; this.emite('escapa', x, z, {}); continue; }
       const c = this.estorbo(x, z, 0.35); if (c) { const p = x - c.x, q = z - c.z, l = Math.hypot(p, q) || 1, m = c.r + 0.35; x = c.x + p / l * m; z = c.z + q / l * m; a = Math.atan2(q, p) + (Math.sin(a - Math.atan2(q, p)) > 0 ? 1.3 : -1.3); }
       const w = this.ancho(z); if (x > w) a = 3.14 + (R() - 0.5) * 1.6; else if (x < -w) a = (R() - 0.5) * 1.6;
       if (z > this.zf) { z = this.zf; a = -1.57 + (R() - 0.5) * 2; } else if (z < this.zb) { z = this.zb; a = 1.57 + (R() - 0.5) * 2; }
-      this.a[i] = a; this.x[i] = x; this.z[i] = z;
+      this.a[i] = a; this.x[i] = x; this.z[i] = z; if (this.P.zonas.length) this.y[i] += (this.altura(x, z) - this.y[i]) * Math.min(1, dt * 13);
     }
     this.indexa();
     if (this.cola) { const c = this.cola; this.cola = null; for (const [x, z] of c) this.en(x, z, 3, (i) => this.dana(i, D.hp * 6 + S.dano)); }

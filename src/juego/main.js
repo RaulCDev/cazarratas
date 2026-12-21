@@ -2,8 +2,9 @@
 import './estilo.css';
 import * as THREE from 'three';
 import { PixelPost } from '../motor/post.js';
-import { AGUJAS, CIUDAD_TOTAL, POR_AGUJA, RATAS, TIPOS, SECTORES, ausencia, nuevo, num, sector } from './logica.js';
+import { AGUJAS, CIUDAD_TOTAL, POR_AGUJA, RATAS, TIPOS, lugar, ausencia, nuevo, num, sector } from './logica.js';
 import { Campo, MAX, SALIDA } from './campo.js';
+import { dentroDe } from './plano.js';
 import { ANCHO_U, CH, CW, FILA, FR, Particulas, Sprites, crearAtlas } from './sprites.js';
 import { RUTA, TEMAS, crearMapa, crearPlaza } from './ciudad.js';
 import { crearArbol, urlIcono } from './arbol.js';
@@ -34,7 +35,7 @@ const ratas = new Sprites(MAX + 80, atlas.tex), part = new Particulas(5000);
 const anillos = Array.from({ length: 40 }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { c: { value: new THREE.Color() }, a: { value: 0 }, g: { value: 0.2 } }, vertexShader: 'varying vec2 q; void main(){ q=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; uniform vec3 c; uniform float a,g; void main(){ float d=length(q); if(d>1.) discard; gl_FragColor=vec4(c, d>1.-g? a : a*.16); }' })); m.frustumCulled = false; m.visible = false; m.userData = { t: 1, d: 1 }; return m; });
 const sueltos = new THREE.Group(); sueltos.add(ratas.sombra, ratas.malla, part.malla, ...anillos); esc3.add(sueltos);
 const cur = anillos[0], halo = anillos[1]; let sigAn = 2;
-function anillo(x, z, r, color, d = 0.28, g = 0.16) { const m = anillos[sigAn]; sigAn = sigAn + 1 >= anillos.length ? 2 : sigAn + 1; m.position.set(x, 0.14, z); m.userData = { t: 0, d, r }; m.material.uniforms.c.value.set(color); m.material.uniforms.g.value = g; m.visible = true; }
+function anillo(x, z, r, color, d = 0.28, g = 0.16) { const m = anillos[sigAn]; sigAn = sigAn + 1 >= anillos.length ? 2 : sigAn + 1; m.position.set(x, 0.14 + campo.altura(x, z), z); m.userData = { t: 0, d, r }; m.material.uniforms.c.value.set(color); m.material.uniforms.g.value = g; m.visible = true; }
 
 let plaza, mapa, mapaDe = -1; const vis = { z: 1, x: 0, y: 0, zz: 1, xx: 0, yy: 0 }; // acercamiento y desplazamiento de la cámara
 function monta() {
@@ -65,8 +66,9 @@ function pintaFlot(dt) {
 const ARMAS = [{ k: 'mazo', ico: 'mazo', n: 'Mazo', si: () => true }, { k: 'veneno', ico: 'frasco', n: 'Frasco de veneno', si: () => campo.S.veneno }, { k: 'fuego', ico: 'fuego', n: 'Lanzallamas', si: () => campo.S.fuego }, { k: 'campana', ico: 'campana', n: 'Campana del Juicio', si: () => campo.S.campana }, { k: 'silbato', ico: 'gato', n: 'Silbato: manda un gato a tapar una madriguera', si: () => campo.S.gatos > 0 }];
 let arma = 'mazo', vista = 'caza', abajoP = false, cdMano = 0, quemando = false, temblor = 0; const rat = { x: innerWidth / 2, y: innerHeight * 0.6, gx: 0, gz: 0, dentro: false };
 const curEl = $('cursor'), icoCur = {}; for (const a of ARMAS) icoCur[a.k] = icono(a.ico, 4);
-const ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3), pt = new THREE.Vector3(), v2 = new THREE.Vector2();
-function apunta() { v2.set(rat.x / W * 2 - 1, 1 - rat.y / H * 2); ray.setFromCamera(v2, cam); if (ray.ray.intersectPlane(plano, pt)) { const z = Math.max(campo.zb - 0.5, Math.min(campo.zf + 1.5, pt.z)), w = campo.ancho(z) + 0.8; rat.gx = Math.max(-w, Math.min(w, pt.x)); rat.gz = z; } }
+const ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3), pt = new THREE.Vector3(), pz = new THREE.Vector3(), v2 = new THREE.Vector2();
+function apunta() { v2.set(rat.x / W * 2 - 1, 1 - rat.y / H * 2); ray.setFromCamera(v2, cam); plano.constant = -0.3; let ok = ray.ray.intersectPlane(plano, pt); for (const q of campo.P.zonas) if (q.h > 0.3) { plano.constant = -0.3 - q.h; if (ray.ray.intersectPlane(plano, pz) && dentroDe(q, pz.x, pz.z)) ok = pt.copy(pz); }
+  if (ok) { const z = Math.max(campo.zb - 0.5, Math.min(campo.zf + 1.5, pt.z)), w = campo.ancho(z) + 0.8; rat.gx = Math.max(-w, Math.min(w, pt.x)); rat.gz = z; } }
 function elige(k) {
   const a = ARMAS.find((q) => q.k === k); if (!a?.si()) return; if (k === 'campana') { if (campo.taner()) temblor = calma ? 0 : 0.7; else suena('no'); return; }
   arma = k; curEl.replaceChildren(icoCur[k]); pintaArmas();
@@ -105,7 +107,7 @@ function pintaArmas() {
 // ---- sucesos de la simulación: partículas, sonido y números ----
 const COL = { comun: 0x8a2420, lazo: 0xff70a8, dorada: 0xffc830, albina: 0xe0f0ff, bomba: 0xff7020, peste: 0x80d030, ladrona: 0x9a60d8, sargento: 0xe03028, rey: 0xc050f0 }, CSS = (c) => '#' + c.toString(16).padStart(6, '0');
 const ent = (a, b) => a + Math.random() * (b - a); let acum = null;
-const chispas = (x, y, z, n, c, v, tam = 0.13, dura = 0.6) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = Math.random() * v; part.suelta(x, y, z, Math.cos(a) * s, ent(1, 1 + v), Math.sin(a) * s, tam * ent(0.7, 1.4), c, dura * ent(0.6, 1.2)); } };
+const chispas = (x, y, z, n, c, v, tam = 0.13, dura = 0.6) => { y += campo.altura(x, z); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = Math.random() * v; part.suelta(x, y, z, Math.cos(a) * s, ent(1, 1 + v), Math.sin(a) * s, tam * ent(0.7, 1.4), c, dura * ent(0.6, 1.2)); } };
 let avT = 0; function avisa(t, s = 3.5) { const a = $('aviso'); a.textContent = t; a.classList.add('ver'); avT = s; }
 function sucesos() {
   const l = campo.ev; let nm = 0, chill = false;
@@ -132,9 +134,9 @@ function sucesos() {
 const cuadroDe = (f, v) => Math.floor(f * v) % FR, nubeC = [0x6fb832, 0x8ed848, 0x4f8c28].map((c) => new THREE.Color(c).toArray());
 function dibujaCaza(t, dt) {
   const { S } = campo; const { E, bocas } = campo, tr = 1 + (E - 1) * 0.14; ratas.empieza(); part.empieza();
-  for (let i = 0; i < MAX; i++) { const s = campo.est[i]; if (!s) continue; const q = campo.t[i], sal = s === 1 && q < SALIDA ? q / SALIDA : 1; ratas.pon(campo.x[i], 0.06 + (sal < 1 ? Math.sin(sal * 3.1416) * 1.1 : 0), campo.z[i], campo.tipo[i], cuadroDe(campo.fase[i], 4.4), Math.cos(campo.a[i]) >= 0 ? 1 : -1, tr * (0.45 + 0.55 * Math.min(1, sal * 2)), s === 2 && campo.t[i] > 0.07 ? 0 : Math.max(0, campo.flash[i] / 0.12) * 0.75, campo.ven[i] > 0 ? 0.5 : 0, s === 2 ? campo.t[i] / 0.45 : 0, (i * 0.618) % 1); }
-  for (const g of campo.gatos) ratas.pon(g.x, 0.06, g.z + 0.05, FILA.gato, cuadroDe(g.f, 1), g.dir, 1.35 * tr);
-  for (const a of campo.automatas) ratas.pon(a.x, 0.06, a.z, FILA.automata, cuadroDe(a.f, 1), a.dir, 1.9 * tr);
+  for (let i = 0; i < MAX; i++) { const s = campo.est[i]; if (!s) continue; const q = campo.t[i], sal = s === 1 && q < SALIDA ? q / SALIDA : 1; ratas.pon(campo.x[i], campo.y[i] + 0.06 + (sal < 1 ? Math.sin(sal * 3.1416) * 1.1 : 0), campo.z[i], campo.tipo[i], cuadroDe(campo.fase[i], 4.4), Math.cos(campo.a[i]) >= 0 ? 1 : -1, tr * (0.45 + 0.55 * Math.min(1, sal * 2)), s === 2 && campo.t[i] > 0.07 ? 0 : Math.max(0, campo.flash[i] / 0.12) * 0.75, campo.ven[i] > 0 ? 0.5 : 0, s === 2 ? campo.t[i] / 0.45 : 0, (i * 0.618) % 1); }
+  for (const g of campo.gatos) ratas.pon(g.x, 0.06 + campo.altura(g.x, g.z), g.z + 0.05, FILA.gato, cuadroDe(g.f, 1), g.dir, 1.35 * tr);
+  for (const a of campo.automatas) ratas.pon(a.x, 0.06 + campo.altura(a.x, a.z), a.z, FILA.automata, cuadroDe(a.f, 1), a.dir, 1.9 * tr);
   for (const q of campo.trampas) ratas.pon(q.x, 0.06, q.z, FILA.trampa, q.cd > 0.2 ? 1 : 0, 1, 0.8 * tr);
   ratas.acaba(); ratas.u.uT.value = t;
   let pu = 0; for (const n of campo.nubes) { const N = Math.min(n.omega ? 260 : 60, Math.round(n.r * n.r * 1.7) + 8), al = Math.min(1, n.t * 3, (n.dur - n.t) * 1.2) * 0.62; for (let i = 0; i < N && pu < 1500; i++, pu++) { const a = i * 2.4 + t * 0.25 * (i % 2 ? 1 : -1), r = Math.sqrt((i + 0.5) / N) * n.r; part.pon(n.x + Math.cos(a) * r, 0.35 + (i % 5) * 0.16 + Math.sin(t * 1.4 + i) * 0.12, n.z + Math.sin(a) * r, 1.1 + (i % 3) * 0.3, nubeC[i % 3], al); } }
@@ -145,8 +147,8 @@ function dibujaCaza(t, dt) {
   if (quemando) for (let i = 0; i < 9; i++) { const k = Math.random(), x0 = rat.gx * 0.35, z0 = campo.zf + 3.5; part.suelta(x0 + (rat.gx - x0) * k + ent(-1, 1) * k * 1.7, 1.6 * (1 - k) + 0.3 + ent(0, 0.6), z0 + (rat.gz - z0) * k + ent(-1, 1) * k * 1.5, ent(-0.6, 0.6), ent(1, 3), ent(-1, 0.4), 0.25 + k * 0.6, [0xfff0a0, 0xffb030, 0xff6a18, 0xd83010][Math.floor(Math.random() * 4)], ent(0.2, 0.45), -2, 0.98); }
   part.paso(dt); part.acaba();
   for (let i = 2; i < anillos.length; i++) { const m = anillos[i], u = m.userData; if (!m.visible) continue; u.t += dt; const k = u.t / u.d; if (k >= 1) { m.visible = false; continue; } m.scale.setScalar(u.r * (0.45 + 0.55 * Math.sqrt(k))); m.material.uniforms.a.value = 0.9 * (1 - k); }
-  cur.visible = rat.dentro && vista === 'caza'; const r = arma === 'silbato' ? 1.3 : arma === 'fuego' ? 2 : arma === 'veneno' && campo.cdNube <= 0 ? S.radioNube : S.radio || 0.5; cur.position.set(rat.gx, 0.15, rat.gz); cur.scale.setScalar(r); cur.material.uniforms.c.value.set(arma === 'silbato' ? 0xffc060 : arma === 'fuego' ? 0xff8030 : arma === 'veneno' ? 0xa0f050 : 0xffffff); cur.material.uniforms.a.value = 0.65; cur.material.uniforms.g.value = 0.07 / r + 0.02;
-  halo.visible = campo.jefe >= 0; if (halo.visible) { const j = campo.jefe; halo.position.set(campo.x[j], 0.13, campo.z[j]); halo.scale.setScalar(1.7 + Math.sin(t * 6) * 0.15); halo.material.uniforms.c.value.set(0xffc830); halo.material.uniforms.a.value = 0.95; halo.material.uniforms.g.value = 0.15; }
+  cur.visible = rat.dentro && vista === 'caza'; const r = arma === 'silbato' ? 1.3 : arma === 'fuego' ? 2 : arma === 'veneno' && campo.cdNube <= 0 ? S.radioNube : S.radio || 0.5; cur.position.set(rat.gx, 0.15 + campo.altura(rat.gx, rat.gz), rat.gz); cur.scale.setScalar(r); cur.material.uniforms.c.value.set(arma === 'silbato' ? 0xffc060 : arma === 'fuego' ? 0xff8030 : arma === 'veneno' ? 0xa0f050 : 0xffffff); cur.material.uniforms.a.value = 0.65; cur.material.uniforms.g.value = 0.07 / r + 0.02;
+  halo.visible = campo.jefe >= 0; if (halo.visible) { const j = campo.jefe; halo.position.set(campo.x[j], 0.13 + campo.y[j], campo.z[j]); halo.scale.setScalar(1.7 + Math.sin(t * 6) * 0.15); halo.material.uniforms.c.value.set(0xffc830); halo.material.uniforms.a.value = 0.95; halo.material.uniforms.g.value = 0.15; }
   plaza.anima(t, dt);
   temblor = Math.max(0, temblor - dt * 1.3); const q = temblor * temblor * 4 + temblor * 0.3, mx = calma ? 0 : (rat.x / W - 0.5) * 1.5; camX += (mx * E - camX) * Math.min(1, dt * 4); const su = Math.min(1, dt * 9); vis.zz += (vis.z - vis.zz) * su; vis.xx += (vis.x - vis.xx) * su; vis.yy += (vis.y - vis.yy) * su; const e1 = E / vis.zz, cz = vis.yy - 2.5;
   cam.position.set(vis.xx + camX + ent(-q, q), 13.4 * e1 + ent(-q, q), cz + 25.1 * e1); cam.lookAt(vis.xx + camX * 0.35, 3.6 * e1, cz - 2.9 * e1); cam.updateMatrixWorld();
@@ -160,10 +162,10 @@ const escM = new THREE.Scene(); let selM = 0, camA = 0;
 function pintaMapa() {
   const D = campo.D, ag = D.aguja, k = e.sector % POR_AGUJA; if (mapaDe !== ag) { if (mapa) { escM.remove(mapa.raiz); mapa.raiz.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); } mapa = crearMapa(ag); escM.add(mapa.raiz); mapaDe = ag; }
   mapa.pinta(k); $('mtitulo').textContent = `Aguja ${esc(ag)} de ${esc(AGUJAS)}`; $('msub').textContent = `En la ciudad quedan ${esc(Math.max(0, Math.round(CIUDAD_TOTAL - e.muertes)))} ratas.`;
-  $('puntos').innerHTML = ''; SECTORES.forEach((s, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${s.nombre}`; b.className = i < k ? 'limpio' : i === k ? 'aqui' : ''; b.onclick = () => { selM = i; fichaMapa(); }; $('puntos').append(b); }); selM = k; angulo = 0; camA = 0; fichaMapa();
+  $('puntos').innerHTML = ''; Array.from({ length: POR_AGUJA }, (_, i) => lugar(e.sector - k + i)).forEach((s, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${s.nombre}`; b.className = i < k ? 'limpio' : i === k ? 'aqui' : ''; b.onclick = () => { selM = i; fichaMapa(); }; $('puntos').append(b); }); selM = k; angulo = 0; camA = 0; fichaMapa();
 }
 function fichaMapa() {
-  const k = e.sector % POR_AGUJA, s = SECTORES[selM], D = sector(e.sector - k + selM); [...$('puntos').children].forEach((b, i) => b.classList.toggle('sel', i === selM));
+  const k = e.sector % POR_AGUJA, s = lugar(e.sector - k + selM), D = sector(e.sector - k + selM); [...$('puntos').children].forEach((b, i) => b.classList.toggle('sel', i === selM));
   $('mficha').innerHTML = `<h3>${s.nombre}</h3><p>${s.nota}</p><p>${selM < k ? 'Limpio. El Gremio ya ha cobrado.' : `${selM === k ? 'Estás aquí. Quedan' : 'Infestado:'} ${num(selM === k ? e.quedan : D.total)} ratas`}</p>`;
 }
 function dibujaMapa(t, dt) {
@@ -202,7 +204,7 @@ function ajustes() {
 }
 function dice(f) { const h = Math.floor(f.s / 3600), m = Math.floor(f.s % 3600 / 60); modal(`<h2>Has vuelto</h2><p>Tus máquinas han seguido cazando ${h ? `${h} h ` : ''}${m} min.</p><p class="oro"><i data-ico style="background-image:url(${urlIcono('moneda')})"></i><b>+${num(f.oro)}</b></p><div class="fila"><button class="oroso cierra">Recoger</button></div>`); }
 function siguiente() {
-  const fin = e.sector % POR_AGUJA === POR_AGUJA - 1, ag = campo.D.aguja; if (!campo.avanza()) return; part.vivas.length = 0; flot.length = 0; hist = []; monta(); guarda(); hud(); ve('mapa'); $('mcerrar').textContent = `Entrar en ${campo.D.nombre}`; avisa(`Plaza más grande: ${campo.bocas.length} madrigueras.`, 6);
+  const fin = e.sector % POR_AGUJA === POR_AGUJA - 1, ag = campo.D.aguja; if (!campo.avanza()) return; part.vivas.length = 0; flot.length = 0; hist = []; monta(); guarda(); hud(); ve('mapa'); $('mcerrar').textContent = `Entrar en ${campo.D.nombre}`; avisa(`${campo.D.nota} Hay ${campo.bocas.length} madrigueras.`, 6);
   if (fin) { e.fin = true; modal(`<h2>Aguja ${esc(ag)} limpia</h2><p>Has llegado a la cima y el Rey Rata ha caído. Desde arriba se ven las demás Agujas.</p><p>Quedan ${esc(AGUJAS - ag)}.</p><div class="fila"><button class="oroso cierra">Seguir con la Aguja ${esc(ag + 1)}</button></div>`); }
 }
 document.querySelectorAll('i[data-ico]').forEach((i) => { if (i.dataset.ico) i.style.backgroundImage = `url(${urlIcono(i.dataset.ico)})`; });

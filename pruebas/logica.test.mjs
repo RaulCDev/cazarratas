@@ -42,12 +42,15 @@ test('no se pierden plazas de rata tras mucho rato', () => {
 });
 test('números legibles', () => { assert.equal(num(1234), '1.234'); assert.equal(num(1.5e6), '1,5 M'); assert.equal(num(8.4e15), '8.400 B'); assert.equal(num(2e18), '2 T'); });
 test('la plaza y las madrigueras crecen en cada sector', () => {
-  for (let i = 1; i < 9; i++) { const a = plano(i - 1, sector(i - 1).tema), b = plano(i, sector(i).tema); assert.ok(b.E > a.E); assert.ok(b.bocas.length > a.bocas.length, `sector ${i}`); }
-  for (let i = 0; i < 14; i++) { const p = plano(i, sector(i).tema); assert.equal(p.bocas.length, nBocas(i)); for (const b of p.bocas) for (const c of p.cosas) assert.ok(Math.hypot(b.x - c.x, b.z - c.z) > b.r + c.r); }
+  for (let i = 1; i < 9; i++) { const a = plano(i - 1, sector(i - 1).tema, sector(i - 1).escena), b = plano(i, sector(i).tema, sector(i).escena); assert.ok(b.E > a.E); assert.ok(b.bocas.length > a.bocas.length, `sector ${i}`); }
+  for (let i = 0; i < 14; i++) { const p = plano(i, sector(i).tema, sector(i).escena); assert.equal(p.bocas.length, nBocas(i)); for (const b of p.bocas) for (const c of p.cosas) assert.ok(Math.hypot(b.x - c.x, b.z - c.z) > b.r + c.r); }
 });
 test('con un gato pegado no sale ninguna rata de esa madriguera, y al irse salen de golpe', () => {
   const e = nuevo(); e.arbol.gato = 1; const c = new Campo(e, azar(9)); c.paso(0.05); const b = c.bocas[1]; assert.equal(c.manda(b.x, b.z), 'guarda'); for (let k = 0; k < 200; k++) c.paso(0.05);
   const n = c.nace.bind(c); let de = 0, otras = 0; c.nace = (t, d, o) => { if (o === b) de++; else if (o) otras++; return n(t, d, o); };
   for (let k = 0; k < 1200; k++) { c.paso(0.05); c.golpe(c.x[c.alguna()] ?? 0, c.z[c.alguna()] ?? 0); } assert.ok(b.gato); assert.equal(de, 0); assert.ok(otras > 20, `${otras}`); assert.ok(b.dentro > 5);
   assert.equal(c.manda(b.x, b.z), 'libre'); c.gatos[0].x = b.x + 9; for (let k = 0; k < 40; k++) { c.gatos.forEach((g) => { g.x = -99; }); c.paso(0.05); } assert.ok(de > 5, `${de}`);
+});
+test('las ratas suben a las mesas, nadan en los canales y siguen dentro del escenario', () => {
+  for (const [s, alto] of [[1, true], [3, false], [6, true], [8, true]]) { const e = nuevo(); e.sector = s; const c = new Campo(e, azar(21)); for (let k = 0; k < 120; k++) c.paso(0.05); let n = 0; for (let i = 0; i < MAX; i++) if (c.est[i] === 1) { n += alto ? c.y[i] > 0.3 : c.y[i] < -0.3; assert.ok(Math.abs(c.x[i]) < c.ancho(c.z[i]) + 1.5); } assert.ok(n > 2, `sector ${s}: ${n}`); }
 });

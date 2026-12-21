@@ -3,7 +3,7 @@
 export const LADO_MAX = 2.6;
 export const lado = (i) => Math.min(LADO_MAX, 1 + 0.175 * i); // la plaza crece en cada sector
 export const zF = (E) => -2.5 + 10.5 * E, zB = (E) => -2.5 - 10.5 * E; // borde cercano y lejano
-export const anchoEn = (z, E = 1) => 13.2 * E + (zF(E) - z) * 0.3; // es un trapecio, como la ve la cámara
+export const anchoEn = (z, E = 1, casco = false) => (13.2 * E + (zF(E) - z) * 0.3) * (casco ? 1 - 0.3 * Math.min(1.1, Math.abs((z + 2.5) / (10.5 * E))) ** 3 : 1); // un trapecio, como lo ve la cámara; el barco se estrecha en las puntas
 
 const azar = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 // [tipo, radio que ocupa, 1 si es alto y taparía ratas]
@@ -16,24 +16,40 @@ const COSAS = {
   catedral: [['bancada', 1.6, 0], ['candelabro', 0.6, 0], ['tumba', 1.3, 0], ['columna', 0.8, 1], ['candelabro', 0.6, 0]],
   puerto: [['contenedor', 1.9, 0], ['ancla', 1, 0], ['cajas', 1.1, 0], ['grua', 1.3, 1], ['contenedor', 1.9, 0]],
   jardines: [['seto', 1.6, 0], ['cipres', 0.8, 1], ['fuente', 1.9, 0], ['seto', 1.6, 0], ['banco', 1, 0]],
+  taberna: [['cajas', 1.1, 0], ['banco', 1, 0]],
+  cloaca: [['valvula', 0.9, 0], ['codo', 1.1, 0], ['basura', 1.2, 0]],
+  nave: [['candelabro', 0.6, 0], ['tumba', 1.3, 0]],
+  cubierta: [['canon', 1.2, 0], ['cajas', 1.1, 0], ['ancla', 1, 0], ['canon', 1.2, 0], ['carro', 1.4, 0]],
+  banquete: [['candelabro', 0.6, 0], ['oro', 1.2, 0]],
   aguja: [['columna', 0.8, 1], ['candelabro', 0.6, 0], ['seto', 1.6, 0], ['oro', 1.2, 0], ['fuente', 1.9, 0]],
 };
 export const nBocas = (i) => Math.min(30, 3 + 2 * i);
 
-export function plano(i, tema) {
-  const E = lado(i), R = azar(i * 7919 + 101), a = zB(E), b = zF(E), cosas = [], bocas = [];
-  if (E > 1.3) cosas.push({ tipo: 'monumento', x: 0, z: -2.5, r: 2.2, s: 1 });
+// zonas con altura: mesas y estrados a los que se suben, canales por los que nadan
+const ZONAS = {
+  taberna: (E, a) => [{ tipo: 'barra', x: 3.4 * E, z: a + 2.6, w: 15 * E, d: 1.8, h: 1.5 }, ...[[-11.5, -5], [-5, 2.6], [4.5, -4], [11, 2], [-1.5, -7.4], [-13, 4.2]].map(([x, z]) => ({ tipo: 'mesa', x: x * E, z: z * E, r: 2, h: 1.15 }))],
+  cloaca: (E, a) => { const q = 2.3, f = 27 * E; return [{ tipo: 'agua', x: 0, z: -2.5, w: 52 * E, d: 2 * q, h: -0.55 }, { tipo: 'agua', x: 0, z: (a - 1.4 - 2.5 - q) / 2, w: 2 * q, d: -2.5 - q - a + 1.4, h: -0.55 }, { tipo: 'agua', x: 0, z: (f - 2.5 + q) / 2, w: 2 * q, d: f + 2.5 - q, h: -0.55 }, ...[-10, 10].map((x) => ({ tipo: 'puente', x: x * E, z: -2.5, w: 3.4, d: 5.6, h: 0.32 })), ...[-7.6, 4.6].map((z) => ({ tipo: 'puente', x: 0, z: z * E, w: 5.6, d: 3, h: 0.32 }))]; },
+  nave: (E, a) => [{ tipo: 'grada', x: 0, z: a + 2.2, w: 17, d: 6, h: 0.6 }, ...[-6.4, -4.1, -1.8, 0.5, 2.8, 5.1].flatMap((z) => [-1, 1].map((s) => ({ tipo: 'banco', x: s * (2.8 + 2.6 * E), z: z * E, w: 5.2 * E, d: 1, h: 0.62 })))],
+  cubierta: (E) => [{ tipo: 'castillo', x: 10.6 * E, z: -7 * E, w: 7 * E, d: 4.6 * E, h: 1.8 }, ...[[-9, -6], [-1.5, -5], [-7, 3], [6, 2.6]].map(([x, z]) => ({ tipo: 'escotilla', x: x * E, z: z * E, w: 4.6, d: 3.4, h: 0.45 }))],
+  banquete: (E, a) => [{ tipo: 'grada', x: 0, z: a + 2.8, w: 22, d: 8, h: 0.45 }, { tipo: 'grada', x: 0, z: a + 1.9, w: 17, d: 6, h: 0.9 }, { tipo: 'grada', x: 0, z: a + 1, w: 12, d: 4, h: 1.35 }, ...[-10.6, -5.4, 5.4, 10.6].map((x) => ({ tipo: 'mesa', x: x * E, z: -1.4 * E, w: 4.4, d: 14.5 * E, h: 1.25 }))],
+};
+export const dentroDe = (q, x, z, m = 0) => (q.r ? Math.hypot(x - q.x, z - q.z) < q.r + m : Math.abs(x - q.x) < q.w / 2 + m && Math.abs(z - q.z) < q.d / 2 + m);
+
+export function plano(i, tema, escena = 'plaza') {
+  const E = lado(i), R = azar(i * 7919 + 101), a = zB(E), b = zF(E), cosas = [], bocas = [], casco = escena === 'cubierta', zonas = ZONAS[escena]?.(E, a) || [];
+  if (escena === 'nave') for (const z of [-10, -5.6, -1.2]) for (const s of [-1, 1]) cosas.push({ tipo: 'pilar', x: s * 9.6 * E, z: -2.5 + (z + 2.5) * E, r: 1.2, s: 1 });
+  if (escena === 'plaza' && E > 1.3) cosas.push({ tipo: 'monumento', x: 0, z: -2.5, r: 2.2, s: 1 });
   // mejor candidato de varios: reparte sin amontonar
   const sitio = (lista, r, borde, alto) => {
     let m = null, q = -1e9;
-    for (let k = 0; k < 40; k++) {
-      const z = a + borde + R() * (b - a - 2 * borde), w = anchoEn(z, E) - borde, x = (R() * 2 - 1) * w; if (alto && z > -2.5 + E * 2 && Math.abs(x) < w * 0.72) continue;
-      const lib = Math.min(...[...cosas, ...bocas].map((c) => Math.hypot(c.x - x, c.z - z) - c.r - r)); if (lib < 0.9) continue;
+    for (let k = 0; k < 160; k++) {
+      const z = a + borde + R() * (b - a - 2 * borde), w = anchoEn(z, E, casco) - borde, x = (R() * 2 - 1) * w; if (alto && z > -2.5 + E * 2 && Math.abs(x) < w * 0.72) continue;
+      if (zonas.some((q) => dentroDe(q, x, z, r + 0.35))) continue; const lib = Math.min(...[30],...[...cosas, ...bocas].map((c) => Math.hypot(c.x - x, c.z - z) - c.r - r)); if (lib < 0.9) continue;
       const d = Math.min(30, ...lista.map((c) => Math.hypot(c.x - x, c.z - z))); if (d > q) { q = d; m = { x, z }; }
     }
     return m;
   };
   for (let k = 0; k < nBocas(i); k++) { const p = sitio(bocas, 1.1, 2, false); if (p) bocas.push({ ...p, r: 1.1 }); }
-  const n = Math.round(4 * E * E - 2), t = COSAS[tema]; for (let k = 0; k < n; k++) { const [tipo, r, alto] = t[k % t.length], p = sitio(cosas, r, r + 0.4, alto); if (p) cosas.push({ tipo, ...p, r, s: Math.floor(R() * 1e6) + 1 }); }
-  return { E, bocas, cosas };
+  const n = Math.round((4 * E * E - 2) * (escena === 'plaza' ? 1 : 0.6)), t = COSAS[escena === 'plaza' ? tema : escena]; for (let k = 0; k < n; k++) { const [tipo, r, alto] = t[k % t.length], p = sitio(cosas, r, r + 0.4, alto); if (p) cosas.push({ tipo, ...p, r, s: Math.floor(R() * 1e6) + 1 }); }
+  return { E, bocas, cosas, zonas, casco, trono: escena === 'banquete' ? { x: 0, z: a + 3 } : null };
 }
