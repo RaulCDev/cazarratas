@@ -2,8 +2,8 @@
 import esbuild from 'esbuild';
 
 const ctx = await esbuild.context({
-  entryPoints: ['concept/3d/src/main.js'], bundle: true, format: 'iife', sourcemap: 'inline',
-  outfile: 'concept/3d/bundle.js', write: false,
+  entryPoints: { bundle: 'concept/3d/src/main.js', mapa: 'concept/3d/src/mapa/main.js' }, bundle: true, format: 'iife', sourcemap: 'inline',
+  outdir: 'concept/3d', write: false,
   banner: { js: "new EventSource('/esbuild').addEventListener('change', () => location.reload());" },
 });
 await ctx.watch();

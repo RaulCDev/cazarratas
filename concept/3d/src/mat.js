@@ -22,8 +22,9 @@ float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
 export function matGrano(params, grano = [14, 14, 14, 0.25]) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.9, ...params });
   m.userData.uGrano = { value: new THREE.Vector4(...grano) };
+  m.userData.uEsc = { value: 1 }; // escala de manchas y suciedad (mayor en el mapa)
   m.onBeforeCompile = (s) => {
-    s.uniforms.uGrano = m.userData.uGrano;
+    s.uniforms.uGrano = m.userData.uGrano; s.uniforms.uEsc = m.userData.uEsc;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
         uniform vec4 uGrano; varying vec3 vGP; varying vec3 vWP; varying float vAmp;
@@ -40,11 +41,11 @@ export function matGrano(params, grano = [14, 14, 14, 0.25]) {
         #endif`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec3 vGP; varying vec3 vWP; varying float vAmp; ${RUIDO}`)
+        varying vec3 vGP; varying vec3 vWP; varying float vAmp; uniform float uEsc; ${RUIDO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb*=1.+(h31(floor(vGP))-.5)*vAmp;
-        diffuseColor.rgb*=.82+.36*vn(vWP*1.3);                       // manchas grandes
-        diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,1.1,vWP.y+vn(vWP*3.)*.6+.35)); // suciedad cerca del suelo`);
+        diffuseColor.rgb*=.82+.36*vn(vWP*1.3*uEsc);                       // manchas grandes
+        diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,1.1,vWP.y*uEsc+vn(vWP*3.)*.6+.35)); // suciedad cerca del suelo`);
   };
   m.customProgramCacheKey = () => 'grano';
   return m;

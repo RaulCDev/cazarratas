@@ -13,11 +13,11 @@ export class PixelPost {
         res: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2() }, orto: { value: 0 },
         cielo1: { value: new THREE.Color() }, cielo2: { value: new THREE.Color() },
         niveles: { value: 20 }, contorno: { value: 1 }, expo: { value: 1 }, sat: { value: 1 },
-        ppu: { value: 20 }, lluvia: { value: 0 }, t: { value: 0 }, transparente: { value: 0 },
+        ppu: { value: 20 }, lluvia: { value: 0 }, t: { value: 0 }, transparente: { value: 0 }, umbral: { value: 0.28 },
       },
       vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }',
       fragmentShader: `
-        varying vec2 u; uniform sampler2D tC,tN,tD; uniform vec2 res,nf; uniform float orto,niveles,contorno,expo,sat,ppu,lluvia,t,transparente;
+        varying vec2 u; uniform sampler2D tC,tN,tD; uniform vec2 res,nf; uniform float orto,niveles,contorno,expo,sat,ppu,lluvia,t,transparente,umbral;
         uniform vec3 cielo1,cielo2;
         float ld(vec2 p){ float d=texture2D(tD,p).r; return orto>.5? nf.x+d*(nf.y-nf.x) : nf.x*nf.y/(nf.y-d*(nf.y-nf.x)); }
         vec3 nn(vec2 p){ return texture2D(tN,p).xyz*2.-1.; }
@@ -38,7 +38,7 @@ export class PixelPost {
             c*=1.-.62*oc/16.*1.6; }
           // contornos: silueta oscura y aristas iluminadas
           float s=0.,e=0.; vec2 dir[4]; dir[0]=vec2(1,0);dir[1]=vec2(-1,0);dir[2]=vec2(0,1);dir[3]=vec2(0,-1);
-          float um=orto>.5? .28 : .10+.035*d;
+          float um=orto>.5? umbral : .10+.035*d;
           for(int i=0;i<4;i++){ vec2 q=u+dir[i]*px; float dd=ld(q)-d; s=max(s,smoothstep(um,um*2.,dd));
             if(abs(dd)<um) e=max(e,smoothstep(.35,.9,1.-dot(n,nn(q)))*step(0.,dot(n-nn(q),vec3(.5,1.,.3)))); }
           if(!fondo){ c*=mix(1.,.38,s*contorno); c*=1.+.35*e*(1.-s)*contorno; }
@@ -64,16 +64,17 @@ export class PixelPost {
     this.r.setSize(w, h, false);
     this.mat.uniforms.res.value.set(w, h);
   }
-  render(scene, cam) {
+  render(scene, cam, sinNormales = []) {
     const U = this.mat.uniforms;
     U.orto.value = cam.isOrthographicCamera ? 1 : 0;
     U.nf.value.set(cam.near, cam.far);
     U.ppu.value = cam.isOrthographicCamera ? U.res.value.y / (cam.top - cam.bottom) * cam.zoom
       : U.res.value.y / (2 * Math.tan(cam.fov * Math.PI / 360));
     this.r.setRenderTarget(this.a); this.r.clear(); this.r.render(scene, cam);
+    sinNormales.forEach((o) => { o.visible = false; });
     const f = scene.fog; scene.fog = null; scene.overrideMaterial = this.normales;
     this.r.setRenderTarget(this.b); this.r.clear(); this.r.render(scene, cam);
-    scene.overrideMaterial = null; scene.fog = f;
+    scene.overrideMaterial = null; scene.fog = f; sinNormales.forEach((o) => { o.visible = true; });
     U.tC.value = this.a.texture; U.tN.value = this.b.texture; U.tD.value = this.a.depthTexture;
     this.r.setRenderTarget(null); this.r.render(this.quad, this.cam);
   }
