@@ -1,0 +1,25 @@
+// Prueba de extremo a extremo en Chrome: node pruebas/juego.mjs [carpeta de capturas]
+import { chromium } from 'playwright-core'; import { pathToFileURL } from 'url';
+const dir = process.argv[2], foto = (n) => dir && p.screenshot({ path: `${dir}/${n}.png` }); let mal = 0;
+const ok = (c, t) => { console.log(c ? 'bien ' : 'MAL  ', t); if (!c) mal++; };
+const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1600, height: 900 } });
+const errores = []; p.on('pageerror', (x) => errores.push(x.message)); p.on('console', (m) => m.type() === 'error' && errores.push(m.text().slice(0, 300)));
+const E = (f, a) => p.evaluate(f, a), T = (ms) => p.waitForTimeout(ms);
+const apunta = () => E(() => { const { campo: c, cam } = cazarratas, V = cam.position.constructor; for (let i = 0; i < 4600; i++) if (c.est[i] === 1) { const q = new V(c.x[i], 0.3, c.z[i]).project(cam), x = (q.x + 1) / 2 * innerWidth, y = (1 - q.y) / 2 * innerHeight; if (Math.abs(q.x) < 0.7 && y > 400 && y < 740) return [x, y]; } });
+await p.goto(pathToFileURL('juego/index.html').href); await T(1200);
+for (let i = 0; i < 14; i++) { const q = await apunta(); await p.mouse.click(...q); await T(90); }
+let r = await E(() => [cazarratas.e.muertes, cazarratas.e.oro]); ok(r[0] >= 10, `14 clics matan ${r[0]} ratas y pagan ${r[1]}`);
+await T(300); await p.keyboard.press('a'); await T(300); await foto('arbol0'); await p.click('.nodo[data-id=brazo]'); ok(await E(() => cazarratas.e.arbol.brazo === 1), 'comprar Brazo firme con clic'); await p.keyboard.press('Escape');
+// partida avanzada
+await E(() => { const { e, campo } = cazarratas; e.oro = 3e9; e.sellos = 12; Object.assign(e.arbol, { brazo: 10, ancho: 5, hierro: 6, mano: 3, certero: 3, gato: 6, garras: 6, ratonera: 4, automata: 2, frasco: 1, dosis: 10, nube: 4, dura: 2, destila: 4, incensario: 3, fuego: 1, campana: 1, tarifa: 6, racha: 4, perfume: 6, migas: 4, tuneles: 4 }); e.sector = 3; e.quedan = 1e6; campo.refresca(); campo.empieza(); cazarratas.monta(); });
+await T(2500); await p.keyboard.press('2'); await p.mouse.move(850, 600); await p.mouse.down(); await T(500); await foto('veneno'); await p.mouse.up();
+await p.keyboard.press('3'); await p.mouse.move(1000, 560); await p.mouse.down(); await T(600); await foto('fuego'); await p.mouse.up(); await p.keyboard.press('4'); await T(250); await foto('campana'); ok(await E(() => cazarratas.campo.cdCampana > 0), 'la campana suena con la tecla 4');
+await p.keyboard.press('a'); await T(300); await foto('arbol1'); await p.keyboard.press('a'); await p.keyboard.press('m'); await T(900); await foto('mapa'); await p.keyboard.press('m'); await p.keyboard.press('b'); await T(200); await foto('plagas'); await p.keyboard.press('Escape');
+await E(() => { cazarratas.e.quedan = 0; }); await T(1800); await foto('jefe'); ok(await E(() => cazarratas.campo.jefe >= 0), 'sale el Rey Rata');
+await E(() => { const c = cazarratas.campo; c.dana(c.jefe, 1e99); }); await T(600); await foto('limpio'); await p.click('#bsig'); await T(500); ok(await E(() => cazarratas.e.sector === 4 && !document.getElementById('mapa').hidden), 'siguiente sector y mapa'); await foto('mapa2'); await p.click('#mcerrar');
+const fps = (s) => E((s) => new Promise((k) => { const { e, campo, monta } = cazarratas; if (s != null) { e.sector = s; e.quedan = 1e30; campo.refresca(); campo.empieza(); monta(); } let n = 0, t0 = 0; const f = (t) => { if (!t0) t0 = t; n++; if (t - t0 > 2500) k([Math.round((n - 1) * 1000 / (t - t0)), campo.vivas]); else requestAnimationFrame(f); }; setTimeout(() => requestAnimationFrame(f), 600); }), s);
+r = await fps(11); ok(r[0] > 40, `${r[0]} fps con ${r[1]} ratas`); await foto('horda');
+await E(() => { cazarratas.e.sector = 4; cazarratas.campo.empieza(); }); const antes = await E(() => cazarratas.e.arbol.dosis); await p.reload(); await T(1200); ok(await E((a) => cazarratas.e.arbol.dosis === a && cazarratas.e.sector === 4, antes), 'la partida se conserva al recargar');
+await E(() => { const g = JSON.parse(localStorage.cazarratas); window.cazarratas.e.ritmo = 1000; }); await E(() => { const r = Storage.prototype.setItem; const e = cazarratas.e; e.ritmo = 1000; r.call(localStorage, 'x', '1'); const g = { ...e, ritmo: 1000, guardado: Date.now() - 7200e3 }; r.call(localStorage, 'cazarratas', JSON.stringify(g)); Storage.prototype.setItem = () => {}; }); await p.reload(); await T(900); ok(await E(() => document.getElementById('caja').textContent.includes('Has vuelto')), 'ganancias tras 2 h fuera'); await foto('vuelta');
+await p.setViewportSize({ width: 390, height: 800 }); await p.click('#caja .cierra'); await T(600); await foto('movil'); ok(await E(() => document.documentElement.scrollWidth <= innerWidth), 'sin desbordar en móvil'); await p.click('#barbol'); await T(300); await foto('movil-arbol');
+ok(!errores.length, `sin errores de consola ${errores.join(' | ')}`); await b.close(); process.exit(mal ? 1 : 0);

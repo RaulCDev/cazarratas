@@ -28,11 +28,11 @@ export class PixelPost {
         void main(){
           vec2 px=1./res; float raw=texture2D(tD,u).r; float d=ld(u); vec3 n=nn(u);
           bool fondo=raw>.99999;
-          vec3 c=texture2D(tC,u).rgb;
+          vec4 c4=texture2D(tC,u); vec3 c=c4.rgb; bool solido=c4.a>.5;
           if(fondo) c=mix(cielo2,cielo1,smoothstep(.35,1.,u.y));
           // oclusión ambiental barata
           float k=orto>.5? ppu : ppu/d, oc=0.;
-          if(!fondo){ for(int i=0;i<16;i++){ float a=float(i)*2.4; float r=(.12+.5*float(i)/16.)*k;
+          if(!fondo&&solido){ for(int i=0;i<16;i++){ float a=float(i)*2.4; float r=(.12+.5*float(i)/16.)*k;
               vec2 o=vec2(cos(a),sin(a))*clamp(r,1.,26.)*px; float dd=d-ld(u+o);
               oc+=smoothstep(.04,.25,dd)*(1.-smoothstep(.7,1.6,dd)); }
             c*=1.-.62*oc/16.*1.6; }
@@ -41,7 +41,7 @@ export class PixelPost {
           float um=orto>.5? umbral : .10+.035*d;
           for(int i=0;i<4;i++){ vec2 q=u+dir[i]*px; float dd=ld(q)-d; s=max(s,smoothstep(um,um*2.,dd));
             if(abs(dd)<um) e=max(e,smoothstep(.35,.9,1.-dot(n,nn(q)))*step(0.,dot(n-nn(q),vec3(.5,1.,.3)))); }
-          if(!fondo){ c*=mix(1.,.38,s*contorno); c*=1.+.35*e*(1.-s)*contorno; }
+          if(!fondo&&solido){ c*=mix(1.,.38,s*contorno); c*=1.+.35*e*(1.-s)*contorno; }
           if(lluvia>.5){ vec2 g=gl_FragCoord.xy; float col=floor(g.x+g.y*.18); float v=fract(hh(vec2(col,3.))+t*(1.6+hh(vec2(col,7.)))+g.y/res.y*(1.+hh(vec2(col,1.))));
             if(hh(vec2(col,9.))>.72 && v<.07) c+=vec3(.10,.13,.17); }
           c=pow(aces(c*expo),vec3(1./2.2));

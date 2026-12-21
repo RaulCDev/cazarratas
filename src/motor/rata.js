@@ -156,7 +156,7 @@ export function crearRata(tipo = 'comun', { capas = 6, bigotes = false } = {}) {
   }
   raiz.scale.setScalar(t.escala || 1);
   raiz.userData = {
-    tipo,
+    tipo, cuerpo, cola,
     // f = fase de carrera, v = intensidad 0..1, s = tiempo
     animar(f, v, s) {
       cuerpo.position.y = Math.abs(Math.sin(f)) * 0.035 * v + Math.sin(s * 5) * 0.003;

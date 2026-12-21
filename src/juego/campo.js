@@ -49,7 +49,7 @@ export class Campo {
 
   dana(i, d, veneno, crit) {
     if (this.est[i] !== 1) return false;
-    this.hp[i] -= d; if (veneno) this.ven[i] = 0.5; else this.flash[i] = 0.12;
+    this.hp[i] -= d; if (veneno) this.ven[i] = 0.5; else if (d > this.hpM[i] * 0.04) this.flash[i] = 0.12; // el daño continuo no destella
     if (this.hp[i] > 0) return false;
     this.mata(i, veneno, crit); return true;
   }

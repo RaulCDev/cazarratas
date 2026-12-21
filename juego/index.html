@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cazarratas</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="juego.css">
+</head>
+<body>
+<canvas id="lienzo" aria-label="La plaza infestada"></canvas>
+<canvas id="numeros" aria-hidden="true"></canvas>
+<div id="cursor" aria-hidden="true"></div>
+
+<div id="hud">
+  <section id="bolsa" class="marco">
+    <div class="oro"><i data-ico="moneda"></i><b id="oro">0</b></div>
+    <div class="menor"><span id="porseg">0</span> por segundo</div>
+    <div class="menor sellos" id="lsellos" hidden><i data-ico="sello"></i><span id="sellos">0</span></div>
+  </section>
+  <section id="sector" class="marco">
+    <h1 id="nombre"></h1>
+    <div class="barra" id="barra"><i></i><span id="quedan"></span></div>
+    <p id="ciudad"></p>
+  </section>
+  <nav id="menu">
+    <button id="bmapa" class="marco" title="Mapa de la ciudad (M)">Mapa</button>
+    <button id="bplagas" class="marco" title="Ratas especiales (B)">Plagas</button>
+    <button id="bajustes" class="marco" title="Ajustes">Ajustes</button>
+  </nav>
+  <div id="racha" hidden></div>
+  <div id="aviso" role="status"></div>
+  <div id="siguiente" class="marco" hidden><div><h2>Sector limpio</h2><p id="premio"></p></div><button id="bsig" class="oroso">Siguiente sector</button></div>
+  <div id="abajo">
+    <div id="armas"></div>
+    <button id="barbol" class="oroso">Árbol de habilidades<em id="cuantas" hidden></em></button>
+  </div>
+</div>
+
+<div id="arbol" class="capa" hidden>
+  <div id="lona"><svg id="ramas"></svg><div id="nodos"></div></div>
+  <header><h2>Árbol de habilidades</h2><div class="saldo"><i data-ico="moneda"></i><b id="oro2"></b><i data-ico="sello"></i><b id="sellos2"></b></div><button class="marco cerrar">Volver a la caza</button></header>
+  <aside id="ficha" class="marco" hidden></aside>
+</div>
+
+<div id="mapa" class="capa clara" hidden>
+  <div id="puntos"></div>
+  <header><div><h2 id="mtitulo"></h2><p id="msub"></p></div><button class="marco cerrar" id="mcerrar">Volver a la caza</button></header>
+  <aside id="mficha" class="marco"></aside>
+</div>
+
+<div id="modal" class="capa" hidden><div class="marco caja" id="caja" role="dialog" aria-modal="true"></div></div>
+<script src="juego.js"></script>
+</body>
+</html>

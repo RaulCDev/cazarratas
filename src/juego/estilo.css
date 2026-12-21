@@ -1,0 +1,77 @@
+@font-face { font-family: Titulo; src: url('@fontsource/jacquard-24/files/jacquard-24-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: Letra; src: url('@fontsource/jersey-15/files/jersey-15-latin-400-normal.woff2') format('woff2'); }
+:root { --hueso: #efe4c8; --apagado: #a99f8c; --oro: #f0b838; --sangre: #c2362c; --veneno: #86cc42; --hierro: #17141b; --borde: #5d4a34; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #0c0a0e; color: var(--hueso); font: 20px/1.15 Letra, monospace; user-select: none; -webkit-user-select: none; }
+canvas#lienzo, canvas#numeros { position: fixed; inset: 0; width: 100%; height: 100%; }
+#lienzo { image-rendering: pixelated; touch-action: none; }
+#lienzo.raton { cursor: none; }
+#numeros { pointer-events: none; }
+#cursor { position: fixed; left: 0; top: 0; width: 64px; height: 64px; pointer-events: none; display: none; }
+#cursor canvas { width: 64px; height: 64px; image-rendering: pixelated; transform-origin: 20% 85%; transform: translate(-6px, -44px) rotate(20deg); }
+#cursor.da canvas { animation: da .13s steps(4); }
+@keyframes da { 0% { transform: translate(-6px, -44px) rotate(-60deg); } 100% { transform: translate(-6px, -44px) rotate(20deg); } }
+h1, h2 { font-family: Titulo, serif; font-weight: 400; line-height: 1; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.marco { background: var(--hierro); border: 3px solid var(--borde); box-shadow: 0 0 0 3px #0a080c; padding: 8px 14px; }
+button.marco:hover { border-color: var(--oro); }
+.oroso { background: var(--oro); color: #1d1408; border: 3px solid #fbe08a; border-right-color: #a5701a; border-bottom-color: #a5701a; box-shadow: 0 0 0 3px #0a080c; padding: 8px 18px; font-size: 24px; }
+.oroso:hover { background: #ffd05a; } .oroso:active { border-color: #a5701a #fbe08a #fbe08a #a5701a; }
+i[data-ico] { display: inline-block; width: 32px; height: 32px; background-size: 100%; image-rendering: pixelated; flex: none; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#hud button { pointer-events: auto; }
+#bolsa { position: absolute; left: 18px; top: 18px; min-width: 210px; }
+.oro { display: flex; align-items: center; gap: 10px; font-size: 38px; line-height: 1; color: var(--oro); } .oro b { font-weight: 400; white-space: nowrap; }
+.menor { color: var(--apagado); margin-top: 3px; } .sellos { display: flex; align-items: center; gap: 10px; color: #f08070; font-size: 26px; }
+#sector { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); width: min(540px, calc(100vw - 540px)); min-width: 320px; text-align: center; }
+#sector h1 { font-size: 36px; margin-bottom: 7px; }
+.barra { position: relative; height: 26px; background: #060507; } .barra i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--veneno); box-shadow: inset 0 -6px #4d8424; }
+.barra span { position: relative; line-height: 26px; color: #fff; text-shadow: 2px 2px #000, -1px 0 #000, 0 -1px #000; } .barra.jefe i { background: var(--sangre); box-shadow: inset 0 -6px #75181a; }
+#ciudad { color: var(--apagado); margin-top: 6px; }
+#menu { position: absolute; right: 18px; top: 18px; display: flex; gap: 14px; }
+#racha { position: absolute; right: 22px; top: 92px; text-align: right; font-size: 30px; color: var(--oro); text-shadow: 3px 3px #000; }
+#aviso { position: absolute; left: 50%; bottom: 132px; transform: translateX(-50%); font-size: 26px; text-align: center; max-width: 90vw; text-shadow: 2px 2px #000, -2px 0 #000, 0 -2px #000; opacity: 0; transition: opacity .25s; } #aviso.ver { opacity: 1; }
+#abajo { position: absolute; left: 18px; right: 18px; bottom: 18px; display: flex; justify-content: center; align-items: flex-end; }
+#armas { display: flex; gap: 14px; }
+.arma { position: relative; width: 78px; height: 78px; padding: 8px; background: var(--hierro); border: 3px solid var(--borde); box-shadow: 0 0 0 3px #0a080c; }
+.arma i { width: 56px; height: 56px; } .arma.si { border-color: var(--oro); background: #3a2c1a; }
+.arma u { position: absolute; left: 0; right: 0; bottom: 0; background: #000b; height: 0; } .arma kbd { position: absolute; left: 5px; top: 1px; font: inherit; color: var(--hueso); text-shadow: 2px 2px #000; }
+.arma b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 400; font-size: 30px; text-shadow: 2px 2px #000, -2px 0 #000; }
+#barbol { position: absolute; right: 0; bottom: 0; } #cuantas { font-style: normal; background: var(--sangre); color: #fff; padding: 0 9px; margin-left: 12px; }
+#siguiente { position: absolute; left: 50%; top: 172px; transform: translateX(-50%); display: flex; gap: 26px; align-items: center; border-color: var(--oro); padding: 14px 20px; } #siguiente h2 { font-size: 34px; } #siguiente p { color: #f08070; } #siguiente button { white-space: nowrap; }
+
+.capa { position: fixed; inset: 0; background: #0f0c13f2; } .capa.clara { background: none; }
+.capa > header { position: absolute; left: 18px; right: 18px; top: 18px; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; pointer-events: none; } .capa > header button { pointer-events: auto; }
+.capa > header h2 { font-size: 42px; text-shadow: 3px 3px #000; } .capa > header p { text-shadow: 2px 2px #000; max-width: 60ch; }
+.saldo { display: flex; align-items: center; gap: 10px; font-size: 32px; color: var(--oro); } .saldo b { font-weight: 400; margin-right: 14px; }
+#arbol { overflow: hidden; touch-action: none; cursor: grab; } #arbol > header { left: 0; right: 0; top: 0; padding: 12px 18px; background: var(--hierro); border-bottom: 3px solid var(--borde); align-items: center; z-index: 1; }
+#lona { position: absolute; left: 0; top: 0; transform-origin: 0 0; } #ramas { position: absolute; overflow: visible; width: 1px; height: 1px; }
+#ramas path { fill: none; stroke: #3b3340; stroke-width: 6; } #ramas path.si { stroke: #a5701a; }
+.nodo { position: absolute; width: 132px; margin-left: -66px; margin-top: -38px; text-align: center; line-height: 1; font-size: 18px; color: var(--apagado); }
+.nodo span { position: relative; display: block; width: 76px; height: 76px; margin: 0 auto 7px; padding: 8px; background: #1d1922; border: 4px solid #463c4a; } .nodo i { width: 52px; height: 52px; }
+.nodo small { position: absolute; right: -8px; bottom: -8px; font-size: 17px; background: #0a080c; color: var(--hueso); padding: 1px 6px; } .nodo b { display: block; font-weight: 400; color: var(--hueso); }
+.nodo.tiene span { border-color: #a5701a; background: #2c2218; } .nodo.puede span { border-color: var(--veneno); box-shadow: 0 0 0 4px #86cc4244; } .nodo.puede em { color: var(--veneno); } .nodo.lleno span { border-color: var(--oro); background: #4a3614; }
+.nodo em { font-style: normal; } .nodo:not(.tiene):not(.puede) i { filter: grayscale(1) brightness(.6); } .nodo.oculto { pointer-events: none; opacity: .55; } .nodo.oculto span { font-size: 44px; line-height: 52px; }
+.nodo:hover span { background: #3a3040; } .nodo:active span { transform: translateY(3px); }
+#ficha { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(560px, calc(100vw - 36px)); padding: 14px 18px; pointer-events: none; } #ficha h3 { font: 400 30px/1 Titulo; margin-bottom: 6px; } #ficha .sig { color: var(--veneno); } #ficha .pie { color: var(--apagado); margin-top: 6px; }
+
+#puntos button { position: absolute; left: 0; top: 0; padding: 3px 9px; font-size: 19px; background: #17141bdd; border: 3px solid #4d5a3a; color: #aeb89a; white-space: nowrap; } #puntos button.limpio { border-color: var(--oro); color: var(--oro); } #puntos button.aqui { border-color: #fff; background: var(--sangre); color: #fff; font-size: 23px; z-index: 2; } #puntos button.sel { outline: 3px solid #fff; }
+#mapa { pointer-events: none; } #puntos button, #mapa header button { pointer-events: auto; }
+#mficha { position: absolute; left: 18px; bottom: 18px; width: min(430px, calc(100vw - 36px)); padding: 14px 18px; } #mficha h3 { font: 400 32px/1 Titulo; margin-bottom: 6px; } #mficha p + p { margin-top: 6px; color: var(--apagado); }
+#modal { display: grid; place-items: center; padding: 18px; background: #0a080cc8; overflow: auto; } .caja { width: min(820px, 100%); padding: 24px; } .caja.corta { width: min(470px, 100%); } .caja h2 { font-size: 42px; margin-bottom: 14px; } .caja .fila { display: flex; gap: 14px; margin-top: 20px; flex-wrap: wrap; } .caja p + p { margin-top: 10px; }
+.plagas { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 14px 24px; } .plaga { display: flex; gap: 14px; align-items: center; } .plaga canvas { width: 144px; height: 96px; image-rendering: pixelated; flex: none; background: #2b2530; } .plaga h3 { font-weight: 400; font-size: 24px; color: var(--oro); } .plaga.no canvas { filter: brightness(0) invert(.1); } .plaga.no h3 { color: var(--apagado); } .plaga p { font-size: 18px; }
+.peligro { border-color: var(--sangre); }
+
+@media (max-width: 1000px) {
+  #bolsa { min-width: 0; padding: 5px 10px; left: 10px; top: 10px; } .oro { font-size: 28px; } .oro i { width: 24px; height: 24px; }
+  #menu { right: 10px; top: 10px; gap: 9px; } #menu button { padding: 5px 9px; }
+  #sector { top: 130px; width: calc(100vw - 26px); min-width: 0; padding: 7px 10px; } #sector h1 { font-size: 28px; } #ciudad { font-size: 17px; }
+  #racha { top: 256px; right: 14px; } #siguiente { top: 268px; width: calc(100vw - 26px); justify-content: space-between; gap: 12px; padding: 10px 12px; }
+  #abajo { flex-direction: column; align-items: center; gap: 16px; } #barbol { position: static; } #aviso { bottom: 184px; width: 90vw; font-size: 22px; } .arma { width: 66px; height: 66px; padding: 6px; } .arma i { width: 48px; height: 48px; }
+  .capa > header h2 { font-size: 26px; } .capa > header button { padding: 5px 9px; white-space: nowrap; } .capa > header { gap: 10px; left: 10px; right: 10px; } .capa > header p { font-size: 17px; } #arbol header { flex-wrap: wrap; } #arbol header h2 { flex: 1; } .saldo { font-size: 24px; order: 3; width: 100%; } .plagas { grid-template-columns: 1fr; } .plaga canvas { width: 96px; height: 64px; }
+}
+@media (max-height: 560px) and (min-width: 640px) { #sector { top: 8px; width: 300px; } #sector h1 { font-size: 24px; margin-bottom: 3px; } #ciudad { display: none; } #abajo { flex-direction: row; } #barbol { position: absolute; font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { #cursor.da canvas { animation: none; } #aviso { transition: none; } }

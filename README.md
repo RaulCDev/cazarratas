@@ -1,21 +1,25 @@
 # Cazarratas
 
-Juego incremental / clicker: limpiar de ratas una ciudad medieval.
-Al principio se clica cada rata a mano; después llegan mejoras, ayudantes y automatización.
+Juego incremental: una megaciudad gótica de 9.999 Agujas y 8.400 billones de ratas. Empiezas a clics en las chabolas de extramuros y acabas gaseando plazas enteras. Te pagan por rata muerta.
 
-## Estado
+![Horda](juego/img/horda.png)
 
-Fase de concepto. Dirección visual actual: **3D con acabado pixel art realista**.
+## Jugar
 
-- `concept/3d/index.html`: escena 3D interactiva. Cambia cámara, ambiente y tamaño de píxel, y caza ratas con clic.
-- `concept/3d/img/`: imágenes de la escena para comparar estilos.
-- `concept/3d/src/`: código (`mundo.js` ciudad, `rata.js` ratas, `post.js` acabado pixel art, `main.js` cámaras, luces y juego).
-- `concept/3d/mapa.html`: mapa de la campaña (aldea y ciudad por distritos, zonas y casas). Código en `concept/3d/src/mapa/`; los distritos se editan en `datos.js`.
-- `concept/index.html` y `concept/ui.html`: primera versión en 2D y bocetos de interfaz.
+Abre `juego/index.html` con doble clic, o `npm install` y `npm run dev` y entra en http://localhost:8123 (se recarga solo al guardar cambios).
 
-## Cómo verlo
+- **Clic** para golpear. Con «Mano incansable» basta con mantener pulsado.
+- **1 a 4**: mazo, veneno, lanzallamas y campana. **A** árbol, **M** mapa, **B** plagas.
+- La partida se guarda sola en el navegador y las máquinas ganan algo mientras no juegas.
 
-Abre `concept/3d/index.html` con doble clic. No necesita servidor.
+## Cómo está hecho
 
-Para desarrollar: `npm install` y `npm run dev`; abre http://localhost:8123 (se recarga solo al guardar).
-Antes de subir cambios: `npm run build`. `npm run capturas` regenera las imágenes (usa Chrome).
+3D con Three.js, pero las criaturas son recortes planos en 2D que miran a la cámara. Todo se dibuja a baja resolución y se amplía.
+
+- `src/juego/logica.js`: sectores, ratas, árbol, economía. `campo.js`: simulación. Ninguno depende del dibujo.
+- `src/juego/sprites.js` y `raster.js`: sprites, iconos y partículas. `ciudad.js`: plazas y mapa. `main.js`: bucle e interfaz. `arbol.js`, `sonido.js`.
+- `src/motor/`: acabado pixel art, materiales y modelo de rata.
+- `pruebas/`: `npm test` (reglas), `node pruebas/bot.mjs` (equilibrado), `node pruebas/juego.mjs [carpeta]` (partida real en Chrome, con capturas).
+- `concept/`: bocetos anteriores.
+
+Antes de subir cambios: `npm run build`.
