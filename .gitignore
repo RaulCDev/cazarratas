@@ -2,3 +2,6 @@
 __pycache__/
 node_modules/
 tools/arte/
+
+publico/
+.wrangler/

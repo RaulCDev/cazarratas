@@ -7,6 +7,7 @@
     "build": "esbuild juego=src/juego/main.js --bundle --minify --format=iife --loader:.woff2=dataurl --outdir=juego && npm run -s build:concepto",
     "capturas": "npm run build && node concept/3d/capturar.mjs && node concept/3d/capturar-mapa.mjs",
     "build:concepto": "esbuild bundle=concept/3d/src/main.js mapa=concept/3d/src/mapa/main.js --bundle --minify --format=iife --outdir=concept/3d",
+    "publica": "npm run -s build && node publica.mjs",
     "test": "node --test pruebas/logica.test.mjs"
   },
   "dependencies": {
