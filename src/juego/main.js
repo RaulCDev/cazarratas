@@ -68,7 +68,7 @@ let arma = 'mazo', vista = 'caza', abajoP = false, cdMano = 0, quemando = false,
 const curEl = $('cursor'), icoCur = {}; for (const a of ARMAS) icoCur[a.k] = icono(a.ico, 4);
 const ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3), pt = new THREE.Vector3(), pz = new THREE.Vector3(), v2 = new THREE.Vector2();
 function apunta() { v2.set(rat.x / W * 2 - 1, 1 - rat.y / H * 2); ray.setFromCamera(v2, cam); plano.constant = -0.3; let ok = ray.ray.intersectPlane(plano, pt); for (const q of campo.P.zonas) if (q.h > 0.3) { plano.constant = -0.3 - q.h; if (ray.ray.intersectPlane(plano, pz) && dentroDe(q, pz.x, pz.z)) ok = pt.copy(pz); }
-  if (ok) { const z = Math.max(campo.zb - 0.5, Math.min(campo.zf + 1.5, pt.z)), w = campo.ancho(z) + 0.8; rat.gx = Math.max(-w, Math.min(w, pt.x)); rat.gz = z; } }
+  if (ok) { const z = Math.max(campo.zb - 0.5, Math.min(campo.zf + 1.5, pt.z)), w = campo.ancho(z, pt.x < 0 ? -1 : 1) + 0.8; rat.gx = Math.max(-w, Math.min(w, pt.x)); rat.gz = z; } }
 function elige(k) {
   const a = ARMAS.find((q) => q.k === k); if (!a?.si()) return; if (k === 'campana') { if (campo.taner()) temblor = calma ? 0 : 0.7; else suena('no'); return; }
   arma = k; curEl.replaceChildren(icoCur[k]); pintaArmas();
@@ -131,7 +131,7 @@ function sucesos() {
 }
 
 // ---- fotograma ----
-const cuadroDe = (f, v) => Math.floor(f * v) % FR, nubeC = [0x6fb832, 0x8ed848, 0x4f8c28].map((c) => new THREE.Color(c).toArray());
+const NUBE = [0.75, 0.86, 1], cuadroDe = (f, v) => Math.floor(f * v) % FR, nubeC = [0x6fb832, 0x8ed848, 0x4f8c28].map((c) => new THREE.Color(c).toArray());
 function dibujaCaza(t, dt) {
   const { S } = campo; const { E, bocas } = campo, tr = 1 + (E - 1) * 0.14; ratas.empieza(); part.empieza();
   for (let i = 0; i < MAX; i++) { const s = campo.est[i]; if (!s) continue; const q = campo.t[i], sal = s === 1 && q < SALIDA ? q / SALIDA : 1; ratas.pon(campo.x[i], campo.y[i] + 0.06 + (sal < 1 ? Math.sin(sal * 3.1416) * 1.1 : 0), campo.z[i], campo.tipo[i], cuadroDe(campo.fase[i], 4.4), Math.cos(campo.a[i]) >= 0 ? 1 : -1, tr * (0.45 + 0.55 * Math.min(1, sal * 2)), s === 2 && campo.t[i] > 0.07 ? 0 : Math.max(0, campo.flash[i] / 0.12) * 0.75, campo.ven[i] > 0 ? 0.5 : 0, s === 2 ? campo.t[i] / 0.45 : 0, (i * 0.618) % 1); }
@@ -142,6 +142,7 @@ function dibujaCaza(t, dt) {
   let pu = 0; for (const n of campo.nubes) { const N = Math.min(n.omega ? 260 : 60, Math.round(n.r * n.r * 1.7) + 8), al = Math.min(1, n.t * 3, (n.dur - n.t) * 1.2) * 0.62; for (let i = 0; i < N && pu < 1500; i++, pu++) { const a = i * 2.4 + t * 0.25 * (i % 2 ? 1 : -1), r = Math.sqrt((i + 0.5) / N) * n.r; part.pon(n.x + Math.cos(a) * r, 0.35 + (i % 5) * 0.16 + Math.sin(t * 1.4 + i) * 0.12, n.z + Math.sin(a) * r, 1.1 + (i % 3) * 0.3, nubeC[i % 3], al); } }
   if (S.niebla) for (let i = 0; i < 90 * E; i++) { const z = campo.zb + ((i * 7.13) % (campo.zf - campo.zb)); part.pon(((i * 5.77 + t * 0.7) % (38 * E)) - 19 * E, 0.3, z, 1.8, nubeC[2], 0.1 + 0.06 * S.niebla / 0.12); }
   plaza.bocas(bocas, t); for (const b of bocas) { if (b.sopla > 0 && Math.random() < dt * 14) part.suelta(b.x + ent(-0.6, 0.6), 0.2, b.z + ent(-0.4, 0.4), ent(-1.5, 1.5), ent(1, 3), ent(-1, 1), 0.2, 0x8a7660, 0.5); }
+  for (const [x, y, z, w, v, L] of plaza.nubes) { const q = ((x + t * v) % L + L) % L - L / 2; for (let k = 0; k < 9; k++) part.pon(q + (k - 4) * w * 0.55, y + Math.sin(k * 2.1 + x) * w * 0.16, z + (k % 3) * 0.5, w * (0.75 + 0.4 * Math.sin(k * 1.3 + x)), NUBE, 0.55); }
   plaza.humos.forEach(([x, y, z, w], i) => { for (let k = 0; k < 7; k++) { const q = (t * 0.11 + k / 7 + i * 0.37) % 1; part.pon(x + q * w * 2.2 + Math.sin(t * 0.5 + k + i) * w * 0.15, y + q * w * 3.6, z, w * (0.5 + q * 1.5), plaza.colHumo, 0.62 * (1 - q)); } });
   if (Math.random() < dt * 26) for (const f of plaza.fuegos) part.suelta(f.x + ent(-0.3, 0.3), f.y, f.z + ent(-0.2, 0.2), ent(-0.2, 0.2), ent(1.4, 2.8), 0, ent(0.3, 0.55), Math.random() < 0.4 ? 0xffd860 : 0xff7820, 0.6, -1);
   if (quemando) for (let i = 0; i < 9; i++) { const k = Math.random(), x0 = rat.gx * 0.35, z0 = campo.zf + 3.5; part.suelta(x0 + (rat.gx - x0) * k + ent(-1, 1) * k * 1.7, 1.6 * (1 - k) + 0.3 + ent(0, 0.6), z0 + (rat.gz - z0) * k + ent(-1, 1) * k * 1.5, ent(-0.6, 0.6), ent(1, 3), ent(-1, 0.4), 0.25 + k * 0.6, [0xfff0a0, 0xffb030, 0xff6a18, 0xd83010][Math.floor(Math.random() * 4)], ent(0.2, 0.45), -2, 0.98); }

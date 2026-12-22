@@ -1,14 +1,14 @@
 // Reglas del juego sin nada de dibujo: sectores, árbol de habilidades, economía y guardado.
 
 export const SECTORES = [
-  { nombre: 'Valdeheno, Extramuros', tema: 'extramuros', nota: 'Chabolas a la sombra de la muralla. Aquí empieza tu contrato.' },
+  { nombre: 'Valdeheno, Extramuros', tema: 'extramuros', escena: 'muralla', nota: 'Chabolas a la sombra de la muralla. Aquí empieza tu contrato.' },
   { nombre: 'Taberna La Rata Coja', tema: 'taberna', escena: 'taberna', nota: 'La clientela huyó. La cerveza sigue aquí, y las ratas también.' },
-  { nombre: 'La Gran Fundición', tema: 'fundicion', nota: 'Las ratas de aquí duermen junto a los hornos.' },
+  { nombre: 'La Gran Fundición', tema: 'fundicion', escena: 'forja', nota: 'Las ratas de aquí duermen junto a los hornos.' },
   { nombre: 'Cisternas Negras', tema: 'cisternas', escena: 'cloaca', nota: 'El agua que bebe la ciudad. Mejor no pensarlo.' },
-  { nombre: 'Archivo de los Escribas', tema: 'archivo', nota: 'Mil años de papeles roídos.' },
+  { nombre: 'Archivo de los Escribas', tema: 'archivo', escena: 'biblioteca', nota: 'Mil años de papeles roídos.' },
   { nombre: 'Catedral de la Santa Escoba', tema: 'catedral', escena: 'nave', nota: 'Las campanas llevan un siglo mudas: hay nidos dentro.' },
   { nombre: 'Cubierta de La Polizona', tema: 'puerto', escena: 'cubierta', nota: 'Una nave de carga en pleno vuelo. Cada bodega que se abre trae otra plaga.' },
-  { nombre: 'Jardines Altos', tema: 'jardines', nota: 'Los nobles pagan bien por no verlas.' },
+  { nombre: 'Jardines Altos', tema: 'jardines', escena: 'jardin', nota: 'Los nobles pagan bien por no verlas.' },
   { nombre: 'Salón de Banquetes del Rey', tema: 'banquete', escena: 'banquete', nota: 'La cima de la Aguja. El Rey Rata está cenando y no te ha invitado.' },
 ];
 // en las Agujas pares, dos sectores cambian de escenario

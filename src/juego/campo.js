@@ -34,7 +34,7 @@ export class Campo {
   }
   tope() { return Math.min(MAX - 500, Math.round(this.D.campo * this.S.campo)); }
 
-  ancho(z) { return anchoEn(z, this.E, this.P.casco); }
+  ancho(z, s = 1) { return anchoEn(z, this.E, this.P.casco, s); }
   altura(x, z) { let h = 0; for (const q of this.P.zonas) if (dentroDe(q, x, z)) h = q.h; return h; } // manda la última: los puentes van sobre el agua
   estorbo(x, z, r) { const k = this.obs[celda(x, z)]; if (k < 0) return null; const c = this.P.cosas[k], a = x - c.x, b = z - c.z, q = c.r + r; return a * a + b * b < q * q ? c : null; }
   // madrigueras: con un gato pegado no sale ninguna; se acumulan dentro y salen en avalancha cuando se va
@@ -69,7 +69,7 @@ export class Campo {
       tipo = Math.floor(R() * 3);
       if (R() < this.S.especial) { const l = ESP.filter((k) => RATAS[k].desde <= this.e.sector); let p = R() * l.reduce((s, k) => s + RATAS[k].peso, 0); tipo = T[l.find((k) => (p -= RATAS[k].peso) < 0) || l[0]]; }
     }
-    const d = DEF[tipo]; let z = this.zb + 1 + R() * (this.zf - this.zb - 1.5), x = (R() * 2 - 1) * (this.ancho(z) - 0.5), a = R() * 6.283;
+    const d = DEF[tipo]; let z = this.zb + 1 + R() * (this.zf - this.zb - 1.5), u = R() * 2 - 1, x = u * (this.ancho(z, Math.sign(u)) - 0.5), a = R() * 6.283;
     if (!dentro) {
       const b = boca || this.bocas[0]; a = R() * 6.283; x = b.x + Math.cos(a) * 0.3; z = b.z + Math.sin(a) * 0.3;
     }
@@ -150,7 +150,7 @@ export class Campo {
       let x = this.x[i] + Math.cos(a) * v * dt, z = this.z[i] + Math.sin(a) * v * dt * 0.8;
       if (this.tipo[i] === T.ladrona && this.t[i] > 12) { this.est[i] = 0; this.libres.push(i); this.vivas--; this.emite('escapa', x, z, {}); continue; }
       const c = this.estorbo(x, z, 0.35); if (c) { const p = x - c.x, q = z - c.z, l = Math.hypot(p, q) || 1, m = c.r + 0.35; x = c.x + p / l * m; z = c.z + q / l * m; a = Math.atan2(q, p) + (Math.sin(a - Math.atan2(q, p)) > 0 ? 1.3 : -1.3); }
-      const w = this.ancho(z); if (x > w) a = 3.14 + (R() - 0.5) * 1.6; else if (x < -w) a = (R() - 0.5) * 1.6;
+      const w = this.ancho(z, x < 0 ? -1 : 1); if (x > w) a = 3.14 + (R() - 0.5) * 1.6; else if (x < -w) a = (R() - 0.5) * 1.6; if (this.P.casco) x = Math.max(-w - 0.2, Math.min(w + 0.2, x));
       if (z > this.zf) { z = this.zf; a = -1.57 + (R() - 0.5) * 2; } else if (z < this.zb) { z = this.zb; a = 1.57 + (R() - 0.5) * 2; }
       this.a[i] = a; this.x[i] = x; this.z[i] = z; if (this.P.zonas.length) this.y[i] += (this.altura(x, z) - this.y[i]) * Math.min(1, dt * 13);
     }
@@ -183,7 +183,7 @@ export class Campo {
     }
     // autómatas: barren la plaza de lado a lado
     while (this.automatas.length < S.automatas) { const n = this.automatas.length; this.automatas.push({ x: (n % 2 ? 14 : -14) * this.E, z: this.zb + 2 + ((n * 7.3) % (18 * this.E)), dir: n % 2 ? -1 : 1, f: 0 }); }
-    for (const a of this.automatas) { a.x += a.dir * 4.2 * Math.sqrt(this.E) * S.prisa * dt; { const c = this.estorbo(a.x, a.z, 1.2); if (c) a.z += (a.z < c.z ? -1 : 1) * 6 * dt; } a.f += dt * 6; if (Math.abs(a.x) > this.ancho(a.z)) { a.dir *= -1; a.x = Math.sign(a.x) * this.ancho(a.z); a.z = this.zb + 1.5 + R() * (this.zf - this.zb - 3); } this.en(a.x, a.z, 1.7, (i) => this.dana(i, S.danoGato * 9 * S.prisa * dt)); }
+    for (const a of this.automatas) { a.x += a.dir * 4.2 * Math.sqrt(this.E) * S.prisa * dt; { const c = this.estorbo(a.x, a.z, 1.2); if (c) a.z += (a.z < c.z ? -1 : 1) * 6 * dt; } a.f += dt * 6; if (Math.abs(a.x) > this.ancho(a.z, Math.sign(a.x))) { a.dir *= -1; a.x = Math.sign(a.x) * this.ancho(a.z, Math.sign(a.x)); a.z = this.zb + 1.5 + R() * (this.zf - this.zb - 3); } this.en(a.x, a.z, 1.7, (i) => this.dana(i, S.danoGato * 9 * S.prisa * dt)); }
     // ratoneras
     while (this.trampas.length < S.trampas) { const b = this.bocas[this.trampas.length % this.bocas.length], a = R() * 6.283, d = 2 + R() * 1.5; this.trampas.push({ x: b.x + Math.cos(a) * d, z: Math.max(this.zb + 0.5, Math.min(this.zf - 0.5, b.z + Math.sin(a) * d)), cd: 0 }); }
     for (const q of this.trampas) if ((q.cd -= dt) < 0) { const i = this.cerca(q.x, q.z, 0.6); if (i >= 0) { q.cd = 3; this.dana(i, S.danoGato * 8 + D.hp); this.emite('trampa', q.x, q.z, {}); } else q.cd = 0.15; }
