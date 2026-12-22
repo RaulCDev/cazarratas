@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cazarratas — arte conceptual</title>
+<title>Cazarratas — concept art</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -41,25 +41,25 @@
 <body>
 <header>
   <h1>CAZARRATAS</h1>
-  <p class="lead">Arte conceptual para un clicker incremental en una ciudad medieval. Todo es pixel art dibujado a 320×180 y escalado sin suavizado. Las ratas se animan solas.</p>
-  <nav>→ <a href="ui.html">Ver los bocetos de interfaz (con ratas clicables)</a></nav>
+  <p class="lead">Concept art for an incremental clicker set in a medieval city. Everything is pixel art drawn at 320×180 and scaled without smoothing. The rats animate on their own.</p>
+  <nav>→ <a href="ui.html">See the interface sketches (with clickable rats)</a></nav>
 </header>
 <main>
-  <h2>La ciudad</h2>
-  <p class="caption">La misma calle de noche y de día. Casas de entramado de madera con voladizo, tejados a dos aguas, taberna, alcantarilla, castillo y catedral al fondo.</p>
+  <h2>The city</h2>
+  <p class="caption">The same street by night and by day. Overhanging timber-framed houses, gabled roofs, tavern, sewer, castle and cathedral in the background.</p>
   <canvas id="night" class="scene"></canvas>
-  <p class="caption">Noche: ventanas encendidas, antorchas y ojos rojos en la alcantarilla.</p>
+  <p class="caption">Night: lit windows, torches and red eyes in the sewer.</p>
   <canvas id="day" class="scene"></canvas>
-  <p class="caption">Día: mismo barrio, otra semilla de generación.</p>
+  <p class="caption">Day: same neighbourhood, different generation seed.</p>
 
-  <h2>Bestiario de ratas</h2>
-  <p class="caption">Vida y botín son una propuesta inicial para hablar de jugabilidad, no valores cerrados.</p>
+  <h2>Rat bestiary</h2>
+  <p class="caption">Health and loot are a first proposal to discuss gameplay, not final values.</p>
   <div class="grid" id="rats"></div>
 
-  <h2>Objetos y personajes</h2>
+  <h2>Objects and characters</h2>
   <div class="grid objgrid" id="objs"></div>
 
-  <h2>Paleta</h2>
+  <h2>Palette</h2>
   <div class="pal" id="pal"></div>
 </main>
 <script src="sprites.js"></script>
@@ -72,13 +72,13 @@
   }
   const nightCv = scene('night', 'night', 11);
   const dayCv = scene('day', 'day', 23);
-  // ratas vivas en las escenas de muestra
+  // live rats in the sample scenes
   [['night', 11, ['comun', 'cloaca', 'peste', 'comun']], ['day', 23, ['comun', 'albina', 'soldado', 'ladrona']]].forEach(([id, seed, types]) => {
     const cv = document.getElementById(id);
     new A.RatField(cv, { w: 320, h: 180, time: id, seed, grates: [0.62], maxRats: 5, types: Object.fromEntries(types.map(t => [t, 1])) });
   });
 
-  // bestiario
+  // bestiary
   const ratsEl = document.getElementById('rats');
   const ratCanvases = [];
   for (const [key, t] of Object.entries(A.RAT_TYPES)) {
@@ -89,7 +89,7 @@
     cv.width = 34; cv.height = 30; cv.style.width = (34 * sc) + 'px'; cv.style.height = (30 * sc) + 'px';
     if (!t.boss) { cv.width = 18; cv.height = 15; cv.style.width = (18 * 6) + 'px'; cv.style.height = (15 * 6) + 'px'; }
     art.appendChild(cv); card.appendChild(art);
-    card.insertAdjacentHTML('beforeend', `<h3>${t.name}</h3><div class="stats"><span>❤ ${t.hp} golpe${t.hp > 1 ? 's' : ''}</span><span>● ${t.reward} moneda${t.reward > 1 ? 's' : ''}</span></div><p>${t.desc}</p>`);
+    card.insertAdjacentHTML('beforeend', `<h3>${t.name}</h3><div class="stats"><span>❤ ${t.hp} hit${t.hp > 1 ? 's' : ''}</span><span>● ${t.reward} coin${t.reward > 1 ? 's' : ''}</span></div><p>${t.desc}</p>`);
     ratsEl.appendChild(card);
     ratCanvases.push({ cv, key });
   }
@@ -103,7 +103,7 @@
   };
   tick(); setInterval(tick, 180);
 
-  // objetos
+  // objects
   const objEl = document.getElementById('objs');
   for (const [key, o] of Object.entries(A.OBJ)) {
     const card = document.createElement('div'); card.className = 'card';
@@ -118,10 +118,10 @@
     objEl.appendChild(card);
   }
 
-  // paleta
-  const pal = [['#1a1220', 'contorno'], ['#4a2e1c', 'viga'], ['#e6d6b0', 'yeso'], ['#8a3a2c', 'teja'], ['#8b8378', 'adoquín'],
-    ['#7d7685', 'rata'], ['#d98a98', 'cola'], ['#6f8a4e', 'peste'], ['#e8b923', 'oro'], ['#9e2a35', 'sangre'],
-    ['#ffcf5a', 'luz'], ['#141a33', 'noche'], ['#6fa8dc', 'cielo']];
+  // palette
+  const pal = [['#1a1220', 'outline'], ['#4a2e1c', 'beam'], ['#e6d6b0', 'plaster'], ['#8a3a2c', 'roof tile'], ['#8b8378', 'cobble'],
+    ['#7d7685', 'rat'], ['#d98a98', 'tail'], ['#6f8a4e', 'plague'], ['#e8b923', 'gold'], ['#9e2a35', 'blood'],
+    ['#ffcf5a', 'light'], ['#141a33', 'night'], ['#6fa8dc', 'sky']];
   document.getElementById('pal').innerHTML = pal.map(([c, n]) => `<div style="background:${c}"><span style="background:#e9dcb8;padding:0 3px">${n}</span></div>`).join('');
 </script>
 </body>

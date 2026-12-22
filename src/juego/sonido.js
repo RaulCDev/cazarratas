@@ -1,4 +1,4 @@
-// Sonidos sintetizados: nada de archivos. Cada golpe se compone de capas (peso, crujido, chasquido húmedo) y nunca suena dos veces igual.
+// Synthesised sounds: no files. Each hit is built from layers (weight, crunch, wet snap) and never sounds the same twice.
 let ac, sal, eco, bus, ruido, marron, amb = null, soplete = null; const ult = {};
 export const son = { si: true };
 const az = (a, b) => a + Math.random() * (b - a);
@@ -7,16 +7,16 @@ export function despierta() {
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
   ac = new C(); const c = ac.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; sal = ac.createGain(); sal.gain.value = 0.42; sal.connect(c).connect(ac.destination); bus = sal;
   const n = ac.sampleRate, ll = (f) => { const b = ac.createBuffer(1, n * 2, n), d = b.getChannelData(0); let u = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; u = (u + w * 0.03) / 1.03; d[i] = f ? u * 4 : w; } return b; }; ruido = ll(0); marron = ll(1);
-  const ir = ac.createBuffer(2, n * 2.2, n); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; } const cv = ac.createConvolver(); cv.buffer = ir; eco = ac.createGain(); eco.gain.value = 0.1; sal.connect(eco); eco.connect(cv).connect(c); // la reverberación depende del sitio
+  const ir = ac.createBuffer(2, n * 2.2, n); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; } const cv = ac.createConvolver(); cv.buffer = ir; eco = ac.createGain(); eco.gain.value = 0.1; sal.connect(eco); eco.connect(cv).connect(c); // reverb depends on the place
   if (pend) ambiente(pend);
 }
 const env = (v, t, dur, at = 0.003) => { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(bus); return g; };
 const tono = (f0, f1, dur, v, tipo = 'square', d = 0, at) => { const t = ac.currentTime + d, o = ac.createOscillator(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(8, f1), t + dur); o.connect(env(v, t, dur, at)); o.start(t); o.stop(t + dur + 0.02); return o; };
 const soplo = (f, dur, v, tipo = 'lowpass', d = 0, f1 = f, Q = 1, at) => { const t = ac.currentTime + d, s = ac.createBufferSource(), q = ac.createBiquadFilter(); s.buffer = ruido; q.type = tipo; q.Q.value = Q; q.frequency.setValueAtTime(f, t); q.frequency.exponentialRampToValueAtTime(f1, t + dur); s.connect(q).connect(env(v, t, dur, at)); s.start(t, Math.random() * 1.2, dur + 0.02); };
-// ingredientes
+// ingredients
 const peso = (k, v = 0.8) => { tono(150 * k, 40 * k, 0.14, v, 'sine'); tono(95 * k, 30, 0.09, v * 0.5, 'triangle'); };
-const crujido = (n, v = 0.4, d = 0) => { for (let i = 0; i < n; i++) soplo(az(1400, 3800), az(0.012, 0.03), v * az(0.5, 1), 'bandpass', d + i * az(0.008, 0.022), az(700, 1600), 3); }; // huesos
-const humedo = (v = 0.5, d = 0, k = 1) => { soplo(900 * k, 0.13, v, 'bandpass', d, 190 * k, 4, 0.012); soplo(420 * k, 0.09, v * 0.7, 'lowpass', d + 0.02, 120); }; // carne
+const crujido = (n, v = 0.4, d = 0) => { for (let i = 0; i < n; i++) soplo(az(1400, 3800), az(0.012, 0.03), v * az(0.5, 1), 'bandpass', d + i * az(0.008, 0.022), az(700, 1600), 3); }; // bones
+const humedo = (v = 0.5, d = 0, k = 1) => { soplo(900 * k, 0.13, v, 'bandpass', d, 190 * k, 4, 0.012); soplo(420 * k, 0.09, v * 0.7, 'lowpass', d + 0.02, 120); }; // flesh
 const gotea = (n, v = 0.12, d = 0.06) => { for (let i = 0; i < n; i++) { const f = az(260, 620); tono(f, f * az(1.4, 2.1), 0.035, v * az(0.4, 1), 'sine', d + Math.random() * 0.3); } };
 const grito = (v = 0.06, largo = 0.11, d = 0) => { const t = ac.currentTime + d, o = ac.createOscillator(), m = ac.createOscillator(), mg = ac.createGain(), q = ac.createBiquadFilter(), f = az(1700, 3000); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * az(1.2, 1.5), t + largo * 0.25); o.frequency.exponentialRampToValueAtTime(f * az(0.45, 0.7), t + largo); m.frequency.value = az(35, 70); mg.gain.value = f * 0.12; m.connect(mg).connect(o.frequency); q.type = 'bandpass'; q.frequency.value = f * 1.3; q.Q.value = 2; o.connect(q).connect(env(v * 2.2, t, largo, 0.008)); o.start(t); m.start(t); o.stop(t + largo + 0.02); m.stop(t + largo + 0.02); };
 const S = {
@@ -44,14 +44,14 @@ const S = {
   jefe: [1, () => { [65, 98, 77].forEach((f, i) => { tono(f, f, 0.7, 0.4, 'sawtooth', i * 0.28, 0.06); tono(f * 1.01, f, 0.7, 0.3, 'sawtooth', i * 0.28, 0.06); }); grito(0.12, 0.7, 0.6); tono(38, 30, 1.6, 0.6, 'sine'); }],
   victoria: [1, () => [262, 330, 392, 523, 659, 784].forEach((f, i) => tono(f, f, 0.5, 0.14, 'square', i * 0.11, 0.01))],
 };
-// pan: de -1 (izquierda) a 1. dato: lo que necesite cada sonido (cuántas han caído, por ejemplo)
+// pan: from -1 (left) to 1. dato: whatever each sound needs (how many fell, for instance)
 export function suena(k, pan = 0, dato) {
   if (!son.si || !ac || ac.state !== 'running') return; const [min, f] = S[k], t = ac.currentTime; if (t - (ult[k] ?? -9) < min) return; ult[k] = t;
   if (Math.abs(pan) > 0.05 && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-0.85, Math.min(0.85, pan)); p.connect(sal); bus = p; } f(dato); bus = sal;
 }
 
-// ---- ambiente de cada escenario: un fondo continuo, sucesos sueltos y el correteo de la horda ----
-const AMB = { // [reverberación, zumbido Hz, ruido de fondo Hz, volumen del ruido, sucesos]
+// ---- ambience of each scene: a continuous background, occasional events and the scurrying of the horde ----
+const AMB = { // [reverb, hum Hz, background noise Hz, noise volume, events]
   muralla: [0.07, 55, 420, 0.1, ['viento', 'cuervo', 'truenoL']], taberna: [0.05, 62, 300, 0.04, ['madera', 'fuegoA', 'gota']], forja: [0.12, 41, 240, 0.16, ['martillo', 'vapor', 'martillo']], cloaca: [0.32, 49, 700, 0.12, ['gota', 'gota', 'tuberia']], biblioteca: [0.16, 58, 260, 0.03, ['reloj', 'reloj', 'madera']],
   nave: [0.4, 65, 200, 0.03, ['organo', 'campanaL', 'madera']], cubierta: [0.04, 44, 560, 0.2, ['viento', 'madera', 'truenoL']], jardin: [0.08, 60, 900, 0.07, ['cuervo', 'viento', 'gota']], banquete: [0.24, 52, 220, 0.03, ['campanaL', 'organo', 'madera']], plaza: [0.12, 46, 380, 0.11, ['truenoL', 'viento', 'campanaL', 'martillo']],
 };
@@ -68,12 +68,12 @@ export function ambiente(k) {
   osc(zum, 0.05, 'triangle'); osc(zum * 1.007, 0.05, 'triangle'); osc(zum * 1.5, 0.014, 'sine'); const lazo = (b, tipo, f, Q, v) => { const s = ac.createBufferSource(), q = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = b; s.loop = true; q.type = tipo; q.frequency.value = f; q.Q.value = Q; a.gain.value = v; s.connect(q).connect(a).connect(g); s.start(); n.push(s); return a; };
   lazo(marron, 'lowpass', fr, 0.7, vr); amb = { g, n, suc, patas: lazo(ruido, 'bandpass', 3400, 1.6, 0) }; tSuc = 2;
 }
-export function latido(dt, densidad) { // cada fotograma: correteo según lo llena que esté la plaza y algún suceso suelto
+export function latido(dt, densidad) { // every frame: scurrying according to how full the arena is, plus the odd event
   if (!amb || !ac || ac.state !== 'running') return; amb.g.gain.setTargetAtTime(son.si ? 1 : 0, ac.currentTime, 0.2); if (!son.si) return;
   amb.patas.gain.setTargetAtTime(0.004 + densidad * (0.02 + 0.014 * Math.random()), ac.currentTime, 0.05); if ((tCh -= dt) < 0) { tCh = az(0.15, 1.1) / (0.3 + densidad); bus = sal; grito(0.008 + 0.014 * densidad, az(0.05, 0.12)); }
   if ((tSuc -= dt) < 0) { tSuc = az(2.2, 6.5); const p = ac.createStereoPanner?.(); if (p) { p.pan.value = az(-0.8, 0.8); p.connect(sal); bus = p; } SUCESO[amb.suc[Math.floor(Math.random() * amb.suc.length)]](); bus = sal; }
 }
-export function lanza(si) { // rugido continuo del lanzallamas
+export function lanza(si) { // continuous roar of the flamethrower
   if (!ac) return; if (!soplete) { const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = marron; s.loop = true; q.type = 'bandpass'; q.frequency.value = 620; q.Q.value = 0.6; g.gain.value = 0; s.connect(q).connect(g).connect(sal); s.start(); soplete = { g, q }; }
   soplete.g.gain.setTargetAtTime(si && son.si ? 1.1 : 0, ac.currentTime, si ? 0.03 : 0.12); if (si) soplete.q.frequency.setTargetAtTime(az(420, 900), ac.currentTime, 0.05);
 }

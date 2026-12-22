@@ -1,18 +1,18 @@
-// Escenarios al aire libre: la muralla, la forja, los jardines y la cubierta de la aeronave.
+// Open-air scenes: the wall, the foundry, the gardens and the airship deck.
 import { anchoEn } from './plano.js';
 
 const MAD = 0x7a4e2c, OSC = 0x4a2e1c, HIE = 0x2c2a30, VELA = 0xffc850, ORO = 0xd8a030, HOJA = { g: [6, 6, 6, 0.6], v: 0.3 };
 const TAU = 6.2832;
 
 export const EXT = {
-  // ---------------------------------------------------------------- la puerta de la ciudad, desde fuera
+  // ---------------------------------------------------------------- the city gate, from outside
   muralla(c) {
     const { F, E, T, R, de, ent, zb0, zf, V } = c, zm = zb0 - 2.2, an = c.anc(zb0) + 14, H = 8.5 * E ** 0.7, P = [0x7a6a58, 0x6a5c50, 0x8a7862];
     F.pon('muro', 0, H / 2 - 3, zm - 1.5, an * 2, H + 6, 3, 0x5c5046, { v: 0, g: c.PG });
     for (let y = 0.4, f = 0; y < H; y += 0.9, f++) for (let x = -an + (f % 2) * 0.9; x < an; x += 1.8) if (Math.abs(x) > 3.6 || y > 6.6) F.pon('caja', x, y, zm + 0.05 + R() * 0.08, 1.7, 0.82, 0.3, de(P), { v: 0.25 });
     F.pon('caja', 0, H + 0.1, zm - 1, an * 2, 0.4, 4.2, 0x8a7862, { v: 0 }); for (let x = -an; x < an; x += 1.9) if (Math.abs(x) > 6.5) { F.pon('caja', x, H + 0.95, zm + 0.7, 1.1, 1.4, 0.7, 0x7a6a58, { v: 0.2 }); F.pon('caja', x, H + 1.7, zm + 0.7, 1.25, 0.16, 0.85, 0x9a8870); }
     for (let x = -an + 2; x < an; x += 3.8) if (Math.abs(x) > 7) { F.pon('caja', x, H * 0.62, zm + 0.24, 0.24, 1.5, 0.1, 0x120c0c, { v: 0 }); F.pon('caja', x, H - 0.4, zm + 0.5, 0.5, 0.7, 1, 0x6a5c50); }
-    // la gran puerta: dos torreones, rastrillo a medio bajar y hojas de madera claveteada
+    // the great gate: two turrets, a half-lowered portcullis and studded wooden doors
     for (const s of [-1, 1]) {
       const x = s * 5.3; F.pon('cil', x, H * 0.75 - 1, zm + 0.2, 2.3, H * 1.5 + 2, 2.3, 0x7a6a58, { v: 0 }); for (let y = 0.5; y < H * 1.5; y += 1) for (let i = 0; i < 9; i++) { const a = (i + (Math.round(y) % 2) * 0.5) / 9 * 3.1416; if (R() < 0.7) F.pon('caja', x + Math.cos(a) * 2.27, y, zm + 0.2 + Math.sin(a) * 2.27, 0.75, 0.85, 0.14, de(P), { ry: 1.571 - a, v: 0.25 }); }
       F.pon('cil', x, H * 1.5, zm + 0.2, 2.75, 0.5, 2.75, 0x8a7862); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; F.pon('caja', x + Math.cos(a) * 2.45, H * 1.5 + 0.8, zm + 0.2 + Math.sin(a) * 2.45, 0.7, 1.1, 0.6, 0x7a6a58, { ry: -a }); }
@@ -22,38 +22,38 @@ export const EXT = {
     }
     F.pon('ojiva', 0, 0, zm + 0.1, 7.2, 7.6, 1, 0x9a8870, { v: 0 }); F.pon('ojiva', 0, 0, zm + 0.35, 6, 6.8, 0.8, 0x140e0e, { v: 0 }); for (let i = -3; i <= 3; i++) { const h = 6.6 - Math.abs(i) * 0.55; F.pon('caja', i * 0.85, 1.3 + (h - 1.3) / 2, zm + 0.9, 0.2, h - 1.3, 0.2, 0x4a4248); F.pon('cono', i * 0.85, 1.1, zm + 0.9, 0.34, -0.6, 0.34, 0x4a4248); } for (const y of [2.2, 3.4, 4.6]) F.pon('caja', 0, y, zm + 0.9, 5.6, 0.2, 0.24, 0x4a4248);
     for (const x of [-1.6, 0.4, 1.7]) for (const d of [0, 0.3]) F.pon('luz', x + d, 0.6 + (x > 0 ? 0.3 : 0), zm + 0.85, 0.12, 0.12, 0.05, 0xff3020); c.recorte(c.estatua(0).lienzo(), 1.9, 3.8, 0, 7.6, zm + 0.9);
-    // andamios, jaulas colgadas y estandartes en el lienzo de muralla
+    // scaffolding, hanging cages and banners on the wall
     for (const s of [-1, 1]) {
       const x = s * 12.5; for (const e of [-1.6, 0, 1.6]) F.pon('caja', x + e, H * 0.45, zm + 1.6, 0.16, H * 0.9, 0.16, OSC); for (const y of [2.4, 4.8, 7]) { F.pon('caja', x, y, zm + 1.1, 4, 0.14, 1.3, MAD, { v: 0.3 }); F.pon('caja', x, y - 1.1, zm + 1.62, 3.9, 0.12, 0.1, OSC, { rz: y > 3 ? 0.6 : -0.6 }); } for (let i = 0; i < 5; i++) F.pon('caja', x - 1.2 + i * 0.55, 5.1, zm + 1.1, 0.5, 0.36, 0.5, de(P), { v: 0.3 });
-      const j = s * 9.2; F.pon('caja', j, H - 0.6, zm + 1.2, 0.16, 0.16, 2, OSC); F.pon('caja', j, H - 1.6, zm + 2, 0.05, 2, 0.05, HIE); F.pon('cil', j, H - 2.6, zm + 2, 0.6, 0.1, 0.6, HIE); F.pon('cil', j, H - 4.1, zm + 2, 0.6, 0.1, 0.6, HIE); for (let i = 0; i < 8; i++) F.pon('caja', j + Math.cos(i * 0.785) * 0.55, H - 3.35, zm + 2 + Math.sin(i * 0.785) * 0.55, 0.06, 1.5, 0.06, HIE); F.pon('esf', j, H - 3.8, zm + 2, 0.3, 0.26, 0.24, 0xe0d8c0); // jaula con calavera
+      const j = s * 9.2; F.pon('caja', j, H - 0.6, zm + 1.2, 0.16, 0.16, 2, OSC); F.pon('caja', j, H - 1.6, zm + 2, 0.05, 2, 0.05, HIE); F.pon('cil', j, H - 2.6, zm + 2, 0.6, 0.1, 0.6, HIE); F.pon('cil', j, H - 4.1, zm + 2, 0.6, 0.1, 0.6, HIE); for (let i = 0; i < 8; i++) F.pon('caja', j + Math.cos(i * 0.785) * 0.55, H - 3.35, zm + 2 + Math.sin(i * 0.785) * 0.55, 0.06, 1.5, 0.06, HIE); F.pon('esf', j, H - 3.8, zm + 2, 0.3, 0.26, 0.24, 0xe0d8c0); // cage with a skull
       c.tapiz(2.4, 5.6, -s * 16.6, H - 0.8, zm + 0.45, T.tela);
     }
-    // extramuros es campo: barro, rodadas, matojos, empalizada y espantarratas
+    // outside the walls it is open country: mud, ruts, scrub, palisade and scarecrows
     for (const s of [-1, 1]) for (let z = zb0; z < zf + 8; z += 0.8) if (Math.abs(z + 2.5) > 5.2) F.pon('caja', s * 1.05 + Math.sin(z * 0.5) * 0.3, 0.06, z, 0.4, 0.05, 0.9, 0x4c3826, { v: 0.2 });
     for (let i = 0; i < 90 * E; i++) { const s = R() < 0.5 ? -1 : 1, z = ent(zb0, zf), x = s * (c.anc(z) + ent(-3.5, 0.6)); for (let k = 0; k < 4; k++) F.pon('cono', x + ent(-0.3, 0.3), 0.25, z + ent(-0.2, 0.2), 0.14, ent(0.4, 0.8), 0.14, de([0x7a8a3a, 0x5a7030, 0x9a8a48]), HOJA); }
     for (const s of [-1, 1]) for (let i = 0; i < 9; i++) F.pon('cono', s * (15.5 + i * 0.62), 1.5, zb0 + 0.3 + i * 0.12, 0.6, 3.2 + (i % 3) * 0.3, 0.6, MAD, { v: 0.35 });
     for (const [x, z] of [[-10.5, zb0 + 1.4], [10.8, zb0 + 1.2]]) { F.pon('caja', x, 1.6, z, 0.14, 3.2, 0.14, OSC); F.pon('caja', x, 2.4, z, 2.2, 0.14, 0.14, OSC); F.pon('cono', x, 1.9, z, 1.1, -1.5, 0.5, 0x8a6a3a); F.pon('esf', x, 3.1, z, 0.36, 0.34, 0.32, 0xd8c08a); F.pon('cono', x, 3.7, z, 0.9, 0.8, 0.8, 0x3a2a2a); }
   },
 
-  // ---------------------------------------------------------------- la gran fundición
+  // ---------------------------------------------------------------- the great foundry
   forja(c) {
     const { F, E, T, R, ent, zb0, zf, V } = c, zm = zb0 - 3.4, an = c.anc(zb0) + 8, LAD = 0x5a3a30, AC = 0x5a5058;
     F.pon('caja', 0, -1, zb0 - 2.6, an * 2, 2, 5.4, 0x342a2c, { v: 0 }); c.agua(an * 2, 1.5, 0, 0.12, zb0 - 0.9, [0.9, 0], 'lava'); for (const z of [zb0 - 1.8, zb0 - 0.05]) for (let x = -an; x < an; x += 1.5) F.pon('caja', x, 0.12, z, 1.42, 0.5, 0.34, 0x443a3c, { v: 0.3 });
     for (let x = -an; x < an; x += 4) c.luces.push([x, zb0 + 0.8, 3.6, new c.THREE.Color(0.7, 0.2, 0.03)]);
-    // tres altos hornos que sangran metal al canal
+    // three blast furnaces bleeding metal into the channel
     for (const i of [-1, 0, 1]) {
       const x = i * 11.5 * E, g = i ? 1 : 1.25, r = 3.1 * g, h = 9.5 * g; F.pon('cil', x, h / 2, zm - 1, r, h, r, LAD, { v: 0 }); for (let y = 0.6; y < h; y += 0.8) for (let k = 0; k < 11; k++) { const a = (k + (Math.round(y / 0.8) % 2) * 0.5) / 11 * 3.1416; if (R() < 0.55) F.pon('caja', x + Math.cos(a) * r, y, zm - 1 + Math.sin(a) * r, 0.8 * g, 0.66, 0.16, [0x6a4438, 0x4a302c, 0x7a4c3a][k % 3], { ry: 1.571 - a, v: 0.25 }); }
       for (const y of [0.4, h * 0.46, h * 0.76, h]) F.pon('cil', x, y, zm - 1, r * 1.08, 0.5, r * 1.08, AC); F.pon('cono', x, h + 1.8 * g, zm - 1, r * 2.1, 3.6 * g, r * 2.1, 0x3a3036); F.pon('cil', x, h + 4.4 * g, zm - 1, 0.9 * g, 5 * g, 0.9 * g, AC); F.pon('luzCil', x, h + 6.9 * g, zm - 1, 0.75 * g, 0.1, 0.75 * g, 0xff7a20); c.humos.push([x, h + 7.4 * g, zm - 1, 3 * g]); c.fuegos.push(V(x, h + 7 * g, zm - 1));
       const zc = zm - 1 + r; F.pon('ojiva', x, 1.3, zc, 3 * g, 3.9 * g, 0.6, AC); F.pon('luzOjiva', x, 1.6, zc + 0.12, 2.3 * g, 3.2 * g, 0.5, 0xff8a20); F.pon('luzOjiva', x, 1.6, zc + 0.2, 1.2 * g, 2 * g, 0.5, 0xffe080); c.cascada(1.7 * g, 2.2, x, zc + 0.75, 'lava'); c.luces.push([x, zb0 + 2.2, 6.5, new c.THREE.Color(1, 0.32, 0.05)]);
       for (const s of [-1, 1]) { F.pon('cil', x + s * r * 1.35, h * 0.5, zm - 0.6, 0.36, h, 0.36, T.metal); F.pon('cil', x + s * r * 1.1, h * 0.9, zm - 0.6, 0.36, r * 0.7, 0.36, T.metal, { rz: 1.571 }); F.pon('cilz', x + s * r * 0.62, h * 0.6, zc - 0.1, 0.55, 0.3, 0.55, 0xe8dcc0); F.pon('luz', x + s * r * 0.62, h * 0.6 + 0.12, zc + 0.08, 0.07, 0.5, 0.05, 0xff3020, { rz: s * 0.7 }); }
     }
-    // engranajes que giran entre horno y horno
+    // gears turning between furnaces
     const rueda = (x, y, z, r, v, col) => { const n = Math.round(r * 5), g = c.grupo((p) => { p('aro', 0, 0, 0, r, r, r * 1.6, col); p('cilz', 0, 0, 0, r * 0.3, 0.6, r * 0.3, HIE); for (let i = 0; i < 5; i++) p('caja', 0, 0, 0, r * 1.9, r * 0.16, 0.3, col, { rz: i * 0.628 }); for (let i = 0; i < n; i++) { const a = i / n * TAU; p('caja', Math.cos(a) * r * 1.16, Math.sin(a) * r * 1.16, 0, r * 0.22, 0.5, 0.5, col, { rz: a }); } }); g.position.set(x, y, z); c.anima((t) => { g.rotation.z = t * v; }); };
     for (const s of [-1, 1]) { rueda(s * 5.4 * E, 4.2, zm + 0.4, 2.3, s * 0.5, 0x8a5a3a); rueda(s * 6.9 * E, 7.5, zm + 0.1, 1.4, -s * 0.82, 0x9a7a4a); rueda(s * 17 * E, 4.6, zm + 0.2, 2.7, -s * 0.4, 0x7a4c38); F.pon('caja', s * 5.8 * E, 4.5, zm - 0.6, 5, 9, 1, 0x342a2c); }
-    // puente grúa con un cucharón que va y viene
+    // bridge crane with a ladle that comes and goes
     const yg = 15.5, zg = zb0 + 0.4; for (const d of [-0.6, 0.6]) F.pon('caja', 0, yg, zg + d, an * 2, 0.5, 0.3, 0xb07020, { v: 0 }); for (let x = -an; x < an; x += 1.6) F.pon('caja', x, yg - 0.05, zg, 0.16, 0.16, 1.4, HIE);
     const cuch = c.grupo((p) => { p('caja', 0, 0.3, 0, 2.2, 0.8, 1.8, 0xb07020); for (const x of [-0.9, 0.9]) p('caja', x, -2.4, 0, 0.08, 5, 0.08, HIE); p('cil', 0, -5.6, 0, 1.2, 1.7, 1.2, 0x3a3034); p('cil', 0, -4.8, 0, 1.32, 0.2, 1.32, AC); p('luzCil', 0, -4.7, 0, 1.08, 0.06, 1.08, 0xffa030); p('luz', 0.9, -5.2, 0.85, 0.14, 1.2, 0.14, 0xff8020); }); c.anima((t) => { cuch.position.set(Math.sin(t * 0.22) * 12 * E, yg, zg); cuch.rotation.z = Math.cos(t * 0.22) * 0.05; });
-    // cintas con lingotes al rojo y martillos pilones
+    // conveyor belts with red-hot ingots and drop hammers
     for (const q of c.P.zonas) if (q.tipo === 'cinta') {
       const s = q.z > 0 ? 1 : -1; F.pon('caja', q.x, q.h - 0.12, q.z, q.w, 0.2, q.d - 0.5, 0x2a2426, { v: 0 }); for (const e of [-1, 1]) { F.pon('caja', q.x, q.h - 0.12, q.z + e * (q.d / 2 - 0.12), q.w, 0.36, 0.24, T.metal, { v: 0 }); for (let x = -q.w / 2 + 0.5; x < q.w / 2; x += 3) F.pon('caja', q.x + x, q.h / 2 - 0.2, q.z + e * (q.d / 2 - 0.12), 0.26, q.h, 0.26, HIE); F.pon('cilz', q.x + e * q.w / 2, q.h - 0.2, q.z, 0.4, q.d, 0.4, AC); }
       const paso = 2.6, n = Math.floor((q.w - 2) / paso), fila = c.grupo((p) => { for (let i = 0; i < n; i++) { p('luz', i * paso, 0, 0, 1.1, 0.26, 0.6, i % 3 ? 0xf05a14 : 0xffa030); p('caja', i * paso + 1.3, -0.1, 0, 0.12, 0.06, q.d - 0.6, 0x4a4246); } }); fila.position.set(0, q.h + 0.12, q.z); c.anima((t) => { fila.position.x = q.x - s * (q.w / 2 - 1) + s * ((t * 1.3) % paso) - (s < 0 ? (n - 1) * paso : 0); });
@@ -62,24 +62,24 @@ export const EXT = {
     for (let i = 0; i < 7 * E; i++) { const x = ent(-an * 0.9, an * 0.9), y = 9 + ent(0, 4); F.pon('caja', x, y + 8, zb0 - 1.4, 0.08, 16, 0.08, HIE); F.pon('aro', x, y - 0.3, zb0 - 1.4, 0.34, 0.4, 0.6, HIE); }
   },
 
-  // ---------------------------------------------------------------- los jardines colgantes
+  // ---------------------------------------------------------------- the hanging gardens
   jardin(c) {
     const { F, E, T, R, de, ent, zb0, zf, V, HW } = c, est = c.P.zonas.find((q) => q.tipo === 'agua'), an = c.anc(zb0) + 5, zm = zb0 - 1.4, VER = [0x5c5c2c, 0x6a6434, 0x4a4c26], MAR = 0xa8a088;
     F.pon('muro', 0, -7.2, (zb0 + 28 * E) / 2, 64 * E, 12, 28 * E - zb0 + 6, 0x6a5a44, { v: 0 });
     const hueco = (x, z, m = 0) => Math.abs(x - est.x) < est.w / 2 + m && Math.abs(z - est.z) < est.d / 2 + m, X = Math.ceil(25 * E / 1.5) * 1.5;
-    for (let z = zb0 - 1.4; z < 27 * E; z += 1.5) for (let x = -X; x < X; x += 1.5) { // césped segado a franjas y paseos de mármol
+    for (let z = zb0 - 1.4; z < 27 * E; z += 1.5) for (let x = -X; x < X; x += 1.5) { // lawn mown in stripes and marble paths
       const a = x + 0.75, b = z + 0.75; if (hueco(a, b, -0.2)) continue; const paseo = Math.abs(a) < 2.6 || hueco(a, b, 2.4) || Math.abs(b + 2.5) < 1.6 || Math.abs(Math.hypot(a, b + 2.5) - 11.2 * E) < 0.9;
       F.pon('caja', a, (paseo ? -0.46 : -0.52) + R() * 0.02, b, paseo ? 1.44 : 1.5, 1, paseo ? 1.44 : 1.5, paseo ? (Math.round(x / 1.5 + z / 1.5) & 1 ? MAR : 0x8e866e) : VER[Math.floor(Math.abs(x) / 4.5) % 2 + (R() < 0.12 ? 1 : 0)], { v: 0.1, g: paseo ? c.PG : [5, 5, 5, 0.45] });
       if (!paseo && R() < 0.24) { const u = a + ent(-0.6, 0.6), w = b + ent(-0.6, 0.6); F.pon('caja', u, 0.12, w, 0.05, 0.24, 0.05, 0x4a4a24); if (R() < 0.4) F.pon('esf', u, 0.28, w, 0.11, 0.09, 0.11, de([0x7a1a20, 0x8a7a50, 0x5a1418])); else F.pon('cono', u + 0.1, 0.2, w, 0.14, 0.5, 0.14, 0x7a7038, HOJA); }
     }
-    // estanque con surtidores, nenúfares y puente
+    // pond with fountains, water lilies and a bridge
     c.agua(est.w, est.d, est.x, -0.28, est.z, [0.12, 0.06], 'cieno'); for (const s of [-1, 1]) { F.pon('caja', est.x, 0.12, est.z + s * est.d / 2, est.w + 0.8, 0.36, 0.7, MAR, { v: 0 }); F.pon('caja', est.x + s * est.w / 2, 0.12, est.z, 0.7, 0.36, est.d, MAR, { v: 0 }); F.pon('caja', est.x, -0.3, est.z - est.d / 2 + 0.3, est.w, 0.8, 0.2, 0x6a6450, { v: 0 }); }
     for (let i = 0; i < 26; i++) { const x = ent(-0.46, 0.46) * est.w, z = est.z + ent(-0.43, 0.43) * est.d; if (Math.abs(x) < 2.4) continue; F.pon('cil', x, -0.22, z, ent(0.35, 0.7), 0.05, ent(0.3, 0.6), i % 3 ? 0x4a4a20 : 0x5a5a28); }
     for (const s of [-1, 1]) { const x = s * est.w * 0.29; F.pon('cil', x, 0, est.z, 1.4, 0.7, 1.2, MAR); F.pon('cil', x, 0.9, est.z, 0.34, 1.5, 0.34, MAR); F.pon('cil', x, 1.7, est.z, 1, 0.2, 0.9, ORO); F.pon('luzCil', x, 1.82, est.z, 0.85, 0.05, 0.75, 0x6a1018); const g = c.grupo((p) => { for (let i = 0; i < 8; i++) for (let k = 0; k < 7; k++) { const a = i * 0.785, u = k / 6; p('luz', Math.cos(a) * u * 2.5, 1.9 + 3.4 * u * (1 - u) * 1.6 - u * 2.1, Math.sin(a) * u * 2, 0.12, 0.26, 0.12, k % 2 ? 0x8a1820 : 0x5a0c14); } p('luz', 0, 2.8, 0, 0.18, 1.8, 0.18, 0xa02028); }); g.position.set(x, 0, est.z); c.anima((t) => { g.rotation.y = Math.floor(t * 9) * 0.39; g.scale.y = 1 + Math.sin(t * 2 + s) * 0.08; }); }
     const pu = c.P.zonas.find((q) => q.tipo === 'puente'); F.pon('caja', pu.x, pu.h - 0.14, pu.z, pu.w, 0.28, pu.d, 0xb8483a, { v: 0 }); for (let z = -pu.d / 2 + 0.3; z < pu.d / 2; z += 0.6) F.pon('caja', pu.x, pu.h + 0.01, pu.z + z, pu.w - 0.1, 0.06, 0.5, 0xc85a44, { v: 0.2 }); for (const s of [-1, 1]) { F.pon('caja', pu.x + s * pu.w / 2, pu.h + 0.95, pu.z, 0.16, 0.14, pu.d, ORO, { v: 0 }); for (let z = -pu.d / 2; z <= pu.d / 2; z += 1.1) F.pon('caja', pu.x + s * pu.w / 2, pu.h + 0.45, pu.z + z, 0.13, 1, 0.13, 0x9a3428); }
-    // setos recortados: laberinto con bolas y ratas de boj en las puntas
+    // trimmed hedges: a maze with topiary balls and boxwood rats at the ends
     for (const q of c.P.zonas) if (q.tipo === 'seto') { F.pon('caja', q.x, 0.16, q.z, q.w + 0.3, 0.32, q.d + 0.3, 0xb8ac94, { v: 0 }); const lx = q.w > q.d, L = lx ? q.w : q.d; for (let t = -L / 2 + 0.5; t < L / 2; t += 0.95) { const x = q.x + (lx ? t : 0), z = q.z + (lx ? 0 : t); F.pon('caja', x, q.h / 2 + 0.05, z, lx ? 0.98 : q.w, q.h - 0.05, lx ? q.d : 0.98, de([0x4a4c22, 0x3c4420, 0x5c4e28]), HOJA); if (R() < 0.6) F.pon('caja', x + ent(-0.3, 0.3), q.h + 0.2, z, 0.07, ent(0.4, 0.9), 0.07, 0x3a2c1e, { rz: ent(-0.6, 0.6) }); if (R() < 0.2) F.pon('esf', x + ent(-0.3, 0.3), q.h, z + (lx ? 0.6 : 0) * R(), 0.2, 0.18, 0.2, 0x8a1a24); } for (const s of [-1, 1]) { const x = q.x + (lx ? s * L / 2 : 0), z = q.z + (lx ? 0 : s * L / 2); F.pon('esf', x, q.h + 0.55, z, 0.8, 0.8, 0.8, 0x4c5024, HOJA); if (lx && s > 0) { F.pon('esf', x + 0.55, q.h + 1.25, z, 0.5, 0.42, 0.42, 0x4c5024, HOJA); for (const e of [-0.25, 0.25]) F.pon('esf', x + 0.4, q.h + 1.7, z + e, 0.12, 0.24, 0.2, 0x5c5a2c, HOJA); } } }
-    // al fondo, terraza de palacio: cascadas, escalinata y dos invernaderos de cristal
+    // in the background, palace terrace: waterfalls, stairway and two glass greenhouses
     const ht = 5.2; F.pon('muro', 0, ht / 2 - 1, zm - 4, an * 2 + 12, ht + 2, 8, 0x86806a, { v: 0, g: c.PG }); F.pon('caja', 0, ht, zm - 0.1, an * 2 + 12, 0.4, 1, MAR, { v: 0 }); F.pon('caja', 0, ht + 1.3, zm, an * 2 + 12, 0.2, 0.5, MAR, { v: 0 }); for (let x = -an - 5; x < an + 5; x += 0.95) if (Math.abs(x) > 4) F.pon('cil', x, ht + 0.72, zm, 0.17, 1, 0.17, MAR);
     for (let i = 0; i < 9; i++) F.pon('caja', 0, (i + 0.5) * ht / 9, zm + 2.4 - i * 0.4, 7.6, ht / 9, 0.9, i % 2 ? MAR : 0x948c74, { v: 0 }); for (const s of [-1, 1]) { F.pon('caja', s * 4.4, ht / 2, zm + 0.9, 1, ht + 0.6, 4, 0x86806a); F.pon('caja', s * 4.4, ht + 0.4, zm + 2.4, 1.6, 0.4, 1.6, ORO); c.recorte(c.estatua(s > 0 ? 1 : 0).lienzo(), 2.4, 4.8, s * 4.4, ht + 0.6, zm + 2.4); }
     c.agua(an * 2, 1.7, 0, 0.16, zm + 1.1, [0.3, 0], 'cieno'); F.pon('caja', 0, 0.2, zm + 2.1, an * 2, 0.5, 0.4, MAR, { v: 0 });
@@ -87,35 +87,35 @@ export const EXT = {
     for (let x = -an; x < an; x += 1.3) if (Math.abs(x) > 5.5) for (let k = 0; k < 2; k++) F.pon('esf', x + ent(-0.6, 0.6), ht - 0.3 - k * 0.9 - R(), zm + 0.2, ent(0.35, 0.7), ent(0.5, 1), 0.3, de([0x3e4420, 0x565428, 0x5c1a20, 0x34401e]), HOJA);
     for (const s of [-1, 1]) { const x = s * 17, z = zm - 4.6; F.pon('luzCil', x, ht + 2.6, z, 5, 5.2, 3.6, 0x2c4238, { v: 0 }); F.pon('luzEsf', x, ht + 5.2, z, 5, 4.2, 3.6, 0x36503f, { v: 0 }); for (let i = 0; i < 22; i++) { const a = 0.15 + R() * 2.84, y = ent(0.8, 7.6), k = y > 5.2 ? Math.sqrt(Math.max(0, 1 - ((y - 5.2) / 4.2) ** 2)) : 1; F.pon('luzTri', x + Math.cos(a) * 5.02 * k, ht + y, z + Math.sin(a) * 3.62 * k + 0.05, ent(0.5, 1.3), ent(0.5, 1.4), 0.04, i % 3 ? 0x0c100e : 0x8ab0a0, { rz: R() * 6, v: 0.2 }); } for (let i = 0; i < 12; i++) { const a = i / 11 * 3.1416; F.pon('caja', x + Math.cos(a) * 5.05, ht + 2.6, z + Math.sin(a) * 3.65, 0.24, 5.4, 0.24, 0x8a8674); } for (const y of [0.3, 2.6, 5.2]) F.pon('aroH', x, ht + y, z, 5.05, 4, 3.65, 0x8a8674); for (let i = 0; i < 7; i++) F.pon('esf', x - 3 + i, ht + 1.4 + (i % 3) * 0.8, z + 3.1, 0.7, 1, 0.3, de([0x2c3a24, 0x4a4a28, 0x5a2a20]), HOJA); F.pon('cono', x, ht + 10, z, 1, 2.4, 1, ORO); }
     for (const x of [-28, -10.5, -7, 7, 10.5, 28]) { const z = zm - 2.6; F.pon('cil', x, ht + 1.5, z, 0.3, 3, 0.3, 0x6a4a30); for (let i = 0; i < 9; i++) { const a = i * 2.4; F.pon('caja', x + Math.cos(a) * 0.8, ht + 2.6 + i * 0.22, z, 1.9, 0.13, 0.13, 0x2c221c, { rz: 0.7 * Math.sign(Math.cos(a)) }); } for (let i = 0; i < 3; i++) F.pon('esf', x + ent(-1.2, 1.2), ht + ent(3, 4.4), z + 0.4, 0.7, 0.5, 0.6, 0x4e4a22, HOJA); }
-    for (let i = 0; i < 6; i++) { const g = c.grupo((p) => { for (const s of [-1, 1]) p('luz', s * 0.16, 0, 0, 0.26, 0.3, 0.04, [0xb0a080, 0x6a5a48, 0x8a7a60][i % 3], { rz: s * 0.4 }); }), x = ent(-13, 13) * E, z = ent(-9, 4) * E; c.anima((t) => { g.position.set(x + Math.sin(t * 0.6 + i) * 3, 1.6 + Math.sin(t * 1.9 + i * 2) * 0.6, z + Math.cos(t * 0.45 + i) * 2); g.scale.x = 0.35 + Math.abs(Math.sin(t * 11 + i)); }); } // polillas
+    for (let i = 0; i < 6; i++) { const g = c.grupo((p) => { for (const s of [-1, 1]) p('luz', s * 0.16, 0, 0, 0.26, 0.3, 0.04, [0xb0a080, 0x6a5a48, 0x8a7a60][i % 3], { rz: s * 0.4 }); }), x = ent(-13, 13) * E, z = ent(-9, 4) * E; c.anima((t) => { g.position.set(x + Math.sin(t * 0.6 + i) * 3, 1.6 + Math.sin(t * 1.9 + i * 2) * 0.6, z + Math.cos(t * 0.45 + i) * 2); g.scale.x = 0.35 + Math.abs(Math.sin(t * 11 + i)); }); } // moths
     for (const x of [-20, -6, 9, 24]) c.rayo(x, HW * 0.9, zb0 + 3, 5, HW, 0.42, 0xe0b070, 0.07);
   },
 
-  // ---------------------------------------------------------------- La Polizona, en pleno vuelo: proa a la izquierda
+  // ---------------------------------------------------------------- The Stowaway in mid-flight: bow to the left
   cubierta(c) {
     const { F, E, T, R, ent, de, zb0, zf, V, THREE } = c, w = (z, s) => anchoEn(z, E, true, s) + 0.9, AZU = 0x2c4a6a, AZ2 = 0x223a56, z0 = zb0 - 0.8, z1 = zf + 1, xP = -w(-2.5, -1);
     for (let z = z0, k = 0; z < z1; z += 1, k++) { const a0 = -w(z + 0.5, -1), b0 = w(z + 0.5, 1); for (let x = a0 - (k % 3) * 1.6; x < b0;) { const l = ent(4, 7), a = Math.max(a0, x), b = Math.min(b0, x + l); if (b - a > 0.3) F.pon('caja', (a + b) / 2, -0.06 + R() * 0.03, z + 0.5, b - a - 0.05, 0.2, 0.93, 0xd08c52, { v: 0.24, g: [2, 9, 14, 0.3] }); x += l; } F.pon('caja', (a0 + b0) / 2, -1.3, z + 0.5, b0 - a0 - 0.4, 2.2, 1, 0x3a2a20, { v: 0 }); }
-    // el casco se arma siguiendo el contorno: borda, tracas, filetes dorados y portillas
+    // the hull follows its outline: gunwale, strakes, gilded trim and portholes
     const pts = [], N = 26; for (let i = 0; i <= N; i++) { const z = z0 + (z1 - z0) * i / N; pts.push([-w(z, -1), z]); } const xa = pts[N][0], xb = w(z1, 1); for (let i = 1; i < 16; i++) pts.push([xa + (xb - xa) * i / 16, z1]); for (let i = N; i >= 0; i--) { const z = z0 + (z1 - z0) * i / N; pts.push([w(z, 1), z]); } const xc = w(z0, 1), xd = -w(z0, -1); for (let i = 1; i < 16; i++) pts.push([xc + (xd - xc) * i / 16, z0]);
     pts.forEach(([ax, az], i) => {
       const [bx, bz] = pts[(i + 1) % pts.length], L = Math.hypot(bx - ax, bz - az), ry = -Math.atan2(bz - az, bx - ax), mx = (ax + bx) / 2, mz = (az + bz) / 2, cerca = az > zf - 1 && bz > zf - 1, hb = cerca ? 0.5 : 1.35, o = { ry, v: 0.06 };
       F.pon('caja', mx, 0.2, mz, L + 0.2, 0.5, 0.5, OSC, o); F.pon('caja', mx, hb + 0.1, mz, L + 0.2, 0.2, 0.56, ORO, o); const n = Math.max(1, Math.round(L / 0.8)); for (let k = 0; k < n; k++) { const q = (k + 0.5) / n; F.pon('cil', ax + (bx - ax) * q, hb / 2 + 0.2, az + (bz - az) * q, 0.12, hb, 0.12, 0xe0c898); }
       for (let f = 0; f < 7; f++) { const g = 1 - f * f * 0.006; F.pon('caja', mx * g, -0.5 - f * 0.95, -2.5 + (mz + 2.5) * g, L + 0.25, 0.93, 0.5, f === 1 || f === 4 ? ORO : f % 2 ? AZU : AZ2, o); } if (i % 2 === 0) { F.pon('caja', mx, -2.8, mz, 0.95, 0.95, 0.75, ORO, o); F.pon('luz', mx, -2.8, mz, 0.6, 0.6, 0.9, VELA, { ry }); }
     });
-    // proa: bauprés, foque y la Rata Dorada como mascarón
+    // bow: bowsprit, jib and the Golden Rat as figurehead
     F.pon('cil', xP - 4.5, 2.7, -2.5, 0.42, 13, 0.42, OSC, { rz: 1.571 - 0.28 }); for (const d of [-1, 2, 5]) F.pon('cil', xP - d, 1.4 + d * 0.29, -2.5, 0.54, 0.3, 0.54, ORO, { rz: 1.29 });
     { const x = xP + 0.2, p = (t, a, b, d, sx, sy, sz, o) => F.pon(t, x + a, b + 1.2, -2.5 + d, sx, sy, sz, ORO, o); p('esf', -0.6, 0.9, 0, 1.3, 1.1, 1); p('cono', -2.1, 0.8, 0, 1.1, 1.8, 1.1, { rz: 1.57 }); p('esf', -3, 0.8, 0, 0.24, 0.24, 0.24); for (const s of [-1, 1]) { p('esf', -0.1, 2, s * 0.8, 0.3, 0.7, 0.6); F.pon('luzEsf', x - 1.5, 2.6, -2.5 + s * 0.6, 0.18, 0.2, 0.18, 0xff3040); } for (const k of [-1, 0, 1]) p('cono', -0.2 + k * 0.45, 2.7, 0, 0.4, 1, 0.4); }
     const q0 = c.P.zonas.find((q) => q.tipo === 'proa'); for (let z = -q0.d / 2 + 0.5; z < q0.d / 2; z += 1) F.pon('caja', q0.x, q0.h - 0.08, q0.z + z, q0.w, 0.16, 0.93, 0xdc9c5c, { v: 0.2, g: [2, 9, 14, 0.3] }); F.pon('caja', q0.x, q0.h / 2 - 0.08, q0.z, q0.w - 0.2, q0.h - 0.1, q0.d - 0.2, OSC, { v: 0 }); F.pon('caja', q0.x, q0.h, q0.z + q0.d / 2, q0.w, 0.2, 0.2, ORO); F.pon('caja', q0.x + q0.w / 2, q0.h, q0.z, 0.2, 0.2, q0.d, ORO); F.pon('cil', q0.x, q0.h + 0.7, q0.z, 0.6, 1.4, 0.6, MAD); F.pon('cil', q0.x, q0.h + 1.45, q0.z, 0.8, 0.24, 0.8, ORO); for (let i = 0; i < 3; i++) F.pon('caja', q0.x, q0.h + 1.2, q0.z, 3.2, 0.14, 0.14, OSC, { ry: i * 1.047 });
-    // tres palos con velas, cofas, obenques y luces colgadas
+    // three masts with sails, crow's nests, shrouds and hanging lights
     const al = 17 * E ** 0.7, PX = [-8.6 * E, -0.6 * E, 6.8 * E], zp = zb0 + 0.6; PX.forEach((x, m) => {
       const h = al * [0.9, 1.05, 0.9][m], a = E ** 0.5; F.pon('cil', x, h / 2, zp, 0.46, h, 0.46, 0x7a5432, { v: 0 }); for (const y of [0.5, 3, 6]) F.pon('cil', x, y, zp, 0.62, 0.34, 0.62, ORO); F.pon('cil', x, h * 0.36, zp, 1.3, 0.3, 1.3, OSC); F.pon('aroH', x, h * 0.36 + 0.8, zp, 1.3, 1.3, 1.3, ORO);
       for (const [y, l] of [[0.4, 7.6], [0.72, 5.6]]) { F.pon('caja', x, h * (y + 0.24), zp, l * a + 1.4, 0.32, 0.32, OSC); c.vela(l * a, h * 0.25, x, h * (y + 0.235), zp + 0.35, y < 0.5); } for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const u = i / 9; F.pon('caja', x + s * (3.4 * (1 - u) + 0.2), h * 0.36 * (u + 0.055), zp - 0.5, 0.07, h * 0.055, 0.07, HIE, { rz: s * 0.72 }); F.pon('caja', x + s * (1.7 * (1 - u) + 0.1), h * 0.36 * u + 0.3, zp - 0.5, 3.4 * (1 - u), 0.05, 0.05, HIE); }
       const f = c.grupo((p) => { p('caja', 1.3, 0, 0, 2.6, 1.2, 0.06, T.tela); p('caja', 1.3, 0, 0.04, 2.6, 0.24, 0.06, ORO); }); f.position.set(x, h + 0.2, zp); c.anima((t) => { f.rotation.y = Math.sin(t * 4 + m) * 0.35 - 0.2; }); if (m < 2) { const b = PX[m + 1]; for (let i = 1; i < 12; i++) { const u = i / 12; F.pon('luzEsf', x + (b - x) * u, h * 0.4 - Math.sin(u * 3.1416) * 2.2, zp + 0.4, 0.17, 0.2, 0.17, i % 2 ? 0xffe0a0 : 0xffb050); } } c.luces.push([x, zb0 + 3, 5, c.tono(0xffc070, 0.35)]);
     });
     { const g = new THREE.BufferGeometry(), a = [PX[0] - 5.4, al * 0.56, zp], b = [-w(zb0 + 7, -1) + 0.4, 2, zb0 + 7], d = [PX[0] - 4.6, 3.6, zp + 0.6]; g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...d], 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x9a8a70, side: THREE.DoubleSide })); m.castShadow = true; c.raiz.add(m); }
-    // rotores que la sostienen en el aire, en brazos por fuera de la borda
+    // rotors that keep it airborne, on arms outside the gunwale
     for (const x of [-13 * E, -4.6 * E, 3.1 * E, 11.5 * E]) { const z = zb0 - 6.5, y = 2.6; F.pon('caja', x, 0.6, zb0 - 3.4, 0.7, 0.5, 6, HIE); F.pon('caja', x, -0.6, zb0 - 3, 0.4, 0.4, 6, ORO, { rx: 0.4 }); F.pon('cil', x, 0.6, z, 1.1, 3, 1.1, AZU); F.pon('cil', x, 1.6, z, 1.25, 0.3, 1.25, ORO); F.pon('luzCil', x, -0.6, z, 0.9, 0.5, 0.9, 0x70d8ff); F.pon('aroH', x, y, z, 3.9, 3, 3.9, 0xc89030); const g = c.grupo((p) => { p('cono', 0, 0.4, 0, 1, 1, 1, ORO); for (let i = 0; i < 4; i++) p('caja', Math.cos(i * 1.571) * 1.9, 0, Math.sin(i * 1.571) * 1.9, 3.4, 0.1, 0.75, 0xe8e0d0, { ry: -i * 1.571 }); }); g.position.set(x, y, z); c.anima((t) => { g.rotation.y = t * 13; }); }
-    // castillo de popa de dos pisos, con farol, timón y chimeneas
+    // two-storey sterncastle, with lantern, helm and chimneys
     const [q1, q2] = c.P.zonas.filter((q) => q.tipo === 'castillo'); for (const [q, y0] of [[q1, 0], [q2, q1.h]]) {
       const h = q.h - y0, xo = q.x - q.w / 2, zo = q.z + q.d / 2; F.pon('caja', q.x, y0 + h / 2, q.z, q.w, h - 0.1, q.d, 0x7a4a34, { v: 0 }); for (let z = -q.d / 2 + 0.5; z < q.d / 2; z += 1) F.pon('caja', q.x, q.h - 0.05, q.z + z, q.w, 0.14, 0.93, 0xdc9c5c, { v: 0.2, g: [2, 9, 14, 0.3] });
       F.pon('caja', q.x, q.h, zo, q.w + 0.3, 0.26, 0.34, ORO); F.pon('caja', xo, q.h, q.z, 0.34, 0.26, q.d + 0.3, ORO); for (let z = q.z - q.d / 2 + 1; z < zo; z += 2.6) { F.pon('caja', xo - 0.05, y0 + h * 0.5, z, 0.14, h * 0.7, 1.5, ORO); F.pon('luz', xo - 0.1, y0 + h * 0.5, z, 0.14, h * 0.52, 1.1, 0xffc870); F.pon('caja', xo - 0.12, y0 + h * 0.5, z, 0.14, h * 0.55, 0.1, OSC); } for (let x = xo + 1.2; x < q.x + q.w / 2; x += 2.4) { F.pon('ojiva', x, y0 + 0.15, zo, 1.3, h * 0.85, 0.16, ORO); F.pon('luzOjiva', x, y0 + 0.24, zo + 0.06, 0.95, h * 0.7, 0.14, 0xffc870); }
@@ -127,7 +127,7 @@ export const EXT = {
       if (q.tipo === 'escalera') for (let i = 0; i < 5; i++) { const h = q1.h * (i + 1) / 5; F.pon('caja', q.x - q.w / 2 + (i + 0.5) * q.w / 5, h / 2, q.z, q.w / 5, h, q.d, i % 2 ? 0xb0845a : 0xc89a68, { v: 0.1 }); if (i % 2 === 0) for (const s of [-1, 1]) F.pon('cil', q.x - q.w / 2 + (i + 0.5) * q.w / 5, h + 0.45, q.z + s * q.d / 2, 0.09, 0.9, 0.09, ORO); }
       if (q.tipo === 'escotilla') { F.pon('caja', q.x, q.h / 2, q.z, q.w, q.h, q.d, OSC, { v: 0 }); for (const s of [-1, 1]) { F.pon('caja', q.x, q.h, q.z + s * q.d / 2, q.w + 0.2, 0.14, 0.24, ORO); F.pon('caja', q.x + s * q.w / 2, q.h, q.z, 0.24, 0.14, q.d, ORO); } for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) F.pon('luz', q.x + (i - 2.5) * q.w / 6.4, q.h - 0.01, q.z + (j - 1.5) * q.d / 4.4, q.w / 6.4 * 0.7, 0.06, q.d / 4.4 * 0.7, (i + j) % 3 ? 0x3a2010 : 0x8a4a18, { v: 0.2 }); c.luces.push([q.x, q.z, 4, c.tono(0xffa040, 0.2)]); }
     }
-    // botes salvavidas y cabos adujados
+    // lifeboats and coiled ropes
     for (const x of [-11 * E, 2.9 * E]) { for (const d of [-1.8, 1.8]) { F.pon('caja', x + d, 1.6, z0 + 0.2, 0.16, 3.4, 0.16, HIE); F.pon('caja', x + d, 3.3, z0 - 0.6, 0.16, 0.16, 1.8, HIE); } F.pon('esf', x, 2, z0 - 1.2, 3, 0.9, 1, 0xe8e0d0, { v: 0 }); F.pon('caja', x, 2.5, z0 - 1.2, 5, 0.3, 1.7, 0xa83428); }
     for (let i = 0; i < 9; i++) { const z = ent(-7, 6) * E, s = i % 2 ? 1 : -1, x = s * (anchoEn(z, E, true, s) - 0.3); for (let k = 0; k < 3; k++) F.pon('aroH', x, 0.12 + k * 0.12, z, 0.6 - k * 0.1, 0.8, 0.6 - k * 0.1, 0xd0b078); }
     for (let i = 0; i < 16; i++) c.nubes.push([ent(-90, 90), ent(-9, 3), zb0 - ent(12, 45), ent(5, 11), ent(6, 12), 220]); for (let i = 0; i < 5; i++) c.nubes.push([ent(-90, 90), ent(-9, -7), zf + ent(5, 10), ent(4, 6), ent(14, 20), 220]);

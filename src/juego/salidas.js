@@ -1,30 +1,30 @@
-// Por dónde entran las ratas en cada escenario: debajo de las mesas, por las ventanas rotas, bajando por las velas…
-// Una salida es { x, z: donde pisan el suelo, o: [x, y, z] de donde vienen, modo, an: ancho que ocupa, dur, tipo: lo que se dibuja }.
+// Where the rats come in for each scene: under the tables, through broken windows, climbing down the sails…
+// An exit is { x, z: where they touch the ground, o: [x, y, z] they come from, modo, an: width it takes up, dur, tipo: what is drawn }.
 import { anchoEn, zB, zF } from './plano.js';
 
 export const DUR = { repta: 0.8, salta: 0.75, cae: 0.75, baja: 1.5, trepa: 1.15, nada: 0.95 };
-export const giroPared = (s) => -s * (Math.PI / 2 - 0.28); // el mismo giro que usan las paredes al dibujarse
+export const giroPared = (s) => -s * (Math.PI / 2 - 0.28); // the same rotation the walls use when drawn
 export function enPared(E, s, k, lx, lz) { const z = zF(E) - 0.4 - k * 4.4, g = giroPared(s), X = s * (anchoEn(z, E) + 2.6), x = lx * -s; return [X + x * Math.cos(g) + lz * Math.sin(g), z - x * Math.sin(g) + lz * Math.cos(g)]; }
 
-// posición de una rata que está saliendo: k va de 0 a 1 y l (-1..1) la reparte a lo ancho. Devuelve x, y, z y giro del cuerpo
+// position of an emerging rat: k goes from 0 to 1 and l (-1..1) spreads it sideways. Returns x, y, z and body rotation
 const P = [0, 0, 0, 0], mix = (a, b, k) => a + (b - a) * k;
 export function trayecto(b, k, l) {
   const [ox, oy, oz] = b.o, ax = b.px * l * b.an, az = b.pz * l * b.an; let u = k, y, g = 0;
-  if (b.modo === 'salta') { u = Math.max(0, (k - 0.2) / 0.8); y = mix(oy, b.y, u) + 4 * (b.alto || 1) * u * (1 - u); g = k < 0.2 ? 0.3 : 0.6 - 1.3 * u; } // se asoma y salta
+  if (b.modo === 'salta') { u = Math.max(0, (k - 0.2) / 0.8); y = mix(oy, b.y, u) + 4 * (b.alto || 1) * u * (1 - u); g = k < 0.2 ? 0.3 : 0.6 - 1.3 * u; } // peeks out and jumps
   else if (b.modo === 'cae') { y = oy - (oy - b.y) * k * k; g = k * 6.283 * (l > 0 ? 1 : -1); }
-  else if (b.modo === 'baja') { const q = Math.min(1, k / 0.82); u = Math.max(0, (k - 0.82) / 0.18); y = u ? mix(0.7 + b.y, b.y, u) + 2 * u * (1 - u) : mix(oy, 0.7 + b.y, Math.floor(q * 14 + l) / 14); g = -1.45 * (1 - u); } // cabeza abajo, a tirones
+  else if (b.modo === 'baja') { const q = Math.min(1, k / 0.82); u = Math.max(0, (k - 0.82) / 0.18); y = u ? mix(0.7 + b.y, b.y, u) + 2 * u * (1 - u) : mix(oy, 0.7 + b.y, Math.floor(q * 14 + l) / 14); g = -1.45 * (1 - u); } // head first, in bursts
   else if (b.modo === 'trepa') { const q = Math.min(1, k / 0.5), c = b.cresta || 1.6; u = Math.max(0, (k - 0.5) / 0.5); y = u ? mix(c, b.y, u) + 2.2 * u * (1 - u) : mix(oy, c, q); g = u ? 0.5 - 1.1 * u : 1.4; u = u * 0.92 + 0.08 * q; }
   else if (b.modo === 'nada') { y = mix(oy, b.y, Math.min(1, k * 1.5)) + Math.max(0, Math.sin((k - 0.4) * 5.2)) * 0.5; g = 0.5 * (1 - k); }
   else { u = 1 - (1 - k) * (1 - k); y = mix(oy, b.y, u); }
   P[0] = mix(ox, b.x, u) + ax; P[1] = y; P[2] = mix(oz, b.z, u) + az; P[3] = g; return P;
 }
 
-// ---- candidatas de cada escena, por familias; se van cogiendo una de cada para que haya variedad desde el principio ----
+// ---- candidates for each scene, by family; one of each is taken in turn so there is variety from the start ----
 const ladosDe = (E, ks, f) => ks(Math.floor((zF(E) - zB(E) - 1) / 4.4)).flatMap((k) => [-1, 1].map((s) => f(s, k)));
 const impares = (n) => Array.from({ length: n }, (_, k) => k + 1).filter((k) => k % 2), pares = (n) => Array.from({ length: n }, (_, k) => k + 1).filter((k) => k % 2 === 0), todas = (n) => Array.from({ length: n }, (_, k) => k + 1);
 const pm = (l, f) => l.flatMap((v, i) => [-1, 1].map((s) => f(v * s, s, i)));
 const pared = (E, tipo, modo, y, extra = {}) => (s, k) => { const [ox, oz] = enPared(E, s, k, extra.lx ?? 0.2, extra.lz ?? 0.2), [x, z] = enPared(E, s, k, extra.lx ?? 0.2, 4.1); return { tipo, modo, x, z, o: [ox, y, oz], an: 0.45, mod: [s, k], ...extra }; };
-const mueble = (tipo, r, modo = 'repta', y = 0.15) => ({ cosa: tipo, r, modo, y0: y }); // el sitio lo busca el plano
+const mueble = (tipo, r, modo = 'repta', y = 0.15) => ({ cosa: tipo, r, modo, y0: y }); // the layout finds the spot
 const objeto = (tipo, r, v = {}) => ({ objeto: tipo, r, ...v });
 const objPared = (E, tipo, r) => (s, k) => { const [x, z] = enPared(E, s, k, 0, 4.4); return { objeto: tipo, r, en: [x, z], ry: giroPared(s) }; };
 

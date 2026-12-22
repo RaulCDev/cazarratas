@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cazarratas — bocetos de interfaz</title>
+<title>Cazarratas — interface sketches</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -20,7 +20,7 @@
   canvas { image-rendering: pixelated; image-rendering: crisp-edges; display:block; width:100%; }
   a { color:var(--gold); }
 
-  /* piezas comunes */
+  /* shared pieces */
   .pixbox { border:4px solid var(--ink); box-shadow: inset 0 0 0 3px rgba(255,255,255,.08), 4px 4px 0 #000; }
   .parch { background:var(--parch); color:var(--ink); }
   .wood { background: repeating-linear-gradient(0deg, var(--wood) 0 6px, #4f3019 6px 8px); color:var(--parch); }
@@ -90,34 +90,34 @@
 </head>
 <body>
 <header>
-  <h1>CAZARRATAS · bocetos de interfaz</h1>
-  <p class="intro">Tres formas distintas de organizar la pantalla. En las tres <b>puedes clicar las ratas</b> para ver cómo se siente el golpe (es un boceto: los botones de mejora todavía no hacen nada, solo se encienden cuando te llega el dinero). <a href="index.html">← volver al arte conceptual</a></p>
+  <h1>CAZARRATAS · interface sketches</h1>
+  <p class="intro">Three different ways to organise the screen. In all three <b>you can click the rats</b> to see how the hit feels (it is a sketch: the upgrade buttons do nothing yet, they only light up when you can afford them). <a href="index.html">← back to the concept art</a></p>
 </header>
 
 <!-- ================= A ================= -->
 <section>
-  <h2>A · «La taberna»: clicker clásico</h2>
-  <p>Escena a la izquierda, tienda de mejoras fija a la derecha, contadores arriba. Es el diseño de casi todos los clickers: todo visible a la vez, fácil de leer. Pega con una partida en escritorio con la pestaña abierta.</p>
+  <h2>A · “The tavern”: classic clicker</h2>
+  <p>Scene on the left, fixed upgrade shop on the right, counters on top. The layout of most clickers: everything visible at once, easy to read. Suits desktop play with the tab left open.</p>
   <div class="mA pixbox stone" id="A">
     <div class="top wood">
       <span class="title">Cazarratas</span>
       <span class="stat"><span class="coin"></span><span class="num" data-coins>0</span></span>
-      <span class="stat">☠ <span class="num" data-kills>0</span> ratas</span>
-      <span class="stat">⏱ 0,0 /s</span>
+      <span class="stat">☠ <span class="num" data-kills>0</span> rats</span>
+      <span class="stat">⏱ 0.0 /s</span>
     </div>
     <div class="scene"><canvas data-field></canvas></div>
     <div class="side parch">
-      <h3>Gremio de cazarratas</h3>
+      <h3>Rat Catchers' Guild</h3>
       <div data-shop></div>
     </div>
-    <div class="log wood">📜 El alguacil paga una moneda por cada cola de rata. ¡A trabajar!</div>
+    <div class="log wood">📜 The bailiff pays one coin per rat tail. Get to work!</div>
   </div>
 </section>
 
 <!-- ================= B ================= -->
 <section>
-  <h2>B · «La calle a pantalla completa»</h2>
-  <p>La ciudad ocupa todo; la interfaz se reduce a una barra de madera abajo con herramientas en ranuras (teclas 1-4), como un juego de acción. Más inmersivo; las mejoras irían en un menú aparte (botón «Gremio»). Encaja si el click y las herramientas activas son el centro del juego.</p>
+  <h2>B · “The full-screen street”</h2>
+  <p>The city fills everything; the interface shrinks to a wooden bar at the bottom with tools in slots (keys 1-4), like an action game. More immersive; upgrades would go in a separate menu (“Guild” button). Fits if clicking and active tools are the core of the game.</p>
   <div class="mB pixbox" id="B">
     <canvas data-field></canvas>
     <div class="hud">
@@ -127,40 +127,40 @@
     <div class="bar wood">
       <div class="slots" data-slots></div>
       <div>
-        <div style="font-size:17px;margin-bottom:3px">Arrabal de San Roque · limpieza del barrio</div>
-        <div class="prog"><i data-prog style="width:0%"></i><span data-progt>0 / 50 ratas</span></div>
+        <div style="font-size:17px;margin-bottom:3px">St Roch Slums · neighbourhood cleaning</div>
+        <div class="prog"><i data-prog style="width:0%"></i><span data-progt>0 / 50 rats</span></div>
       </div>
-      <button class="btn">⚒ Gremio</button>
+      <button class="btn">⚒ Guild</button>
     </div>
   </div>
 </section>
 
 <!-- ================= C ================= -->
 <section>
-  <h2>C · «El libro de cuentas»: distritos y gestión</h2>
-  <p>Tres columnas: mapa de distritos a la izquierda (progresión por barrios), escena en el centro con un medidor de peste, y pestañas de Mejoras / Ayudantes / Logros a la derecha. Es el más «incremental»: prepara el terreno para cuando el juego se automatice y haya mucho que gestionar.</p>
+  <h2>C · “The ledger”: districts and management</h2>
+  <p>Three columns: district map on the left (progress by neighbourhood), scene in the centre with a plague meter, and Upgrades / Helpers / Achievements tabs on the right. The most “incremental” one: it paves the way for when the game automates itself and there is a lot to manage.</p>
   <div class="mC pixbox stone" id="C">
     <div class="map wood">
-      <h3>Ciudad</h3>
-      <div class="dist on"><div class="n">Arrabal</div><div class="s">Ratas comunes · 0 %</div></div>
-      <div class="dist lock"><div class="n">🔒 Mercado</div><div class="s">Requiere 500 monedas</div></div>
-      <div class="dist lock"><div class="n">🔒 Puerto</div><div class="s">Ratas de cloaca</div></div>
-      <div class="dist lock"><div class="n">🔒 Catedral</div><div class="s">Ratas de la peste</div></div>
-      <div class="dist lock"><div class="n">🔒 Castillo</div><div class="s">El Rey Rata</div></div>
+      <h3>City</h3>
+      <div class="dist on"><div class="n">Slums</div><div class="s">Common rats · 0%</div></div>
+      <div class="dist lock"><div class="n">🔒 Market</div><div class="s">Requires 500 coins</div></div>
+      <div class="dist lock"><div class="n">🔒 Port</div><div class="s">Sewer rats</div></div>
+      <div class="dist lock"><div class="n">🔒 Cathedral</div><div class="s">Plague rats</div></div>
+      <div class="dist lock"><div class="n">🔒 Castle</div><div class="s">The Rat King</div></div>
     </div>
     <div class="center">
       <canvas data-field></canvas>
-      <div class="plague"><span>☣ Peste</span><div class="prog"><i data-plague style="width:30%"></i><span>baja si cazas rápido</span></div></div>
+      <div class="plague"><span>☣ Plague</span><div class="prog"><i data-plague style="width:30%"></i><span>drops if you hunt fast</span></div></div>
     </div>
     <div class="tabs-wrap parch">
-      <div class="tabs"><button class="on">Mejoras</button><button>Ayudantes</button><button>Logros</button></div>
+      <div class="tabs"><button class="on">Upgrades</button><button>Helpers</button><button>Achievements</button></div>
       <div class="tabpane" data-shop></div>
     </div>
     <div class="foot wood">
-      <span><span class="coin"></span><span class="num" data-coins>0</span> monedas</span>
-      <span>☠ <span class="num" data-kills>0</span> ratas</span>
-      <span>⚔ 1 daño/clic</span>
-      <span style="margin-left:auto">⚙ Guardar · Opciones</span>
+      <span><span class="coin"></span><span class="num" data-coins>0</span> coins</span>
+      <span>☠ <span class="num" data-kills>0</span> rats</span>
+      <span>⚔ 1 damage/click</span>
+      <span style="margin-left:auto">⚙ Save · Options</span>
     </div>
   </div>
 </section>
@@ -170,12 +170,12 @@
 <script>
   const A = RatArt;
   const SHOP = [
-    { obj: 'mazo', name: 'Mazo de roble', desc: '+1 daño por clic', cost: 10 },
-    { obj: 'gato', name: 'Gato callejero', desc: 'Caza 1 rata cada 5 s', cost: 50 },
-    { obj: 'trampa', name: 'Ratonera', desc: 'Atrapa ratas que pasan', cost: 150 },
-    { obj: 'queso', name: 'Cebo de queso', desc: 'Salen más ratas', cost: 400 },
-    { obj: 'veneno', name: 'Veneno', desc: 'Daño en área', cost: 1200, locked: true },
-    { obj: 'cazador', name: 'Aprendiz', desc: 'Un ayudante que clica por ti', cost: 5000, locked: true },
+    { obj: 'mazo', name: 'Oak mallet', desc: '+1 damage per click', cost: 10 },
+    { obj: 'gato', name: 'Alley cat', desc: 'Hunts 1 rat every 5 s', cost: 50 },
+    { obj: 'trampa', name: 'Rat trap', desc: 'Catches passing rats', cost: 150 },
+    { obj: 'queso', name: 'Cheese bait', desc: 'More rats come out', cost: 400 },
+    { obj: 'veneno', name: 'Poison', desc: 'Area damage', cost: 1200, locked: true },
+    { obj: 'cazador', name: 'Apprentice', desc: 'A helper that clicks for you', cost: 5000, locked: true },
   ];
   function icon(key, box) {
     const o = A.OBJ[key]; const cv = document.createElement('canvas');
@@ -187,7 +187,7 @@
     SHOP.forEach(s => {
       const row = document.createElement('div'); row.className = 'upg' + (s.locked ? ' locked' : '');
       const ic = document.createElement('div'); ic.className = 'ic'; ic.appendChild(icon(s.obj, 36)); row.appendChild(ic);
-      row.insertAdjacentHTML('beforeend', `<div><b>${s.locked ? '???' : s.name}</b><small>${s.locked ? 'Aún no descubierto' : s.desc}</small></div>
+      row.insertAdjacentHTML('beforeend', `<div><b>${s.locked ? '???' : s.name}</b><small>${s.locked ? 'Not discovered yet' : s.desc}</small></div>
         <button class="btn" data-cost="${s.cost}" disabled><span class="coin"></span>${s.cost}</button>`);
       el.appendChild(row);
     });
@@ -211,7 +211,7 @@
 
   mockup('A', { w: 320, h: 180, time: 'day', seed: 23, grates: [0.62] });
 
-  // B: escena panorámica más ancha
+  // B: wider panoramic scene
   const slots = document.querySelector('#B [data-slots]');
   [['mazo', 1, '', true], ['trampa', 2, '150'], ['gato', 3, '50'], ['veneno', 4, '1200']].forEach(([k, n, c, on], i) => {
     const s = document.createElement('div'); s.className = 'slot' + (on ? ' on' : '') + (i === 3 ? ' locked' : '');
@@ -221,12 +221,12 @@
   });
   mockup('B', { w: 400, h: 160, time: 'night', seed: 11, grates: [0.3, 0.75], maxRats: 8 }, (root, st) => {
     root.querySelector('[data-prog]').style.width = Math.min(100, st.kills * 2) + '%';
-    root.querySelector('[data-progt]').textContent = Math.min(50, st.kills) + ' / 50 ratas';
+    root.querySelector('[data-progt]').textContent = Math.min(50, st.kills) + ' / 50 rats';
   });
 
   mockup('C', { w: 300, h: 250, time: 'night', seed: 5, grates: [0.5], types: { comun: 60, cloaca: 25, peste: 15 } }, (root, st) => {
     root.querySelector('[data-plague]').style.width = Math.max(0, 30 - st.kills) + '%';
-    root.querySelector('.dist.on .s').textContent = 'Ratas comunes · ' + Math.min(100, st.kills * 2) + ' %';
+    root.querySelector('.dist.on .s').textContent = 'Common rats · ' + Math.min(100, st.kills * 2) + '%';
   });
 </script>
 </body>

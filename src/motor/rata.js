@@ -1,20 +1,20 @@
-// Rata 3D procedural: cuerpo por secciones, pelo por capas, cola articulada y ciclo de carrera.
+// Procedural 3D rat: body by sections, layered fur, jointed tail and running cycle.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RUIDO, matGrano } from './mat.js';
 
-// luz propia mínima para que las ratas se lean de noche (se ajusta por ambiente)
+// minimal self-light so rats can be read at night (adjusted per ambience)
 export const BRILLO = { value: 0 };
 
 export const TIPOS = {
-  comun: { nombre: 'Rata común', lomo: 0x6b5844, vientre: 0xa8987f, piel: 0xc98f86, ojo: 0x0a0708 },
-  cloaca: { nombre: 'Rata de cloaca', lomo: 0x2b2624, vientre: 0x5a4c42, piel: 0x8f6a62, ojo: 0x0a0708 },
-  peste: { nombre: 'Rata de la peste', lomo: 0x5c5c40, vientre: 0x8c8a5c, piel: 0xa88a5a, ojo: 0xffc72e, calva: 0.36 },
-  albina: { nombre: 'Rata albina', lomo: 0xd8d0c4, vientre: 0xf0eae0, piel: 0xe6a5a0, ojo: 0xd01822 },
-  rey: { nombre: 'Rey Rata', lomo: 0x46343a, vientre: 0x745850, piel: 0xa06a68, ojo: 0xe02418, corona: true, escala: 1.9 },
+  comun: { nombre: 'Common rat', lomo: 0x6b5844, vientre: 0xa8987f, piel: 0xc98f86, ojo: 0x0a0708 },
+  cloaca: { nombre: 'Sewer rat', lomo: 0x2b2624, vientre: 0x5a4c42, piel: 0x8f6a62, ojo: 0x0a0708 },
+  peste: { nombre: 'Plague rat', lomo: 0x5c5c40, vientre: 0x8c8a5c, piel: 0xa88a5a, ojo: 0xffc72e, calva: 0.36 },
+  albina: { nombre: 'Albino rat', lomo: 0xd8d0c4, vientre: 0xf0eae0, piel: 0xe6a5a0, ojo: 0xd01822 },
+  rey: { nombre: 'Rat King', lomo: 0x46343a, vientre: 0x745850, piel: 0xa06a68, ojo: 0xe02418, corona: true, escala: 1.9 },
 };
 
-// x, centro y, radio y, radio z, largo de pelo
+// x, centre y, radius y, radius z, fur length
 const SEC = [
   [-0.50, 0.17, 0.004, 0.004, 0.5], [-0.48, 0.175, 0.07, 0.06, 1], [-0.40, 0.205, 0.145, 0.125, 1], [-0.25, 0.232, 0.19, 0.165, 1],
   [-0.08, 0.225, 0.18, 0.155, 1], [0.08, 0.212, 0.15, 0.122, 1], [0.18, 0.218, 0.125, 0.1, 0.9], [0.26, 0.235, 0.115, 0.098, 0.6],
@@ -79,9 +79,9 @@ function matPelo(t, capa, capas) {
         if(uH>0. && (mech<uH*.95+.05 || calva>.5)) discard;
         float lado=smoothstep(.075,.21,vP.y+(vn(vP*20.)-.5)*.07+max(0.,vP.x-.2)*.12);
         vec3 pelo=mix(uVientre,uLomo,lado);
-        pelo*=.72+.6*vn(vP*vec3(16.,40.,40.));            // mechones
-        pelo*=mix(.5,1.25,uH)*(.85+.3*mech);              // raíz oscura, punta clara
-        pelo=mix(pelo,uPiel*.8,smoothstep(.22,.02,vF)*.7); // hocico
+        pelo*=.72+.6*vn(vP*vec3(16.,40.,40.));            // tufts
+        pelo*=mix(.5,1.25,uH)*(.85+.3*mech);              // dark root, light tip
+        pelo=mix(pelo,uPiel*.8,smoothstep(.22,.02,vF)*.7); // snout
         if(calva>.5) pelo=mix(uPiel*.75,vec3(.30,.09,.07),smoothstep(uCalva-.02,uCalva-.16,man));
         diffuseColor.rgb=pelo;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -127,7 +127,7 @@ export function crearRata(tipo = 'comun', { capas = 6, bigotes = false } = {}) {
   add(new THREE.SphereGeometry(0.02, 8, 6), M.piel, cuerpo, 0.558, 0.187, 0);
   add(new THREE.BoxGeometry(0.012, 0.03, 0.022), new THREE.MeshStandardMaterial({ color: 0xe0c890 }), cuerpo, 0.51, 0.142, 0);
 
-  // cola articulada
+  // jointed tail
   const cola = []; let padre = cuerpo;
   for (let i = 0; i < 14; i++) {
     const g = new THREE.Group(); g.position.set(i ? -0.062 : -0.485, i ? 0 : 0.165, 0); padre.add(g);
@@ -135,7 +135,7 @@ export function crearRata(tipo = 'comun', { capas = 6, bigotes = false } = {}) {
     add(new THREE.CylinderGeometry(r, r * 0.92, 0.072, 8).rotateZ(Math.PI / 2), i % 2 ? M.piel : M.dedo, g, -0.031, 0, 0);
     cola.push(g); padre = g;
   }
-  // patas: [x, y, z, largo, trasera]
+  // legs: [x, y, z, length, rear]
   const patas = [];
   for (const [x, z, tras, fase] of [[-0.27, 0.115, 1, 0], [-0.27, -0.115, 1, 0.6], [0.13, 0.085, 0, Math.PI], [0.13, -0.085, 0, Math.PI + 0.6]]) {
     const g = new THREE.Group(); g.position.set(x, 0.13, z); raiz.add(g);
@@ -157,7 +157,7 @@ export function crearRata(tipo = 'comun', { capas = 6, bigotes = false } = {}) {
   raiz.scale.setScalar(t.escala || 1);
   raiz.userData = {
     tipo, cuerpo, cola,
-    // f = fase de carrera, v = intensidad 0..1, s = tiempo
+    // f = running phase, v = intensity 0..1, s = time
     animar(f, v, s) {
       cuerpo.position.y = Math.abs(Math.sin(f)) * 0.035 * v + Math.sin(s * 5) * 0.003;
       cuerpo.rotation.z = Math.sin(f * 2 + 0.6) * 0.07 * v;

@@ -1,4 +1,4 @@
-// Genera las imágenes de concept/3d/img con Chrome sin ventana.
+// Generates the images in concept/3d/img with headless Chrome.
 import { chromium } from 'playwright-core';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';

@@ -1,4 +1,4 @@
-// Calle medieval 3D procedural. Casi todo son cajas instanciadas en una sola malla.
+// Procedural 3D medieval street. Almost everything is instanced boxes in a single mesh.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { matGrano, rng } from '../../../src/motor/mat.js';
@@ -19,7 +19,7 @@ export function crearMundo() {
     const m = new THREE.Matrix4().compose(V(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), V(sx, sy, sz)).premultiply(M());
     cajas.push({ m, c: tinte(color, v), g });
   }
-  // la veta sigue el eje más largo
+  // the grain follows the longest axis
   const madera = (x, y, z, sx, sy, sz, color = MADERA, o = {}) => {
     const mx = Math.max(sx, sy, sz), k = (s) => (s === mx ? 2.5 : 20);
     caja(x, y, z, sx, sy, sz, color, { v: 0.35, g: [k(sx), k(sy), k(sz), 0.5], ...o });
@@ -43,7 +43,7 @@ export function crearMundo() {
     if (contra) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
       madera(x + s * (w / 2 + 0.2 + i * 0.125), y, 0.13, 0.115, h + 0.1, 0.05, contra);
     }
-    if (contra && R() < 0.6) { // jardinera
+    if (contra && R() < 0.6) { // planter
       madera(x, y - h / 2 - 0.05, 0.3, w + 0.1, 0.17, 0.18, MADERA2);
       for (let i = 0; i < 9; i++) caja(x + (R() - 0.5) * w, y - h / 2 + 0.08 + R() * 0.09, 0.3 + (R() - 0.5) * 0.14, 0.09, 0.09, 0.09, R() < 0.35 ? 0xb8402e : 0x4c6a30, { v: 0.5, ry: R() * 3 });
     }
@@ -78,7 +78,7 @@ export function crearMundo() {
     }
   }
 
-  // cumbrera a lo largo de z local; A = ancho entre aleros, L = largo
+  // ridge along local z; A = width between eaves, L = length
   function tejado(A, L, color, yeso) {
     const H = A * 0.6, vol = 0.38, ang = Math.atan2(H, A / 2), largo = Math.hypot(H, A / 2) + vol, LL = L + 0.6;
     const tri = new THREE.Shape([new THREE.Vector2(-A / 2, 0), new THREE.Vector2(A / 2, 0), new THREE.Vector2(0, H)]);
@@ -96,7 +96,7 @@ export function crearMundo() {
       for (const z of [-1, 1]) madera(s * largo * Math.cos(ang) / 2, H - largo * Math.sin(ang) / 2 - 0.02, z * (LL / 2 - 0.04), largo, 0.22, 0.1, MADERA, { rz: -s * ang });
     }
     for (let z = -LL / 2; z < LL / 2; z += 0.4) caja(0, H + 0.13, z + 0.2, 0.26, 0.14, 0.38, color, { v: 0.4, g: TG, rx: 0.05 });
-    en(0, 0, L / 2, 0, () => { // frontón
+    en(0, 0, L / 2, 0, () => { // gable
       madera(0, H * 0.46, 0.04, 0.16, H * 0.9, 0.12); madera(0, H * 0.42, 0.05, A * 0.56, 0.16, 0.14); madera(0, 0.06, 0.05, A, 0.2, 0.18);
       for (const s of [-1, 1]) madera(s * A * 0.2, H * 0.22, 0.04, 0.13, H * 0.42, 0.1);
       if (A > 3.6) { caja(0, H * 0.24, 0.05, 0.7, 0.8, 0.02, yeso, { v: 0 }); ventana(0, H * 0.24, 0.5, 0.62, null); }
@@ -112,12 +112,12 @@ export function crearMundo() {
 
   function casa({ x, z, ry = 0, w, d, plantas, frente, yeso, teja, contra, cartel, luz = true }) {
     en(x, 0, z, ry, () => {
-      const hb = 2.7, hp = 2.25, vuelo = 0.38, zf = 0;       // fachada en z=0, la casa crece hacia -z
+      const hb = 2.7, hp = 2.25, vuelo = 0.38, zf = 0;       // facade at z=0, the house grows towards -z
       caja(0, hb / 2, -d / 2, w - 0.1, hb, d - 0.1, 0x4a443c, { v: 0, g: PG });
       const px = w > 5 ? -w * 0.2 : w * 0.18, vx = px > 0 ? -w * 0.24 : w * 0.24;
       en(0, 0, zf, 0, () => muroPiedra(w, hb, (a, b) => (Math.abs(a - px) < 0.72 && b < 2.25) || (Math.abs(a - vx) < 0.5 && b > 1.05 && b < 2.1)));
       en(w / 2, 0, -d / 2, Math.PI / 2, () => muroPiedra(d, hb)); en(-w / 2, 0, -d / 2, -Math.PI / 2, () => muroPiedra(d, hb));
-      // puerta
+      // door
       for (let i = 0; i < 5; i++) madera(px - 0.44 + i * 0.22, 1.02, -0.02, 0.21, 2.0, 0.08, 0x5a3a22);
       for (const s of [-1, 1]) madera(px + s * 0.63, 1.08, 0.06, 0.17, 2.16, 0.24);
       madera(px, 2.16, 0.06, 1.5, 0.2, 0.28); for (const y of [0.5, 1.55]) caja(px - 0.05, y, 0.04, 0.95, 0.07, 0.04, HIERRO);
@@ -136,7 +136,7 @@ export function crearMundo() {
       en(0, y, -d / 2 + vuelo / 2, 0, () => {
         const H = frente ? tejado(W, D, teja, yeso) : 0;
         if (!frente) pila.push(M().clone().multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2))), tejado(D, W, teja, yeso), pila.pop();
-        const ch = (frente ? H : D * 0.6), cx = frente ? W * 0.27 : W * 0.3, cz = frente ? -D * 0.15 : -0.3; // chimenea
+        const ch = (frente ? H : D * 0.6), cx = frente ? W * 0.27 : W * 0.3, cz = frente ? -D * 0.15 : -0.3; // chimney
         en(cx, ch * 0.3, cz, 0, () => { for (let i = 0; i < 9; i++) for (const s of [-1, 1]) caja(s * 0.17, i * 0.22, 0, 0.33, 0.2, 0.62 + (i % 2) * 0.05, 0x7a5a4c, { v: 0.5, g: PG });
           caja(0, 1.98, 0, 0.85, 0.12, 0.8, PIEDRA, { g: PG }); });
       });
@@ -151,7 +151,7 @@ export function crearMundo() {
     });
   }
 
-  // ---- edificios ----
+  // ---- buildings ----
   const Y1 = 0xcdb78e, Y2 = 0xb9a588, Y3 = 0xd4c6a6, Y4 = 0xb08c5e, T1 = 0x84493a, T2 = 0x5a5f68, T3 = 0x74503a;
   casa({ x: -5.3, z: -5, w: 5, d: 5.5, plantas: 2, frente: true, yeso: Y1, teja: T1, contra: 0x3f5a48, cartel: true });
   casa({ x: -0.3, z: -5.3, w: 4.6, d: 5, plantas: 1, frente: false, yeso: Y4, teja: T3, contra: 0x7a3426 });
@@ -161,7 +161,7 @@ export function crearMundo() {
   casa({ x: -9.4, z: 3.9, ry: Math.PI / 2, w: 5.2, d: 5, plantas: 2, frente: false, yeso: Y2, teja: T2, contra: 0x3f5a48 });
   casa({ x: -9.2, z: 9.4, ry: Math.PI / 2, w: 5, d: 5, plantas: 1, frente: true, yeso: Y1, teja: T1, contra: 0x34506a });
 
-  // iglesia y torre al fondo
+  // church and tower in the background
   en(1.5, 0, -19, 0, () => {
     caja(0, 7, 0, 4, 14, 4, 0x77726a, { v: 0, g: [4, 4, 4, 0.25] });
     for (const s of [-1, 1]) for (const k of [-1, 1]) caja(s * 1.9, 7.2, k * 1.9, 0.7, 14.6, 0.7, 0x827c72, { v: 0, g: [4, 4, 4, 0.25] });
@@ -173,7 +173,7 @@ export function crearMundo() {
     for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; caja(Math.cos(a) * 3, 16.5, Math.sin(a) * 3, 0.8, 1.1, 0.8, 0x6e6a64, { ry: -a }); }
   });
 
-  // ---- suelo ----
+  // ---- ground ----
   const suelo = malla(new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), 0x4a4034, 0, 0.0, 0, { grano: [8, 8, 8, 0.4] });
   suelo.castShadow = false;
   const REJ = [{ x: 3.2, z: 2.2 }, { x: -4.6, z: 4.6 }];
@@ -182,13 +182,13 @@ export function crearMundo() {
     for (let x = -9.4; x < 23;) {
       const l = 0.36 + R() * 0.22, cx = x + l / 2; x += l;
       if (REJ.some((r) => Math.abs(cx - r.x) < 0.95 && Math.abs(z - r.z) < 0.68)) continue;
-      const canal = Math.abs(z - 2.2) < 0.45 ? -0.05 : 0;   // canalillo central
+      const canal = Math.abs(z - 2.2) < 0.45 ? -0.05 : 0;   // central gutter
       dm.compose(V(cx, 0.0 + canal + R() * 0.035 + Math.sin(cx * 0.8) * Math.cos(z * 0.7) * 0.02, z + (R() - 0.5) * 0.05), q.setFromEuler(e.set((R() - 0.5) * 0.14, (R() - 0.5) * 0.16, (R() - 0.5) * 0.14)), V(l - 0.05, 0.16, 0.35));
       cant.push({ m: dm.clone(), c: tinte(canal ? 0x6a6459 : [0x857c6e, 0x7a7468, 0x91877a, 0x746a5c][Math.floor(R() * 4)], 0.3), g: PG });
     }
   }
 
-  // ---- objetos ----
+  // ---- objects ----
   const duela = [[0, 0], [0.27, 0], [0.33, 0.18], [0.36, 0.42], [0.33, 0.66], [0.27, 0.84], [0.25, 0.84], [0.25, 0.79], [0, 0.79]].map((p) => new THREE.Vector2(...p));
   const barril = (x, z, y = 0, tumbado) => en(x, y, z, R() * 6, () => {
     const o = tumbado ? { rx: Math.PI / 2 } : {}, yy = tumbado ? 0.36 : 0;
@@ -216,7 +216,7 @@ export function crearMundo() {
   cajon(2.9, -4.3, 0.95, 0, 0.1); cajon(3.95, -4.2, 0.8, 0, -0.2); cajon(3.2, -4.25, 0.7, 0.95, 0.5); cajon(-8.3, 1.2, 0.85, 0, 0.1);
   saco(9.6, -4.2); saco(9.4, -3.6, 0.9); saco(-8.2, 2.0); saco(4.6, -3.7, 0.9);
 
-  // alcantarillas
+  // sewers
   for (const r of REJ) en(r.x, 0, r.z, 0, () => {
     caja(0, 0.012, 0, 1.75, 0.02, 1.2, 0x050404, { v: 0 });
     for (const s of [-1, 1]) { caja(s * 0.88, 0.05, 0, 0.18, 0.16, 1.4, 0x9a9184, { g: PG }); caja(0, 0.05, s * 0.62, 1.9, 0.16, 0.18, 0x9a9184, { g: PG }); }
@@ -224,7 +224,7 @@ export function crearMundo() {
     caja(0, 0.075, 0, 1.6, 0.05, 0.07, 0x4a4644);
   });
 
-  // puesto de mercado con queso
+  // market stall with cheese
   en(8.2, 0, 0.2, -0.12, () => {
     obst.push([8.2, 0.2, 1.7]);
     for (const a of [-1.25, 1.25]) for (const b of [-0.6, 0.6]) madera(a, 1.15 + (b < 0 ? 0.2 : 0), b, 0.11, 2.3 + (b < 0 ? 0.4 : 0), 0.11, MADERA2);
@@ -240,7 +240,7 @@ export function crearMundo() {
     for (let i = 0; i < 3; i++) malla(new THREE.SphereGeometry(0.13, 10, 8).scale(1.6, 0.8, 0.9), 0xb87a3c, 1.02, 0.98, -0.3 + i * 0.27);
   });
 
-  // pozo
+  // well
   en(-3.6, 0, 0.6, 0.3, () => {
     obst.push([-3.6, 0.6, 1.4]);
     for (let k = 0; k < 4; k++) for (let i = 0; i < 12; i++) {
@@ -253,7 +253,7 @@ export function crearMundo() {
     for (const s of [-1, 1]) for (let f = 0; f < 4; f++) for (let i = 0; i < 8; i++) caja(-1.12 + i * 0.32, 2.62 - f * 0.17, s * (0.13 + f * 0.2), 0.3, 0.05, 0.3, T3, { v: 0.5, g: TG, rx: s * 0.62 });
   });
 
-  // carro
+  // cart
   en(1.6, 0, 6.6, 0.5, () => {
     obst.push([1.6, 6.6, 1.7]);
     for (let i = 0; i < 5; i++) madera(0, 0.78, -0.48 + i * 0.24, 2.3, 0.07, 0.23, 0x8a6238);
@@ -265,7 +265,7 @@ export function crearMundo() {
     for (let i = 0; i < 420; i++) { const a = R() * 6.28, r = Math.sqrt(R()); caja(Math.cos(a) * r * 0.95, 0.86 + R() * (0.62 * (1 - r * r) + 0.06), Math.sin(a) * r * 0.5, 0.36, 0.028, 0.035, 0xc09a48, { v: 0.5, ry: R() * 6, rz: (R() - 0.5) * 0.9 }); }
   });
 
-  // farol de la plaza
+  // street lamp in the square
   en(-0.9, 0, 3.9, 0.4, () => {
     obst.push([-0.9, 3.9, 0.5]);
     caja(0, 0.1, 0, 0.5, 0.24, 0.5, PIEDRA, { g: PG }); madera(0, 1.5, 0, 0.14, 2.8, 0.14); madera(0.25, 2.75, 0, 0.7, 0.1, 0.1);
@@ -274,10 +274,10 @@ export function crearMundo() {
     antorchas.push(V(0.5, 2.38, 0).applyMatrix4(M()));
   });
 
-  // paja, piedras y charcos de barro sueltos
+  // loose straw, stones and mud puddles
   for (let i = 0; i < 90; i++) caja(-8.5 + R() * 24, 0.1, -4.5 + R() * 14, 0.24, 0.02, 0.03, 0xa88a48, { v: 0.5, ry: R() * 6 });
 
-  // ---- mallas instanciadas ----
+  // ---- instanced meshes ----
   const instanciar = (lista, geo, mat) => {
     const o = new THREE.InstancedMesh(geo.clone(), mat, lista.length), g = new Float32Array(lista.length * 4);
     lista.forEach((b, i) => { o.setMatrixAt(i, b.m); if (b.c) o.setColorAt(i, b.c); g.set(b.g || [12, 12, 12, 0.22], i * 4); });
@@ -293,7 +293,7 @@ export function crearMundo() {
     const o = instanciar(l, new THREE.BoxGeometry(1, 1, 1), m); o.castShadow = false; return m;
   });
 
-  // llamas y luces
+  // flames and lights
   const matLlama = [0xff7a1a, 0xffe08a].map((c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.6) }));
   const luces = antorchas.map((p) => {
     const l = new THREE.PointLight(0xff8a35, 0, 11, 1.7); l.position.copy(p); raiz.add(l);

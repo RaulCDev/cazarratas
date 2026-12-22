@@ -1,4 +1,4 @@
-// Render a baja resolución + oclusión + contornos + paleta reducida.
+// Low-resolution render + occlusion + outlines + reduced palette.
 import * as THREE from 'three';
 
 export class PixelPost {
@@ -14,7 +14,7 @@ export class PixelPost {
         cielo1: { value: new THREE.Color() }, cielo2: { value: new THREE.Color() },
         niveles: { value: 20 }, contorno: { value: 1 }, expo: { value: 1 }, sat: { value: 1 },
         ppu: { value: 20 }, lluvia: { value: 0 }, t: { value: 0 }, transparente: { value: 0 }, umbral: { value: 0.28 }, vin: { value: 0 },
-        cv: { value: 0 }, rayo: { value: 0 }, giroC: { value: 0 }, franja: { value: new THREE.Vector2(0.35, 1) }, luna: { value: new THREE.Vector4(0, 2, 0.1, 0) }, // cielo: nubes, relámpago, giro, altura del degradado y luna (x, y, radio, brillo)
+        cv: { value: 0 }, rayo: { value: 0 }, giroC: { value: 0 }, franja: { value: new THREE.Vector2(0.35, 1) }, luna: { value: new THREE.Vector4(0, 2, 0.1, 0) }, // sky: clouds, lightning, rotation, gradient height and moon (x, y, radius, brightness)
       },
       vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }',
       fragmentShader: `
@@ -38,13 +38,13 @@ export class PixelPost {
           bool fondo=raw>.99999;
           vec4 c4=texture2D(tC,u); vec3 c=c4.rgb; bool solido=c4.a>.5;
           if(fondo) c=cielo();
-          // oclusión ambiental barata
+          // cheap ambient occlusion
           float k=orto>.5? ppu : ppu/d, oc=0.;
           if(!fondo&&solido){ for(int i=0;i<16;i++){ float a=float(i)*2.4; float r=(.12+.5*float(i)/16.)*k;
               vec2 o=vec2(cos(a),sin(a))*clamp(r,1.,26.)*px; float dd=d-ld(u+o);
               oc+=smoothstep(.04,.25,dd)*(1.-smoothstep(.7,1.6,dd)); }
             c*=1.-.62*oc/16.*1.6; }
-          // contornos: silueta oscura y aristas iluminadas
+          // outlines: dark silhouette and lit edges
           float s=0.,e=0.; vec2 dir[4]; dir[0]=vec2(1,0);dir[1]=vec2(-1,0);dir[2]=vec2(0,1);dir[3]=vec2(0,-1);
           float um=orto>.5? umbral : .10+.035*d;
           for(int i=0;i<4;i++){ vec2 q=u+dir[i]*px; float dd=ld(q)-d; s=max(s,smoothstep(um,um*2.,dd));
@@ -52,10 +52,10 @@ export class PixelPost {
           if(!fondo&&solido){ c*=mix(1.,.38,s*contorno); c*=1.+.35*e*(1.-s)*contorno; }
           if(lluvia>.5){ vec2 g=gl_FragCoord.xy; float col=floor(g.x+g.y*.18); float v=fract(hh(vec2(col,3.))+t*(1.6+hh(vec2(col,7.)))+g.y/res.y*(1.+hh(vec2(col,1.))));
             if(hh(vec2(col,9.))>.72 && v<.07) c+=vec3(.10,.13,.17); }
-          c*=1.-vin*smoothstep(.28,.95,length((u-vec2(.5,.47))*vec2(1.25,1.15))); // viñeta
+          c*=1.-vin*smoothstep(.28,.95,length((u-vec2(.5,.47))*vec2(1.25,1.15))); // vignette
           c=pow(aces(c*expo),vec3(1./2.2));
           float y=dot(c,vec3(.299,.587,.114)); c=mix(vec3(y),c,sat);
-          // paleta: luminancia y croma por escalones, con tramado muy leve
+          // palette: luminance and chroma in steps, with very light dithering
           float b=bayer(gl_FragCoord.xy); vec3 cr=c-y;
           float yq=clamp(floor(y*niveles+.5+b*.3)/niveles,0.,1.); cr=floor(cr*niveles*1.2+.5)/(niveles*1.2);
           gl_FragColor=vec4(clamp(yq+cr,0.,1.), fondo&&transparente>.5?0.:1.);

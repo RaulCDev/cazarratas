@@ -1,11 +1,11 @@
-// Dibujo píxel a píxel para sprites, iconos y figuras recortadas.
+// Pixel-by-pixel drawing for sprites, icons and cut-out figures.
 export class Raster {
   constructor(w, h) { this.w = w; this.h = h; this.d = new Uint8ClampedArray(w * h * 4); }
   p(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= this.w || y >= this.h) return this; const i = (y * this.w + x) * 4; this.d.set([c >> 16, (c >> 8) & 255, c & 255, 255], i); return this; }
   r(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.p(x + i, y + j, c); return this; }
   e(cx, cy, rx, ry, c) { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) this.p(x, y, c); return this; }
   l(x0, y0, x1, y1, c, g = 1) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))) || 1; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; for (let a = 0; a < g; a++) for (let b = 0; b < g; b++) this.p(Math.floor(x) + a, Math.floor(y) + b, c); } return this; }
-  t(p, c) { // polígono relleno
+  t(p, c) { // filled polygon
     const ys = p.map((q) => q[1]); for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) { const xs = []; p.forEach(([ax, ay], i) => { const [bx, by] = p[(i + 1) % p.length]; if ((ay <= y) !== (by <= y)) xs.push(ax + (bx - ax) * (y - ay) / (by - ay)); }); xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.round(xs[i]); x <= xs[i + 1]; x++) this.p(x, y, c); } return this;
   }
   hay(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h && this.d[(y * this.w + x) * 4 + 3] > 0; }
@@ -51,25 +51,25 @@ export function icono(k, esc = 3) { const r = new Raster(16, 16); DIB[k](r); ret
 
 export function gato(f) {
   const r = new Raster(48, 32), p = Math.sin(f / 8 * 6.283), q = Math.cos(f / 8 * 6.283), c = 0xd8803a, s = 0xa85a24, y = 18 + Math.round(Math.abs(p));
-  r.l(11, y, 5, y - 5 + q, s, 3).l(5, y - 6 + q, 7, y - 11 + q, s, 2); // cola
+  r.l(11, y, 5, y - 5 + q, s, 3).l(5, y - 6 + q, 7, y - 11 + q, s, 2); // tail
   r.l(15, y + 3, 14 - p * 5, 29, s, 3).l(28, y + 3, 29 + p * 5, 29, s, 3);
   r.e(21, y, 11, 5.4, c); for (const x of [15, 20, 25]) r.l(x, y - 5, x - 1, y - 1, s, 2);
   r.l(17, y + 3, 17 + p * 5, 29, c, 3).l(30, y + 3, 31 - p * 5, 29, c, 3);
-  r.r(27, y - 5, 6, 8, 0x767c86).r(28, y - 4, 1, 6, 0xb8bec8); // peto de hierro
+  r.r(27, y - 5, 6, 8, 0x767c86).r(28, y - 4, 1, 6, 0xb8bec8); // iron breastplate
   r.e(36, y - 6, 6, 5.4, c).t([[31, y - 9], [31, y - 15], [36, y - 11]], c).t([[37, y - 11], [41, y - 15], [41, y - 8]], c).e(40, y - 4, 3, 2.4, 0xf0d8b8).p(43, y - 5, 0xd06060);
   r.r(38, y - 8, 2, 2, 0x9cf060).r(31, y - 2, 6, 2, 0xb02828).r(34, y, 2, 2, 0xf0c040);
   return r.borde(N);
 }
 export function automata(f) {
   const r = new Raster(48, 32), k = Math.sin(f / 8 * 6.283);
-  r.l(24, 12, 42, 6 + k * 2, m, 2).t([[40, 3 + k * 2], [47, 12 + k * 3], [44, 25 + k * 3], [43, 12 + k * 2]], 0xd0d8e0); // guadaña
+  r.l(24, 12, 42, 6 + k * 2, m, 2).t([[40, 3 + k * 2], [47, 12 + k * 3], [44, 25 + k * 3], [43, 12 + k * 2]], 0xd0d8e0); // scythe
   r.t([[16, 8], [28, 8], [33, 26], [10, 26]], 0x3a2434).t([[20, 9], [24, 9], [25, 26], [18, 26]], 0x5c3450).r(10, 24, 24, 2, O);
   r.e(22, 8, 6.5, 6, 0x4a2c40).e(23, 9, 4, 4, N).r(22, 8, 2, 2, 0xff4030).r(25, 8, 2, 2, 0xff4030);
   for (const x of [13, 22, 31]) { r.e(x, 28, 3.4, 3.2, g); r.p(x + Math.round(Math.cos(f / 8 * 6.283) * 2), 28 + Math.round(k * 2), B); }
   r.l(26, 14, 34, 11, 0x4a2c40, 3); return r.borde(N);
 }
 export function trampa(f) { const r = new Raster(48, 32); r.r(13, 26, 22, 4, M).r(13, 29, 22, 1, m).r(22, 23, 4, 3, O); if (f % 2) r.r(15, 24, 18, 2, G); else r.r(15, 15, 18, 1, G).r(15, 15, 1, 11, G).r(32, 15, 1, 11, G); return r.borde(N); }
-export function trozo(f) { // despojos: cabeza, pata, cola, costillas, tripas, calavera, hueso y carne
+export function trozo(f) { // remains: head, leg, tail, ribs, guts, skull, bone and flesh
   const r = new Raster(48, 32), S = 0x8a1416, s = 0x5a0a0e, C = 0xc8403a, H = 0xe8dcc0, h = 0xb0a080, P = 0x7a5c44; const x = 24, y = 27;
   if (f === 0) r.e(x, y - 4, 6, 4, P).t([[x + 4, y - 7], [x + 11, y - 3], [x + 4, y]], P).e(x - 2, y - 8, 2.4, 2.4, 0xe09a90).p(x + 4, y - 5, N).r(x - 7, y - 6, 3, 5, S).p(x - 8, y - 3, C);
   else if (f === 1) r.l(x - 4, y - 7, x, y - 2, P, 3).l(x, y - 1, x + 5, y, 0xe09a90, 2).e(x - 5, y - 8, 2, 2, S);
@@ -81,8 +81,8 @@ export function trozo(f) { // despojos: cabeza, pata, cola, costillas, tripas, c
   else r.e(x, y - 3, 4.6, 3, S).e(x - 1, y - 4, 2.6, 1.6, C).p(x + 3, y - 3, H).r(x - 4, y - 1, 7, 1, s);
   return r.borde(N);
 }
-export const RESTO = { sangre: [0, 6], reguero: [6, 3], pelleja: [9, 2], moco: [11, 2], ceniza: [13, 2], huesos: [15, 3], grieta: [18, 2], gota: [20, 4] }, NR = 24; // [primero, cuántos]
-export function resto(n) { // manchas y restos vistos desde arriba, de 32 x 32
+export const RESTO = { sangre: [0, 6], reguero: [6, 3], pelleja: [9, 2], moco: [11, 2], ceniza: [13, 2], huesos: [15, 3], grieta: [18, 2], gota: [20, 4] }, NR = 24; // [first, how many]
+export function resto(n) { // stains and remains seen from above, 32 x 32
   const r = new Raster(32, 32); let s = n * 7919 + 13; const q = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, k = Object.keys(RESTO).find((j) => n >= RESTO[j][0] && n < RESTO[j][0] + RESTO[j][1]);
   const mancha = (a, b, c, R0, brazos, largo) => { for (let i = 0; i < brazos; i++) { const t = q() * 6.283, d = R0 + q() * largo, g = 0.8 + q() * 1.9; for (let j = R0 * 0.5; j < d; j += 0.7) r.e(16 + Math.cos(t) * j, 16 + Math.sin(t) * j, Math.max(0.6, g * (1 - j / d * 0.75)), Math.max(0.6, g * (1 - j / d * 0.75)), a); if (q() < 0.7) r.e(16 + Math.cos(t) * (d + 1.6), 16 + Math.sin(t) * (d + 1.6), 1 + q(), 1 + q(), a); } for (let i = 0; i < 6; i++) r.e(16 + (q() - 0.5) * R0, 16 + (q() - 0.5) * R0, R0 * (0.5 + q() * 0.5), R0 * (0.45 + q() * 0.45), a); for (let i = 0; i < 4; i++) r.e(16 + (q() - 0.5) * R0, 16 + (q() - 0.5) * R0, R0 * 0.45, R0 * 0.32, b); for (let i = 0; i < 5; i++) r.p(16 + (q() - 0.5) * R0 * 1.4, 15 + (q() - 0.5) * R0, c); };
   if (k === 'sangre') mancha(0x4a080c, 0x74101a, 0xb8303a, 4 + (n % 3) * 1.6, 9 + n, 8);
@@ -95,29 +95,29 @@ export function resto(n) { // manchas y restos vistos desde arriba, de 32 x 32
   else if (k === 'grieta') { for (let i = 0; i < 8; i++) { let t = i * 0.785 + q() * 0.6, x = 16, y = 16; for (let j = 0; j < 9 + q() * 5; j++) { r.r(x, y, j < 4 ? 2 : 1, 1, 0x0c0a0c); t += (q() - 0.5) * 0.9; x += Math.cos(t) * 1.3; y += Math.sin(t) * 1.3; } } r.e(16, 16, 3, 2.4, 0x0c0a0c); }
   return r;
 }
-export function estatua(k) { // encapuchado de piedra con mazo o con campana
+export function estatua(k) { // hooded stone figure with a mallet or a bell
   const r = new Raster(30, 60), a = 0x8a8890, b = 0x65636c, c = 0xacaab0;
   r.t([[9, 16], [21, 16], [26, 54], [4, 54]], a).t([[15, 18], [21, 16], [26, 54], [17, 54]], b).t([[9, 18], [12, 18], [9, 52], [6, 52]], c).e(15, 11, 6, 8, a).t([[10, 6], [15, 0], [20, 6]], a).e(15.5, 13, 3.4, 5, 0x201c22);
   if (k % 2) r.r(14, 22, 2, 26, b).r(9, 20, 12, 7, c).r(9, 25, 12, 2, b); else r.t([[11, 24], [19, 24], [22, 34], [8, 34]], 0xb08838).r(13, 34, 4, 3, 0x806020);
   r.r(2, 54, 26, 6, b).r(2, 54, 26, 1, c); return r.borde(0x1a161c);
 }
-export function nave(k) { // aeronave de purga: casco dorado, velas y bodega iluminada
+export function nave(k) { // purge airship: golden hull, sails and lit hold
   const r = new Raster(72, 36), a = [0x6a5a50, 0x5a5468, 0x4e5c5a][k % 3], b = 0x3c3438, O2 = 0xd8a038, L2 = 0xffe090;
   r.e(34, 14, 28, 9, a).e(34, 11, 25, 5, 0x8c7c70).r(6, 14, 57, 2, O2).t([[2, 4], [14, 12], [4, 16]], 0xa03028).t([[2, 26], [14, 16], [4, 14]], 0x7a2420).t([[60, 10], [70, 14], [60, 18]], O2);
   for (const x of [18, 28, 38, 48]) r.r(x, 6, 1, 17, b); r.t([[18, 25], [50, 25], [45, 32], [23, 32]], b).r(18, 24, 33, 2, O2); for (let x = 23; x < 47; x += 4) r.r(x, 27, 2, 3, L2);
   for (const x of [26, 34, 42]) r.t([[x - 2, 6], [x, 0], [x + 2, 6]], O2); r.l(20, 22, 22, 25, b).l(48, 22, 46, 25, b); return r.borde(N);
 }
-export function emblemaSuelo(c, metal) { // mosaico: cráneo de rata y dos mazos dentro de un anillo
+export function emblemaSuelo(c, metal) { // mosaic: rat skull and two mallets inside a ring
   const r = new Raster(64, 64), h = 0xe8dcc0; r.e(31.5, 31.5, 31, 31, metal).e(31.5, 31.5, 29, 29, 0x2a2428).e(31.5, 31.5, 27.5, 27.5, c);
   for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; r.r(31 + Math.cos(a) * 25, 31 + Math.sin(a) * 25, 2, 2, O); }
   r.l(14, 16, 47, 49, O, 3).l(48, 16, 15, 49, O, 3).t([[9, 17], [17, 9], [23, 15], [15, 23]], metal).t([[54, 17], [46, 9], [40, 15], [48, 23]], metal);
   r.e(22, 23, 5, 5, h).e(41, 23, 5, 5, h).t([[19, 24], [44, 24], [36, 47], [27, 47]], h).e(31.5, 25, 12, 7, h).r(25, 26, 4, 5, N).r(35, 26, 4, 5, N).r(30, 42, 4, 3, N).r(29, 47, 2, 5, h).r(33, 47, 2, 5, h);
   for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if ((x * 7 + y * 13) % 29 === 0 && r.hay(x, y)) r.p(x, y, 0x3a3236); return r;
 }
-export function brumoso(r, c, k) { // mezcla con el color de la niebla: así una figura lejana no recorta en negro
+export function brumoso(r, c, k) { // blends with the fog colour: that way a distant figure is not a black cut-out
   const f = [c >> 16, (c >> 8) & 255, c & 255]; for (let i = 0; i < r.d.length; i += 4) if (r.d[i + 3]) for (let j = 0; j < 3; j++) r.d[i + j] = r.d[i + j] * (1 - k) + f[j] * k; return r;
 }
-export function coloso(k) { // estatua gigante: santo encapuchado con mazo o campana, llena de andamios y nidos
+export function coloso(k) { // giant statue: hooded saint with a mallet or bell, covered in scaffolding and nests
   const r = new Raster(76, 150), a = 0x8c8894, b = 0x605c6a, c = 0xb4b0bc, d = 0x45414e;
   r.t([[20, 44], [56, 44], [68, 136], [8, 136]], a).t([[42, 44], [56, 44], [68, 136], [46, 136]], b); for (const [x0, x1] of [[26, 18], [33, 29], [40, 41], [48, 55]]) r.l(x0, 60, x1, 134, d, 1).l(x0 + 1, 60, x1 + 1, 134, c, 1);
   r.e(38, 48, 21, 11, a).e(45, 50, 14, 9, b).e(38, 28, 14, 19, a).t([[26, 20], [38, 0], [50, 20]], a).t([[38, 0], [50, 20], [52, 40], [42, 40]], b).e(38, 32, 8.5, 12, 0x201c28).r(33, 30, 3, 2, 0xffc860).r(41, 30, 3, 2, 0xffc860);
@@ -125,36 +125,36 @@ export function coloso(k) { // estatua gigante: santo encapuchado con mazo o cam
   r.e(24, 74, 6, 5, c).e(52, 74, 6, 5, a); r.r(4, 134, 68, 16, b).r(4, 134, 68, 2, c).r(8, 142, 60, 1, d); for (let x = 10; x < 68; x += 9) r.r(x, 138, 4, 8, 0x2a2632).r(x + 1, 139, 2, 5, 0xffc860);
   r.l(12, 100, 26, 100, 0x5a4030).l(12, 112, 24, 112, 0x5a4030).l(12, 96, 12, 134, 0x5a4030).l(22, 96, 20, 134, 0x5a4030); return r;
 }
-export function madriguera(k, piedra, metal) { // montón de escombro con una boca negra: se ve por encima de la horda
+export function madriguera(k, piedra, metal) { // pile of rubble with a black mouth: visible above the horde
   const r = new Raster(48, 32), cl = (c, m) => [16, 8, 0].reduce((s, d) => s | (Math.min(255, Math.round(((c >> d) & 255) * m)) << d), 0), a = [cl(piedra, 0.75), piedra, cl(piedra, 1.25), cl(metal, 0.9)]; let s = k * 97 + 5; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   r.e(24, 27, 21, 15, cl(piedra, 0.5)); for (let i = 0; i < 70; i++) { const q = R() * 3.1416, d = 0.55 + R() * 0.42, x = 24 + Math.cos(q) * 20 * d, y = 28 - Math.sin(q) * 16 * d, w = 3 + Math.floor(R() * 4); r.r(x - w / 2, y, w, 3, a[Math.floor(R() * 4)]).r(x - w / 2, y + 2, w, 1, cl(piedra, 0.4)); }
   r.e(24, 27, 12, 10.5, 0x3c2c28).e(24, 28, 10.5, 9.5, 0x080508).r(13, 28, 23, 4, 0x080508); for (const x of [17, 28]) r.r(x, 22 + (k % 3), 2, 2, 0xff3020).r(x + 4, 22 + (k % 3), 2, 2, 0xff3020); r.l(35, 26, 43, 10, metal, 2).l(39, 28, 47, 14, metal, 2).l(37, 22, 43, 25, metal, 1).l(41, 14, 46, 17, metal, 1);
   return r.borde(N);
 }
-export function cartel() { // enseña de la taberna: rata coja con muleta y jarra
+export function cartel() { // tavern sign: lame rat with a crutch and a mug
   const r = new Raster(80, 48), h = 0xe8c070; r.l(10, 0, 10, 8, g).l(69, 0, 69, 8, g); r.r(2, 8, 76, 38, m).r(4, 10, 72, 34, 0x2c4a34).r(4, 10, 72, 1, O).r(4, 43, 72, 1, O).r(4, 10, 1, 34, O).r(75, 10, 1, 34, O);
   r.e(36, 28, 14, 7, h).t([[44, 22], [60, 28], [46, 34]], h).e(46, 20, 4, 4, h).e(46, 20, 2, 2, 0xe09a90).p(53, 26, N).p(54, 26, N).l(23, 30, 8, 36, 0xe09a90, 1).l(30, 34, 28, 40, h, 2).l(42, 33, 44, 40, h, 2).l(36, 34, 36, 41, M, 2).r(33, 33, 8, 2, M); r.r(61, 25, 8, 10, 0xc89040).r(61, 22, 8, 4, 0xfff4d8).r(69, 27, 2, 5, 0xc89040); return r.borde(N);
 }
-export function retratoRey() { // retrato oficial, bastante favorecido
+export function retratoRey() { // official portrait, rather flattering
   const r = new Raster(64, 84), l = 0x6a3a84, v2 = 0xa880b8; r.r(0, 0, 64, 84, 0x2a1c34).e(32, 40, 30, 38, 0x4a2c4c);
   r.t([[14, 56], [50, 56], [62, 84], [2, 84]], 0xb81c30).t([[26, 54], [38, 54], [42, 84], [22, 84]], 0xf4ecd8); for (let y = 58; y < 84; y += 6) r.r(27 + (y % 4), y, 2, 3, N).r(36 - (y % 4), y + 2, 2, 3, N);
   r.e(15, 26, 9, 9, l).e(49, 26, 9, 9, l).e(15, 26, 5.5, 5.5, 0xe098a8).e(49, 26, 5.5, 5.5, 0xe098a8); r.e(32, 36, 17, 16, l).t([[20, 40], [44, 40], [36, 58], [28, 58]], v2).e(32, 56, 4, 3, 0xf08090); r.e(25, 35, 4, 4, 0xfff0d0).e(40, 35, 4, 4, 0xfff0d0).r(25, 34, 3, 4, R).r(39, 34, 3, 4, R).l(19, 29, 29, 32, N, 2).l(44, 29, 35, 32, N, 2).r(29, 59, 3, 5, B).r(33, 59, 3, 5, B); for (const s of [-1, 1]) for (const y of [50, 53]) r.l(32 + s * 6, y, 32 + s * 20, y - 2 + (y - 50) * 2, B, 1);
   r.t([[15, 21], [11, 4], [21, 12], [32, 0], [43, 12], [53, 4], [49, 21]], O).r(15, 18, 35, 4, o).e(32, 13, 2.5, 3, R).e(20, 16, 1.6, 1.6, 0x4a90c8).e(44, 16, 1.6, 1.6, 0x4a90c8); return r;
 }
 export function armadura() { const r = new Raster(28, 60), a = 0x9aa0ac, b = 0x646a78; r.e(14, 8, 6, 7, a).r(9, 7, 11, 2, N).t([[13, 2], [15, 2], [20, 0], [14, -6]], R).r(7, 16, 15, 16, a).r(14, 16, 8, 16, b).e(6, 18, 4, 4, a).e(23, 18, 4, 4, b).r(4, 20, 4, 14, a).r(21, 20, 4, 14, b).r(8, 32, 6, 20, a).r(15, 32, 6, 20, b).r(6, 51, 8, 3, b).r(15, 51, 8, 3, b).l(26, 2, 26, 53, M, 1).t([[23, 0], [27, 0], [27, 11], [22, 8]], 0xd0d6e0).r(2, 54, 26, 6, 0x5a3a2c).r(2, 54, 26, 1, O); return r.borde(N); }
-// 5 tonos: fondo, claro, medio, oscuro y destello
+// 5 tones: background, light, medium, dark and glint
 export const LIQ = { moco: [0x1c6a50, 0x2a8a66, 0x3aa87c, 0x145440, 0x7ae0b0], lava: [0xe04a08, 0xff8a18, 0xff6a10, 0x9a2404, 0xffe880], azul: [0x2a7ab0, 0x3a94c8, 0x54aedc, 0x20689c, 0xd8f6ff], vino: [0x7a1030, 0x9a1c40, 0xb02c50, 0x5a0a22, 0xe87898] };
 export function aguaTex(P = LIQ.moco) { const r = new Raster(32, 32); r.r(0, 0, 32, 32, P[0]); let s = 77; const q = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; for (let i = 0; i < 34; i++) { const x = q() * 32, y = q() * 32, w = 3 + q() * 7; for (let k = 0; k < w; k++) r.p((x + k) % 32, y, P[i % 9 === 0 ? 4 : 1 + i % 3]); } return r; }
-// ---- la plaga en las paredes: láminas con transparencia que se pegan encima ----
+// ---- the plague on the walls: transparent sheets pasted on top ----
 const azar = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 export const LAMINA = {
   tela() { const r = new Raster(40, 40), c = 0xb8b4b8, d = 0x8a868e; for (let i = 0; i < 6; i++) { const a = i / 5 * 1.571, l = 38 - (i % 2) * 6; r.l(0, 0, Math.cos(a) * l, Math.sin(a) * l, c); } for (let k = 7; k < 34; k += 6) for (let i = 0; i < 5; i++) { const a = i / 5 * 1.571, b = (i + 1) / 5 * 1.571, m = (a + b) / 2; if ((k + i * 5) % 11 === 3) continue; r.l(Math.cos(a) * k, Math.sin(a) * k, Math.cos(m) * k * 0.86, Math.sin(m) * k * 0.86, d).l(Math.cos(m) * k * 0.86, Math.sin(m) * k * 0.86, Math.cos(b) * k, Math.sin(b) * k, d); } return r.e(17, 14, 2, 2, 0x1a1418).l(14, 11, 20, 17, 0x1a1418).l(20, 11, 14, 17, 0x1a1418); },
   bando() { const r = new Raster(26, 36), h = 0xc8b48a, q = 0x9a8660, t = 0x3a2a20; r.r(1, 1, 24, 33, h).r(1, 1, 24, 1, q).r(23, 2, 2, 32, q); r.r(4, 3, 18, 3, 0x8a1a1c); r.e(10, 13, 2.6, 2.6, t).e(17, 13, 2.6, 2.6, t).t([[7, 13], [20, 13], [15, 22], [12, 22]], t).r(10, 14, 2, 2, h).r(15, 14, 2, 2, h); r.l(4, 9, 22, 23, 0x9a1a1c, 2).l(22, 9, 4, 23, 0x9a1a1c, 2); for (let y = 26; y < 32; y += 2) for (let x = 4; x < 21; x += 1) if ((x * 7 + y * 3) % 5) r.p(x, y, 0x6a563c); for (let x = 1; x < 25; x++) for (let y = 33 - (x * 5 % 4); y < 36; y++) r.d[(y * 26 + x) * 4 + 3] = 0; for (const [x, y] of [[0, 1], [1, 1], [2, 1], [1, 2], [24, 1], [23, 1], [24, 2]]) r.d[(y * 26 + x) * 4 + 3] = 0; return r; },
   zarpa() { const r = new Raster(32, 32); for (let i = 0; i < 4; i++) { const x = 5 + i * 6; for (let y = 2 + i; y < 29 - (i % 3) * 3; y++) { const q = x + (y - 14) * 0.22, w = y < 6 || y > 24 ? 1 : 2; r.r(q, y, w, 1, 0x0c080a); if (y % 5 < 3) r.p(q + w, y, 0xb09070); } } return r; },
   salpicon() { const r = new Raster(56, 64), q = azar(4177); const a = 0x3a060a, b = 0x5e0c14, c = 0x8a1820; for (let i = 0; i < 26; i++) { const t = q() * 6.283, d = 6 + q() * 19, g = 0.8 + q() * 2; for (let j = 0; j < d; j++) r.e(28 + Math.cos(t) * j, 22 + Math.sin(t) * j * 0.8, Math.max(0.6, g * (1.4 - j / d)), Math.max(0.6, g * (1.4 - j / d)), a); } r.e(28, 22, 10, 8, a).e(27, 21, 7, 5.6, b).e(25, 19, 3, 2, c); for (let i = 0; i < 9; i++) { const x = 14 + q() * 28, y = 22 + q() * 6, l = 8 + q() * 26; r.r(x, y, 1 + (i % 2), l, i % 3 ? a : b).r(x - 0.5, y + l, 2 + (i % 2), 2, a); } return r; },
-  marca() { const r = new Raster(40, 40), q = azar(91), c = 0x5e0c10; for (let i = 0; i < 34; i++) { r.e(18 + Math.sin(i) * 1.2, 3 + i, 1.8 + q(), 1.4, c); r.e(3 + i, 15 + Math.sin(i * 0.8) * 1.2, 1.4, 1.8 + q(), c); } for (let i = 0; i < 6; i++) r.r(8 + q() * 24, 16, 1, 5 + q() * 14, 0x44080c); return r; }, // la cruz roja de las casas apestadas
+  marca() { const r = new Raster(40, 40), q = azar(91), c = 0x5e0c10; for (let i = 0; i < 34; i++) { r.e(18 + Math.sin(i) * 1.2, 3 + i, 1.8 + q(), 1.4, c); r.e(3 + i, 15 + Math.sin(i * 0.8) * 1.2, 1.4, 1.8 + q(), c); } for (let i = 0; i < 6; i++) r.r(8 + q() * 24, 16, 1, 5 + q() * 14, 0x44080c); return r; }, // the red cross of plague houses
 };
-export function velaRota(n) { // lona sucia: costuras, remiendos, mordiscos y el bajo hecho jirones
+export function velaRota(n) { // dirty canvas: seams, patches, bites and a tattered hem
   const r = new Raster(72, 60), q = azar(n * 733 + 17), b = [0xb8a888, 0xa89878, 0xc4b494]; for (let x = 0; x < 72; x++) for (let y = 0; y < 60; y++) r.p(x, y, b[(Math.floor(x / 9) + (q() < 0.06 ? 1 : 0)) % 2]); for (let x = 8; x < 72; x += 9) for (let y = 0; y < 60; y += 2) r.p(x, y, 0x7a6a50);
   for (let i = 0; i < 7; i++) { const x = q() * 72, y = q() * 60, w = 4 + q() * 9; for (let k = 0; k < 90; k++) { const t = q() * 6.283, d = Math.sqrt(q()) * w; r.p(x + Math.cos(t) * d, y + Math.sin(t) * d * 1.5, i % 3 ? 0x86765a : 0x6a2420); } } for (let i = 0; i < 2; i++) { const x = 6 + q() * 50, y = 8 + q() * 34; r.r(x, y, 10, 8, 0x8a6a48); for (let k = 0; k < 10; k += 2) r.p(x + k, y - 1, 0x3a2a20).p(x + k, y + 8, 0x3a2a20); }
   const fuera = (x, y) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < 72 && y < 60) r.d[(y * 72 + x) * 4 + 3] = 0; }; for (let i = 0; i < 5; i++) { const x = 5 + q() * 62, y = 6 + q() * 48, w = 2 + q() * 4.6; for (let a = -7; a <= 7; a++) for (let c = -9; c <= 9; c++) if ((a / w) ** 2 + (c / (w * 1.35)) ** 2 < 0.75 + q() * 0.45) fuera(x + a, y + c); }

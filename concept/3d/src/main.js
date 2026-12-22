@@ -21,7 +21,7 @@ export const CAMARAS = {
 const lienzo = document.getElementById('juego');
 const renderer = new THREE.WebGLRenderer({ canvas: lienzo, preserveDrawingBuffer: true, alpha: true, premultipliedAlpha: false });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // la conversión final la hace post.js
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // post.js does the final conversion
 const post = new PixelPost(renderer);
 
 const escena = new THREE.Scene(), mundo = crearMundo(); escena.add(mundo.raiz);
@@ -51,7 +51,7 @@ function ponCamara(n) {
 }
 function ponPixel(p) { est.px = p; post.tam(Math.round(est.W / p), Math.round(est.H / p)); }
 
-// ---- ratas ----
+// ---- rats ----
 const R = rng(5), ratas = [], efectos = [];
 const LIM = { x0: -7.4, x1: 11.5, z0: -3.0, z1: 8.4 };
 const libre = (x, z) => x > LIM.x0 && x < LIM.x1 && z > LIM.z0 && z < LIM.z1 && !mundo.obst.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.45);
@@ -110,7 +110,7 @@ lienzo.addEventListener('pointerdown', (ev) => {
 });
 const MONEDA = new THREE.MeshStandardMaterial({ color: 0xf0b428, emissive: 0x8a5a00, emissiveIntensity: 0.6, roughness: 0.3 });
 
-// ---- retrato de ratas (para comparar tipos) ----
+// ---- rat portrait (to compare types) ----
 function retrato(tipos, { ambiente = 'dia', w = 480, h = 270, alto = 1.05, corre = false, azim = 0.5 } = {}) {
   const e = new THREE.Scene(), s = new THREE.DirectionalLight(), hm = new THREE.HemisphereLight(), n = tipos.length;
   s.castShadow = true; s.shadow.mapSize.set(2048, 2048); Object.assign(s.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, far: 60 }); s.shadow.normalBias = 0.01;

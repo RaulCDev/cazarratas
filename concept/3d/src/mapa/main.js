@@ -14,7 +14,7 @@ renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 const post = new PixelPost(renderer);
 post.mat.uniforms.umbral.value = 1.1; post.mat.uniforms.contorno.value = 0.75;
 
-// ---- escena ----
+// ---- scene ----
 const escena = new THREE.Scene(), uT = { value: 0 };
 const IW = 195, IH = 170, inf = new Uint8Array(IW * IH), texInf = new THREE.DataTexture(inf, IW, IH, THREE.RedFormat);
 texInf.minFilter = texInf.magFilter = THREE.LinearFilter; texInf.unpackAlignment = 1;
@@ -36,21 +36,21 @@ function ponLuz(n) {
   post.mat.uniforms.expo.value = l.expo; post.mat.uniforms.sat.value = l.sat; pintaTodo();
 }
 
-// ---- ratas y miasma ----
+// ---- rats and miasma ----
 const R = rng(4), NR = 2600, ratas = [];
 const mR = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5).scale(0.42, 0.2, 0.19).translate(0, 0.16, 0), new THREE.MeshStandardMaterial({ color: 0x1e1814, roughness: 0.7 }), NR);
 const mCola = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.06, 0.06).translate(-0.62, 0.1, 0), new THREE.MeshStandardMaterial({ color: 0xb87a70 }), NR);
 mR.castShadow = true; mR.frustumCulled = mCola.frustumCulled = false; escena.add(mR, mCola);
 for (let i = 0; i < NR; i++) ratas.push({ q: c.casas[Math.floor(R() * c.casas.length)], f: R() * 99, v: 0.4 + R() * 0.7, r: 1.5 + R() * 0.9, s: R() < 0.5 ? 1 : -1, e: 0.8 + R() * 0.6 });
-for (let i = 0; i < 60; i++) ratas[i].q = c.casas.filter((q) => q.k === 0)[i % 24]; // que la aldea también se vea infestada
+for (let i = 0; i < 60; i++) ratas[i].q = c.casas.filter((q) => q.k === 0)[i % 24]; // so the village also looks infested
 const NM = 320, nubes = [], matN = new THREE.MeshBasicMaterial({ color: 0x5a7030, depthWrite: false });
-matN.onBeforeCompile = (s) => { // transparencia por tramado, como en pixel art
+matN.onBeforeCompile = (s) => { // dithered transparency, as in pixel art
   s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec2 g=mod(floor(gl_FragCoord.xy),4.); if(mod(g.x+g.y*2.,4.)>.5) discard;');
 };
 const mN = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), matN, NM); mN.frustumCulled = false; escena.add(mN);
 for (let i = 0; i < NM; i++) { const q = c.casas[Math.floor(((i + R()) / NM) * c.casas.length)]; nubes.push({ q, f: R() * 9, e: 0.6 + R() * 0.9 }); }
 
-// ---- estado ----
+// ---- state ----
 const total = c.casas.length, est = { sel: 0, sobre: -1 };
 const infoD = DISTRITOS.map((D, k) => { const l = c.casas.filter((q) => q.k === k); return { l, n: l.length, zonas: D.zonas.map((_, i) => l.filter((q) => q.zona === i)) }; });
 const hechas = (l) => l.reduce((s, q) => s + q.limpia, 0);
@@ -74,7 +74,7 @@ function pintaInf() {
 }
 function pintaTodo() { for (let i = 0; i < total; i++) pintaCasa(i); pintaVent(); pintaInf(); rey.visible = hechas(infoD[8].l) < infoD[8].n; ui(); }
 
-// ---- interfaz ----
+// ---- interface ----
 const pct = (l) => Math.floor((hechas(l) / l.length) * 100);
 $('#lista').innerHTML = DISTRITOS.map((D, k) => `<li><button data-k="${k}"><span class="n">${k + 1}</span><span class="t">${D.nombre}</span><span class="p"></span><i><b></b></i></button><div class="det"><p>${D.nota}</p><ul>${D.zonas.map((z) => `<li><span>${z}</span><span></span></li>`).join('')}</ul></div></li>`).join('');
 const eD = DISTRITOS.map((D, k) => { const e = document.createElement('button'); e.className = 'eti'; e.dataset.k = k; e.innerHTML = `<b>${D.nombre}</b><small></small>`; capa.append(e); return e; });
@@ -82,17 +82,17 @@ const eZ = DISTRITOS.flatMap((D, k) => D.zonas.map((z, i) => { const e = documen
 $('#barra').max = total;
 function ui() {
   const n = hechas(c.casas), act = infoD.findIndex((d) => hechas(d.l) < d.n);
-  $('#resumen').textContent = n === total ? `${CIUDAD} está limpia` : `${n} de ${total} casas limpias`; $('#barra').value = n;
+  $('#resumen').textContent = n === total ? `${CIUDAD} is clean` : `${n} of ${total} houses clean`; $('#barra').value = n;
   document.querySelectorAll('#lista>li').forEach((li, k) => {
     const p = pct(infoD[k].l), ab = abierto(k), estado = p === 100 ? 'limpio' : ab ? 'abierto' : 'cerrado';
-    li.className = `${estado}${k === est.sel ? ' sel' : ''}`; li.querySelector('.p').textContent = p === 100 ? 'Limpio' : ab ? `${p} %` : 'Cerrado'; li.querySelector('b').style.width = `${p}%`;
+    li.className = `${estado}${k === est.sel ? ' sel' : ''}`; li.querySelector('.p').textContent = p === 100 ? 'Clean' : ab ? `${p}%` : 'Locked'; li.querySelector('b').style.width = `${p}%`;
     li.firstChild.setAttribute('aria-expanded', k === est.sel);
-    li.querySelectorAll('ul li').forEach((z, i) => { const l = infoD[k].zonas[i]; z.lastChild.textContent = `${hechas(l)} / ${l.length} casas`; });
-    eD[k].className = `eti ${estado}${k === act ? ' act' : ''}`; eD[k].lastChild.textContent = p === 100 ? 'Limpio' : ab ? `${infoD[k].n - hechas(infoD[k].l)} casas infestadas` : 'Cerrado';
+    li.querySelectorAll('ul li').forEach((z, i) => { const l = infoD[k].zonas[i]; z.lastChild.textContent = `${hechas(l)} / ${l.length} houses`; });
+    eD[k].className = `eti ${estado}${k === act ? ' act' : ''}`; eD[k].lastChild.textContent = p === 100 ? 'Clean' : ab ? `${infoD[k].n - hechas(infoD[k].l)} infested houses` : 'Locked';
   });
 }
 
-// ---- cámara ----
+// ---- camera ----
 const ELEV = 0.74, cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 600), v3 = new THREE.Vector3();
 const TODO = { x: 0, z: 0, alto: 98 * K }, vis = { ...TODO }, meta = { ...TODO }; let W = 1, H = 1;
 const PX = 2;
@@ -116,7 +116,7 @@ function sobre(i, ev) {
   nota.hidden = i < 0; if (i < 0) return;
   const q = c.casas[i], D = DISTRITOS[q.k], r = lienzo.parentElement.getBoundingClientRect();
   const pend = infoD.findIndex((d) => hechas(d.l) < d.n);
-  nota.innerHTML = `<b>${D.zonas[q.zona]}, casa ${q.num}</b><br>${D.nombre}<br>${q.limpia ? 'Limpia' : `${q.ratas} ratas`}${!q.limpia && !abierto(q.k) ? `<br><em>Antes hay que limpiar: ${DISTRITOS[pend].nombre}</em>` : q.limpia ? '' : '<br><em>Clic para limpiarla</em>'}`;
+  nota.innerHTML = `<b>${D.zonas[q.zona]}, house ${q.num}</b><br>${D.nombre}<br>${q.limpia ? 'Clean' : `${q.ratas} rats`}${!q.limpia && !abierto(q.k) ? `<br><em>Clean this first: ${DISTRITOS[pend].nombre}</em>` : q.limpia ? '' : '<br><em>Click to clean it</em>'}`;
   nota.style.left = `${Math.min(ev.clientX - r.left + 14, r.width - 230)}px`; nota.style.top = `${Math.min(ev.clientY - r.top + 14, r.height - 110)}px`;
 }
 const dedos = new Map(); let mov = 0, pinza = 0;
@@ -141,15 +141,15 @@ lienzo.addEventListener('wheel', (ev) => {
 const elige = (ev) => { const b = ev.target.closest('[data-k]'); if (b) vuela(+b.dataset.k); };
 $('#lista').addEventListener('click', elige); capa.addEventListener('click', elige);
 $('#todo').addEventListener('click', () => Object.assign(meta, TODO));
-$('#luz').addEventListener('click', (ev) => { ponLuz(luz === 'dia' ? 'noche' : 'dia'); ev.target.textContent = luz === 'dia' ? 'Ver de noche' : 'Ver de día'; });
+$('#luz').addEventListener('click', (ev) => { ponLuz(luz === 'dia' ? 'noche' : 'dia'); ev.target.textContent = luz === 'dia' ? 'View at night' : 'View by day'; });
 function avanza(n) { c.casas.forEach((q, i) => { q.limpia = i < n; }); est.sel = c.casas[Math.min(n, total - 1)].k; pintaTodo(); }
 $('#barra').addEventListener('input', (ev) => avanza(+ev.target.value));
 
-// ---- bucle ----
+// ---- loop ----
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), EJE = new THREE.Vector3(0, 1, 0), S = new THREE.Vector3();
 function anima(t) {
   uT.value = t;
-  ratas.forEach((r, i) => { // dan vueltas a su casa a tirones
+  ratas.forEach((r, i) => { // they circle their house in fits and starts
     const f = r.f + (t * r.v + Math.sin(t * r.v * 2 + r.f) * 0.45) * r.s * 0.8, rr = r.r + Math.sin(f * 3 + r.f) * 0.25, x = r.q.x + Math.cos(f) * rr, z = r.q.z + Math.sin(f) * rr;
     M4.compose(v3.set(x, r.q.y + 0.05, z), Q.setFromAxisAngle(EJE, -f - r.s * Math.PI / 2), S.setScalar(r.q.limpia ? 0 : r.e)); mR.setMatrixAt(i, M4); mCola.setMatrixAt(i, M4);
   });

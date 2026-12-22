@@ -1,4 +1,4 @@
-// Lo que queda de las ratas: manchas en el suelo que se van acumulando y despojos que saltan.
+// What is left of the rats: stains that build up on the ground and chunks that fly.
 import * as THREE from 'three';
 import { NR, RESTO, resto } from './raster.js';
 
@@ -15,7 +15,7 @@ export class Restos {
       fragmentShader: `uniform sampler2D tex; uniform vec3 uLuz; varying vec2 vU; varying float vD; void main(){ vec4 c=texture2D(tex,vU); if(c.a<.5) discard; vec2 t=floor(vU*vec2(${32 * NR}.,32.)); if(fract(sin(dot(t,vec2(12.98,78.23)))*43758.5)<vD) discard; gl_FragColor=vec4(c.rgb*uLuz,.86); }` }));
     this.malla.frustumCulled = false; this.malla.renderOrder = 0;
   }
-  // con miles de muertes por segundo solo se dejan unas cuantas: si no, el suelo parpadearía
+  // with thousands of deaths per second only a few are left: otherwise the ground would flicker
   pon(tipo, x, y, z, tam, giro = Math.random() * 6.283, dura = 45) {
     this.tandas++; if (this.frec > 60 && tipo !== 'grieta' && Math.random() > 60 / this.frec) return;
     const i = this.i, [a, k] = RESTO[tipo]; this.i = (i + 1) % this.max; this.n = Math.max(this.n, i + 1); this.a.array.set([x, y + 0.095, z, tam], i * 4); this.b.array.set([a + Math.floor(Math.random() * k), giro, this.t, dura], i * 4); this.sucio = true;
@@ -24,7 +24,7 @@ export class Restos {
   limpia() { this.i = this.n = 0; this.g.instanceCount = 0; }
 }
 
-export class Trozos { // despojos con peso: vuelan, giran, rebotan y manchan al caer
+export class Trozos { // chunks with weight: they fly, spin, bounce and stain where they land
   constructor(max = 260) { this.l = []; this.max = max; }
   suelta(x, y, z, vx, vy, vz, f, tam = 1, dura = 2.4, tinte = 0) { if (this.l.length >= this.max) this.l.shift(); this.l.push({ x, y, z, vx, vy, vz, f, tam, t: 0, dura, g: Math.random() * 6.283, vg: (Math.random() - 0.5) * 26, dir: vx < 0 ? -1 : 1, tinte, b: 0 }); }
   paso(dt, altura, cae) {

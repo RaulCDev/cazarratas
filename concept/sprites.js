@@ -1,11 +1,11 @@
-/* Cazarratas — arte conceptual en pixel art.
- * Todo se dibuja a baja resolución en canvas y se escala con image-rendering: pixelated.
- * Los sprites son mapas de caracteres: cada letra es un color de su paleta, '.' es transparente.
+/* Cazarratas — pixel art concept art.
+ * Everything is drawn at low resolution on canvas and scaled with image-rendering: pixelated.
+ * Sprites are character maps: each letter is a colour from its palette, '.' is transparent.
  */
 (function (global) {
   'use strict';
 
-  // ---------- utilidades ----------
+  // ---------- utilities ----------
   function rng(seed) {
     let s = (seed >>> 0) || 1;
     return function () {
@@ -36,10 +36,10 @@
     }
   }
 
-  // ---------- paletas ----------
+  // ---------- palettes ----------
   const OUT = '#1a1220';
 
-  // ---------- ratas ----------
+  // ---------- rats ----------
   const RAT_TOP = [
     '................',
     '...........kk...',
@@ -64,13 +64,13 @@
   const RAT_PAL = { k: OUT, p: '#d98a98', e: '#0d0910', g: '#7d7685', G: '#a8a2b0', d: '#514a5a' };
 
   const RAT_TYPES = {
-    comun:   { name: 'Rata común', pal: {}, hp: 1, reward: 1, desc: 'La de toda la vida. Un golpe y fuera.' },
-    cloaca:  { name: 'Rata de cloaca', pal: { g: '#7a5a3e', G: '#a07a52', d: '#4f3826' }, hp: 2, reward: 3, desc: 'Sale por las alcantarillas. Más dura.' },
-    peste:   { name: 'Rata de la peste', pal: { g: '#6f8a4e', G: '#94b06a', d: '#475e30', e: '#ffde3b' }, hp: 3, reward: 8, desc: 'Si escapa, contagia al barrio.' },
-    albina:  { name: 'Rata albina', pal: { g: '#d8d4dc', G: '#f4f2f6', d: '#a9a3b0', e: '#e0323c' }, hp: 1, reward: 25, desc: 'Rara y muy rápida. Botín gordo.' },
-    soldado: { name: 'Rata soldado', pal: {}, hp: 5, reward: 12, hat: 'helmet', desc: 'Lleva yelmo. Hace falta un buen mazo.' },
-    ladrona: { name: 'Rata ladrona', pal: { g: '#4c4552', G: '#6c6475', d: '#332d38' }, hp: 2, reward: 15, hat: 'sack', desc: 'Te roba monedas si no la paras.' },
-    rey:     { name: 'Rey Rata', pal: { g: '#5e4766', G: '#7f6589', d: '#3d2c44', e: '#e0323c' }, hp: 40, reward: 200, hat: 'crown', boss: true, desc: 'Jefe del distrito. Aparece cada cierto tiempo.' },
+    comun:   { name: 'Common rat', pal: {}, hp: 1, reward: 1, desc: 'The classic one. One hit and it is gone.' },
+    cloaca:  { name: 'Sewer rat', pal: { g: '#7a5a3e', G: '#a07a52', d: '#4f3826' }, hp: 2, reward: 3, desc: 'Comes out of the sewers. Tougher.' },
+    peste:   { name: 'Plague rat', pal: { g: '#6f8a4e', G: '#94b06a', d: '#475e30', e: '#ffde3b' }, hp: 3, reward: 8, desc: 'If it escapes, it infects the neighbourhood.' },
+    albina:  { name: 'Albino rat', pal: { g: '#d8d4dc', G: '#f4f2f6', d: '#a9a3b0', e: '#e0323c' }, hp: 1, reward: 25, desc: 'Rare and very fast. Big loot.' },
+    soldado: { name: 'Soldier rat', pal: {}, hp: 5, reward: 12, hat: 'helmet', desc: 'Wears a helmet. You need a good mallet.' },
+    ladrona: { name: 'Thief rat', pal: { g: '#4c4552', G: '#6c6475', d: '#332d38' }, hp: 2, reward: 15, hat: 'sack', desc: 'Steals your coins if you do not stop it.' },
+    rey:     { name: 'Rat King', pal: { g: '#5e4766', G: '#7f6589', d: '#3d2c44', e: '#e0323c' }, hp: 40, reward: 200, hat: 'crown', boss: true, desc: 'District boss. Appears every so often.' },
   };
 
   const HATS = {
@@ -79,7 +79,7 @@
     sack:   { x: 5, y: 0, rows: ['..k..', '.kSk.', 'kSSSk', 'kS$Sk', 'kkkkk'], pal: { k: OUT, S: '#b08a52', $: '#f2c94c' } },
   };
 
-  // Caja del sprite de rata: 16x14 (3 filas de margen superior para sombreros)
+  // Rat sprite box: 16x14 (3 rows of top margin for hats)
   const RAT_W = 16, RAT_H = 14, RAT_PAD = 3;
   function drawRat(ctx, type, x, y, opts) {
     opts = opts || {};
@@ -97,44 +97,44 @@
     }
   }
 
-  // ---------- objetos ----------
+  // ---------- objects ----------
   const OBJ = {
-    barril: { name: 'Barril', rows: [
+    barril: { name: 'Barrel', rows: [
       '..kkkkkk..', '.kbBBBBbk.', 'kbBBBBBBbk', 'kiiiiiiiik', 'kbBBBBBBbk', 'kbBbBBBBbk',
       'kbBBBBBBbk', 'kbBBBbBBbk', 'kiiiiiiiik', 'kbBBBBBBbk', '.kbBBBBbk.', '..kkkkkk..'],
       pal: { k: OUT, b: '#6b4423', B: '#9a6a3a', i: '#55585e' } },
-    caja: { name: 'Caja', rows: [
+    caja: { name: 'Crate', rows: [
       'kkkkkkkkkk', 'kBBBBBBBBk', 'kBkbbbbkBk', 'kBbkbbkbBk', 'kBbbkkbbBk',
       'kBbbkkbbBk', 'kBbkbbkbBk', 'kBkbbbbkBk', 'kBBBBBBBBk', 'kkkkkkkkkk'],
       pal: { k: OUT, b: '#8a5a30', B: '#b98a52' } },
-    saco: { name: 'Saco de grano', rows: [
+    saco: { name: 'Sack of grain', rows: [
       '...k..k...', '....kk....', '...kssk...', '..kSSSSk..', '.kSSSSSSk.',
       'kSSSsSSSSk', 'kSSSSSSSsk', 'kSsSSSSSSk', 'kSSSSSSSSk', '.kkkkkkkk.'],
       pal: { k: OUT, S: '#c9a96e', s: '#9c7c4a' } },
-    queso: { name: 'Queso (cebo)', rows: [
+    queso: { name: 'Cheese (bait)', rows: [
       '......kk.', '....kkyyk', '..kkyyyYk', 'kkyyoyyYk', 'kyyyyyyok', 'kyyoyyyYk', 'kkkkkkkkk'],
       pal: { k: OUT, y: '#f2c94c', Y: '#fff0a0', o: '#c98a1c' } },
-    moneda: { name: 'Moneda', rows: [
+    moneda: { name: 'Coin', rows: [
       '.kkkkk.', 'kyYYYyk', 'kYyyyok', 'kYyYyok', 'kYyyyok', 'kyooook', '.kkkkk.'],
       pal: { k: OUT, y: '#e8b923', Y: '#fff0a0', o: '#b07d12' } },
-    antorcha: { name: 'Antorcha', rows: [
+    antorcha: { name: 'Torch', rows: [
       '..f..', '.fFf.', '.FwF.', '.fFf.', '..b..', '.kbk.', '.kbk.', 'iiiii', '.kbk.', '.kbk.', '..b..', '..b..'],
       pal: { k: OUT, f: '#ff8a2a', F: '#ffd65a', w: '#fff3c4', b: '#6b4423', i: '#55585e' } },
-    trampa: { name: 'Ratonera', rows: [
+    trampa: { name: 'Rat trap', rows: [
       '..iiiiiii...', '..i.....i...', 'kkkkkkkkkkkk', 'kBBBBBBBByBk', 'kbbbbbbbbbbk', 'kkkkkkkkkkkk'],
       pal: { k: OUT, i: '#a7adb5', B: '#b98a52', b: '#8a5a30', y: '#f2c94c' } },
-    veneno: { name: 'Veneno', rows: [
+    veneno: { name: 'Poison', rows: [
       '..kkk..', '..kck..', '..kgk..', '.kgggk.', 'kvvvvvk', 'kvVvvvk', 'kvvXvvk', 'kvvvvvk', 'kvvvvvk', '.kkkkk.'],
       pal: { k: OUT, c: '#8a5a30', g: '#b8d8e0', v: '#5fae3e', V: '#9be07a', X: '#f4efe6' } },
-    mazo: { name: 'Mazo', rows: [
+    mazo: { name: 'Mallet', rows: [
       '.kkkkkk.', 'kBBBBBBk', 'kBbbbbBk', 'kbbbbbbk', '.kkkkkk.', '...kbk..', '...kbk..',
       '...kbk..', '...kbk..', '...kbk..', '...kLk..', '...kLk..', '...kbk..', '...kk...'],
       pal: { k: OUT, B: '#9a9fa8', b: '#6b4423', L: '#c8283a' } },
-    gato: { name: 'Gato cazador', rows: [
+    gato: { name: 'Hunting cat', rows: [
       '.k..k.......', 'kckkck......', 'kcccck......', 'kEccEk......', 'kcnnck....k.', '.kcck....kck',
       '.kcccck..kck', 'kcccccck.kk.', 'kccWWcccck..', 'kccWWccccck.', '.kkkkkkkkk..'],
       pal: { k: OUT, c: '#e0883a', E: '#3fbf5a', n: '#d98a98', W: '#f4efe6' } },
-    cazador: { name: 'El cazarratas', rows: [
+    cazador: { name: 'The rat catcher', rows: [
       '......kkkk......', '.....khhhhk.....', '....khhHhhhk....', '...khhhhhhhhk...', '..kkkkkkkkkkkk..',
       '.....kssssk.....', '.....kEssEk.....', '.....ksssnk.....', '.....kbbbbk.....', '....kttkkttk....',
       '...kttttttttk...', '..ksttttttttsk..', '..ktkttttttktk..', '..kskLLLLLLksk..', '...kttttTttk....',
@@ -142,7 +142,7 @@
       '...kBBk..kBBk...', '..kBBBk..kBBBk..', '..kkkkk..kkkkk..'],
       pal: { k: OUT, h: '#5b4636', H: '#7a604a', s: '#e8b48a', E: '#1a1220', n: '#c78e66', b: '#6b4a2e',
              t: '#3f6b47', T: '#2f5236', L: '#6b4423', p: '#4a4458', B: '#3a2a1e' } },
-    alcantarilla: { name: 'Alcantarilla', rows: [
+    alcantarilla: { name: 'Sewer grate', rows: [
       'kkkkkkkkkkkkkkkk', 'kiKiKiKiKiKiKiKk', 'kiKiKiKiKiKiKiKk', 'kiKiKiKiKiKiKiKk', 'kiKiKiKiKiKiKiKk', 'kkkkkkkkkkkkkkkk'],
       pal: { k: OUT, i: '#5d5a5f', K: '#0b0809' } },
   };
@@ -150,7 +150,7 @@
   const SPLAT = { rows: ['..r...r...', '.rRr.rr.r.', 'rrRRrrRrr.', '.rrrrrrr..'], pal: { r: '#7a1d24', R: '#b0303a' } };
   const HIT = { rows: ['w...w', '.w.w.', '..W..', '.w.w.', 'w...w'], pal: { w: '#fff3c4', W: '#ffffff' } };
 
-  // ---------- fuente de 3x5 para números flotantes ----------
+  // ---------- 3x5 font for floating numbers ----------
   const DIGITS = {
     '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'],
     '2': ['111', '001', '111', '100', '111'], '3': ['111', '001', '111', '001', '111'],
@@ -175,7 +175,7 @@
     }
   }
 
-  // ---------- escena de la calle ----------
+  // ---------- street scene ----------
   const DAY = {
     sky: ['#6fa8dc', '#86b8e2', '#9ec8e8', '#b8d8ee', '#d4e6f0'],
     far: '#93aac0', far2: '#a9bccd',
@@ -192,7 +192,7 @@
       const b = Math.min(bands - 1, Math.floor(y / bh));
       rect(ctx, 0, y, w, 1, P.sky[b]);
       const inBand = y - b * bh;
-      if (b > 0 && inBand < 3) { // dithering entre bandas
+      if (b > 0 && inBand < 3) { // dithering between bands
         ctx.fillStyle = P.sky[b - 1];
         const step = inBand === 0 ? 2 : (inBand === 1 ? 3 : 4);
         for (let x = (y % 2); x < w; x += step) ctx.fillRect(x, y, 1, 1);
@@ -203,7 +203,7 @@
         const x = Math.floor(R() * w), y = Math.floor(R() * h * 0.6);
         px(ctx, x, y, R() < 0.25 ? '#ffffff' : '#7d86b8');
       }
-      // luna
+      // moon
       const mx = Math.floor(w * 0.82), my = 26, mr = 10;
       for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) {
         const d = x * x + y * y;
@@ -224,7 +224,7 @@
   }
 
   function drawFarCity(ctx, w, gy, P, R) {
-    // castillo y catedral al fondo
+    // castle and cathedral in the background
     const base = gy - 18;
     const castleX = Math.floor(w * 0.12);
     rect(ctx, castleX, base - 40, 60, 40, P.far);
@@ -232,16 +232,16 @@
     rect(ctx, castleX - 6, base - 62, 14, 62, P.far);
     rect(ctx, castleX + 50, base - 56, 14, 56, P.far);
     for (let i = 0; i < 14; i += 4) { rect(ctx, castleX - 6 + i, base - 65, 2, 3, P.far); rect(ctx, castleX + 50 + i, base - 59, 2, 3, P.far); }
-    // bandera
+    // flag
     rect(ctx, castleX + 1, base - 74, 1, 9, P.far);
     rect(ctx, castleX + 2, base - 74, 6, 3, '#9e2a35');
-    // catedral
+    // cathedral
     const cx = Math.floor(w * 0.62);
     rect(ctx, cx, base - 30, 40, 30, P.far2);
     for (let i = 0; i < 26; i++) rect(ctx, cx + 14 - Math.floor(i / 3), base - 30 - 26 + i, 12 + 2 * Math.floor(i / 3) - 12 + 2, 1, P.far2);
     rect(ctx, cx + 16, base - 70, 8, 40, P.far2);
     for (let i = 0; i < 18; i++) rect(ctx, cx + 20 - Math.floor(i / 4), base - 88 + i, 1 + 2 * Math.floor(i / 4), 1, P.far2);
-    // tejados lejanos
+    // distant rooftops
     for (let x = 0; x < w; x += 14) {
       const hh = 6 + Math.floor(R() * 10);
       for (let i = 0; i < 7; i++) rect(ctx, x + i, base - hh - i, 14 - 2 * i, 1, P.far2);
@@ -281,21 +281,21 @@
     const roof = ROOFS[Math.floor(R() * ROOFS.length)];
     const shutter = R() < 0.6 ? SHUTTERS[Math.floor(R() * SHUTTERS.length)] : null;
     const topY = gy - floors * fh;
-    // plantas (la baja más estrecha: voladizo medieval)
+    // floors (the lower one narrower: medieval overhang)
     for (let f = 0; f < floors; f++) {
       const fy = gy - (f + 1) * fh;
       const inset = f === 0 ? 3 : 0;
       const fx = x + inset, fw = w - 2 * inset;
       const base = f === 0 ? '#b8b0a0' : plaster;
       rect(ctx, fx, fy, fw, fh, base);
-      if (f === 0) { // zócalo de piedra
+      if (f === 0) { // stone plinth
         for (let yy = fy + 2; yy < fy + fh; yy += 4) for (let xx = fx + ((yy / 4) % 2 ? 0 : 3); xx < fx + fw; xx += 7) rect(ctx, xx, yy, 1, 4, '#8f877a');
         for (let yy = fy + 2; yy < fy + fh; yy += 4) rect(ctx, fx, yy, fw, 1, '#8f877a');
       }
       rect(ctx, fx, fy, fw, 2, BEAM);
       rect(ctx, fx, fy, 2, fh, BEAM); rect(ctx, fx + fw - 2, fy, 2, fh, BEAM);
       if (f > 0) {
-        rect(ctx, fx - 1, fy + fh - 2, fw + 2, 2, BEAM); // viga del voladizo
+        rect(ctx, fx - 1, fy + fh - 2, fw + 2, 2, BEAM); // overhang beam
         const panels = Math.max(2, Math.round(fw / 14));
         const pw = fw / panels;
         for (let p = 1; p < panels; p++) rect(ctx, fx + Math.round(p * pw) - 1, fy, 2, fh, BEAM);
@@ -303,7 +303,7 @@
           const px0 = fx + Math.round(p * pw) + 1;
           if ((p + f) % 2 === 0 && R() < 0.8) {
             drawWindow(ctx, px0 + Math.round(pw / 2) - 4, fy + Math.round(fh / 2) - 4, R, lights, shutter);
-          } else { // riostra diagonal
+          } else { // diagonal brace
             const len = Math.min(Math.round(pw) - 3, fh - 3);
             for (let i = 0; i < len; i++) rect(ctx, px0 + i, fy + fh - 3 - i, 2, 1, BEAM);
           }
@@ -313,7 +313,7 @@
         if (fw > 40) drawWindow(ctx, fx + 6, fy + 6, R, lights, null);
       }
     }
-    // tejado
+    // roof
     const gable = R() < 0.55;
     const rh = gable ? Math.floor(w * 0.5) : 12;
     for (let i = 0; i < rh; i++) {
@@ -327,13 +327,13 @@
     }
     rect(ctx, x - 3, topY - 1, w + 6, 1, OUT);
     if (gable && R() < 0.7) drawWindow(ctx, x + Math.floor(w / 2) - 3, topY - Math.floor(rh / 2) - 1, R, lights, null);
-    // chimenea
+    // chimney
     if (R() < 0.6) {
       const chx = x + Math.floor(w * (gable ? 0.7 : 0.75));
       const chTop = topY - (gable ? Math.floor(rh * 0.55) : rh) - 8;
       rect(ctx, chx, chTop, 6, 12, '#7c6f66'); rect(ctx, chx - 1, chTop, 8, 2, '#5c524b');
     }
-    // antorcha en la esquina
+    // torch on the corner
     if (R() < 0.5) props.push({ kind: 'antorcha', x: x + 1, y: gy - fh - 4 });
   }
 
@@ -351,7 +351,7 @@
         x += sw;
       }
     }
-    // charcos
+    // puddles
     for (let i = 0; i < 2; i++) {
       const cx = Math.floor(R() * (w - 40)) + 20, cy = gy + 16 + Math.floor(R() * (h - gy - 26));
       rect(ctx, cx - 8, cy, 16, 2, '#4d5a6a'); rect(ctx, cx - 5, cy - 1, 10, 1, '#4d5a6a'); rect(ctx, cx - 4, cy, 3, 1, '#7d8ea0');
@@ -363,14 +363,14 @@
     for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
       const d = Math.sqrt(x * x + y * y) / r;
       if (d > 1) continue;
-      // tres anillos con tramado, sin degradado suave
+      // three dithered rings, no smooth gradient
       const lvl = d < 0.4 ? 3 : d < 0.7 ? 2 : 1;
       const keep = lvl === 3 || (lvl === 2 && (x + y) % 2 === 0) || (lvl === 1 && x % 2 === 0 && y % 2 === 0);
       if (keep) ctx.fillRect(cx + x, cy + y, 1, 1);
     }
   }
 
-  /** Dibuja la calle completa. Devuelve info útil (suelo, alcantarillas) para colocar ratas. */
+  /** Draws the whole street. Returns useful info (ground, sewers) for placing rats. */
   function renderStreet(ctx, opts) {
     const w = opts.w || 320, h = opts.h || 180;
     const night = opts.time === 'night';
@@ -381,7 +381,7 @@
     drawSky(ctx, w, h, P, R, night);
     drawFarCity(ctx, w, gy, P, R);
 
-    // capa de primer plano en un canvas aparte para poder teñirla de noche
+    // foreground layer on a separate canvas so it can be tinted at night
     const fg = document.createElement('canvas'); fg.width = w; fg.height = h;
     const f = fg.getContext('2d');
     const lights = [], props = [];
@@ -392,7 +392,7 @@
       drawHouse(f, x, hw, Math.min(hh, gy - 8), gy, R, lights, props);
       x += hw + (R() < 0.3 ? 6 : 0);
     }
-    // cartel de taberna
+    // tavern sign
     const sx = Math.floor(w * 0.36);
     rect(f, sx, gy - 52, 12, 1, '#2a2a2e'); rect(f, sx + 2, gy - 51, 1, 3, '#2a2a2e'); rect(f, sx + 9, gy - 51, 1, 3, '#2a2a2e');
     rect(f, sx, gy - 48, 12, 9, BEAM); rect(f, sx + 1, gy - 47, 10, 7, '#b98a52');
@@ -403,7 +403,7 @@
     const grates = (opts.grates || [0.62]).map(g => ({ x: Math.floor(w * g), y: gy + 12 }));
     grates.forEach(g => drawSprite(f, OBJ.alcantarilla, g.x, g.y));
 
-    // objetos junto a las paredes
+    // objects against the walls
     const stuff = ['barril', 'caja', 'saco', 'barril', 'caja'];
     for (let i = 0; i < 5; i++) {
       const o = OBJ[stuff[i]];
@@ -431,7 +431,7 @@
     return { w, h, groundY: gy, grates };
   }
 
-  // ---------- campo de juego interactivo (boceto / spike) ----------
+  // ---------- interactive playfield (sketch / spike) ----------
   class RatField {
     constructor(canvas, opts) {
       this.c = canvas; this.ctx = canvas.getContext('2d');
@@ -499,7 +499,7 @@
         rt.t += dt; rt.flash = Math.max(0, rt.flash - dt);
         if (rt.pause > 0) { rt.pause -= dt; continue; }
         rt.x += rt.dir * rt.speed * dt;
-        if (this.R() < 0.004) rt.pause = 0.4 + this.R() * 0.8; // se para a olisquear
+        if (this.R() < 0.004) rt.pause = 0.4 + this.R() * 0.8; // stops to sniff
         if (this.R() < 0.003) rt.dir *= -1;
         const maxY = h - RAT_H * rt.sc - 1;
         rt.y = Math.max(groundY - 4, Math.min(maxY, rt.y + (this.R() - 0.5) * 0.6));

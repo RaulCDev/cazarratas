@@ -1,5 +1,6 @@
-// Pantalla del árbol: se arrastra, se amplía y se compra pulsando (mantener repite).
+// Skill tree screen: drag, zoom, and click to buy (hold to repeat).
 import { ARBOL, abierto, comprar, coste, lleno, nivel, num, puede } from './logica.js';
+import { T } from './idioma.js';
 import { icono } from './raster.js';
 import { suena } from './sonido.js';
 
@@ -16,9 +17,9 @@ export function crearArbol(e, alComprar) {
     el[id] = { b, r, est: '' };
     b.addEventListener('pointerenter', (v) => { if (v.pointerType === 'mouse') { sel = id; pinta(); } });
     b.addEventListener('focus', () => { if (!tactil) { sel = id; pinta(); } });
-    b.addEventListener('click', (v) => { if (v.detail === 0) compra(id); }); // teclado
+    b.addEventListener('click', (v) => { if (v.detail === 0) compra(id); }); // keyboard
   }
-  const precio = (id) => `${num(coste(e, id))} ${ARBOL[id].sellos ? (coste(e, id) === 1 ? 'sello' : 'sellos') : 'monedas'}`;
+  const precio = (id) => `${num(coste(e, id))} ${ARBOL[id].sellos ? (coste(e, id) === 1 ? T('seal', 'sello') : T('seals', 'sellos')) : T('coins', 'monedas')}`;
   function compra(id) { if (!comprar(e, id)) { suena('no'); return false; } suena('compra'); alComprar(id); pinta(); return true; }
   const visto = (id) => { const p = ARBOL[id].de; return abierto(e, id) ? 2 : abierto(e, p) ? 1 : 0; };
   function pinta() {
@@ -29,7 +30,7 @@ export function crearArbol(e, alComprar) {
       b.children[1].textContent = v === 2 ? n.n : ''; b.children[2].textContent = v === 2 && !lleno(e, id) ? precio(id) : '';
     }
     ficha.hidden = !sel; if (sel && visto(sel) === 2) {
-      const n = ARBOL[sel], l = nivel(e, sel), ll = lleno(e, sel), h = `<h3>${n.n}</h3><p>${n.d(l)}</p>${ll ? '' : `<p class="sig">Siguiente: ${n.d(l + 1)}</p>`}<p class="pie">${ll ? 'Al máximo' : `Cuesta ${precio(sel)}. ${tactil ? 'Toca otra vez para comprar.' : 'Clic para comprar; mantén pulsado para repetir.'}`}</p>`;
+      const n = ARBOL[sel], l = nivel(e, sel), ll = lleno(e, sel), h = `<h3>${n.n}</h3><p>${n.d(l)}</p>${ll ? '' : `<p class="sig">${T('Next', 'Siguiente')}: ${n.d(l + 1)}</p>`}<p class="pie">${ll ? T('Maxed out', 'Al máximo') : `${T('Costs', 'Cuesta')} ${precio(sel)}. ${tactil ? T('Tap again to buy.', 'Toca otra vez para comprar.') : T('Click to buy; hold to repeat.', 'Clic para comprar; mantén pulsado para repetir.')}`}</p>`;
       if (ficha.dataset.h !== h) { ficha.dataset.h = h; ficha.innerHTML = h; }
     } else ficha.hidden = true;
     $('oro2').textContent = num(e.oro); $('sellos2').textContent = num(e.sellos);

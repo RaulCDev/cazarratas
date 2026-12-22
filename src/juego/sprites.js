@@ -1,10 +1,10 @@
-// Convierte los modelos de rata en sprites planos y los dibuja por miles, siempre de cara a la cámara.
+// Turns the rat models into flat sprites and draws thousands of them, always facing the camera.
 import * as THREE from 'three';
 import { crearRata, TIPOS as MODELOS, BRILLO } from '../motor/rata.js';
 import { TIPOS } from './logica.js';
 import { Raster, automata, gato, trampa, trozo } from './raster.js';
 
-export const CW = 48, CH = 32, FR = 8, ANCHO_U = 2.2; // celda en píxeles y su ancho en el mundo
+export const CW = 48, CH = 32, FR = 8, ANCHO_U = 2.2; // cell in pixels and its width in the world
 const FILAS = TIPOS.length + 4;
 export const FILA = Object.fromEntries([...TIPOS, 'gato', 'automata', 'trampa', 'trozo'].map((k, i) => [k, i]));
 
@@ -23,7 +23,7 @@ const ASPECTO = {
 };
 const mt = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, emissive: c, emissiveIntensity: 0.25, side: THREE.DoubleSide });
 const ORO = 0xffc428;
-const ACC = { // exagerados a propósito: tienen que leerse en muy pocos píxeles
+const ACC = { // exaggerated on purpose: they must read in very few pixels
   corona(c) { const s = new THREE.Shape([[-0.17, 0], [0.17, 0], [0.21, 0.25], [0.09, 0.12], [0, 0.29], [-0.09, 0.12], [-0.21, 0.25]].map(([x, y]) => new THREE.Vector2(x, y))), m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: ORO, side: THREE.DoubleSide })), b = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.07, 0.02), mt(0x9a1fb0)); m.position.set(0.25, 0.38, 0.17); m.rotation.z = -0.12; b.position.set(0, 0.035, 0.02); m.add(b); c.add(m); },
   lazo(c, cola) { const g = new THREE.Group(); for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.2, 4), mt(0xe8182c)); m.rotation.z = s * Math.PI / 2; m.position.x = s * 0.11; g.add(m); const t = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.17, 0.03), mt(0xb01020)); t.position.set(s * 0.06, -0.12, 0); t.rotation.z = s * 0.4; g.add(t); } g.add(new THREE.Mesh(new THREE.SphereGeometry(0.06), mt(0xff7080))); g.position.set(-0.03, 0.05, 0.03); cola[5].add(g); },
   bufanda(c, cola) { const m = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.045, 6, 14), mt(0x2060d8)); m.rotation.y = Math.PI / 2; m.position.set(0.2, 0.23, 0); c.add(m); const t = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.04), mt(0x3a80f0)); t.position.set(0.02, 0.36, 0.1); t.rotation.z = -0.35; c.add(t); },
@@ -35,13 +35,13 @@ const ACC = { // exagerados a propósito: tienen que leerse en muy pocos píxele
   capa(c) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10, 0, 6.283, 0, 1.45), mt(0xc81830)); m.scale.set(1.35, 1.05, 0.95); m.position.set(-0.18, 0.21, 0); c.add(m); const b = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.045, 6, 14), mt(0xf8f0e0)); b.rotation.y = Math.PI / 2; b.position.set(0.14, 0.24, 0); c.add(b); },
 };
 
-function cara(c, a, orejas) { // orejas y ojos de caricatura: con tan pocos píxeles los reales no se ven
+function cara(c, a, orejas) { // cartoon ears and eyes: with so few pixels the real ones are invisible
   const pon = (r, col, x, y, z, p = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({ color: col })); m.position.set(x, y, z); m.scale.z = p; c.add(m); };
   if (orejas) { pon(0.085, a.lomo, 0.2, 0.36, 0.1, 0.3); pon(0.062, a.piel, 0.205, 0.36, 0.14, 0.3); }
   pon(0.036, 0x100a0e, 0.36, 0.27, 0.16); pon(0.02, 0xffffff, 0.375, 0.285, 0.2);
 }
-const Q = 5; // sobremuestreo
-const tonos = (a) => { // cada zona de la rata tiene tres tonos planos
+const Q = 5; // supersampling
+const tonos = (a) => { // each area of the rat has three flat tones
   const l = []; const mete = (h, ks) => { const c = new THREE.Color(h); for (const k of ks) { const d = c.clone().convertLinearToSRGB(); l.push([d.r * k, d.g * k, d.b * k].map((v) => Math.min(255, Math.round(v * 255)))); } };
   mete(a.lomo, [0.62, 0.86, 1.12]); mete(a.vientre, [0.85, 1.08]); mete(a.piel, [0.72, 1]); l.push([16, 10, 14]);
   for (const c of COLACC) if (a.a) mete(c, [0.7, 1.05]); return l;
@@ -80,8 +80,8 @@ export function crearAtlas(renderer) {
   return { lienzo, tex: t };
 }
 
-// malla de n sprites; escribe con pon(x, y, z, fila, cuadro, dir, tam, destello, veneno, disuelto, tono, giro, sx, sy, corte)
-// destello negativo = chamuscada. corte: 1 solo la mitad de delante, 2 solo la de atrás, -1 sin sombra
+// mesh of n sprites; write with pon(x, y, z, row, frame, dir, size, flash, poison, dissolve, tone, rotation, sx, sy, cut)
+// negative flash = charred. cut: 1 front half only, 2 back half only, -1 no shadow
 export class Sprites {
   constructor(n, tex) {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -122,7 +122,7 @@ export class Sprites {
   acaba() { this.g.instanceCount = this.n; for (const a of [this.p, this.a, this.b, this.c]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * a.itemSize); a.needsUpdate = true; } }
 }
 
-// partículas cuadradas y bocanadas con transparencia por tramado
+// square particles and puffs with dithered transparency
 export class Particulas {
   constructor(n) {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -133,7 +133,7 @@ export class Particulas {
     }));
     this.malla.frustumCulled = false; this.malla.renderOrder = 3; this.col = new THREE.Color();
   }
-  suelta(x, y, z, vx, vy, vz, tam, color, dura, grav = 9, alfa = 1, suelo = null) { if (this.vivas.length < this.max * 0.6) this.vivas.push({ x, y, z, vx, vy, vz, tam, c: this.col.set(color).toArray(), t: 0, dura, grav, alfa, suelo }); } // `suelo` se llama al tocar tierra
+  suelta(x, y, z, vx, vy, vz, tam, color, dura, grav = 9, alfa = 1, suelo = null) { if (this.vivas.length < this.max * 0.6) this.vivas.push({ x, y, z, vx, vy, vz, tam, c: this.col.set(color).toArray(), t: 0, dura, grav, alfa, suelo }); } // `suelo` is called when touching the ground
   empieza() { this.n = 0; }
   pon(x, y, z, tam, c, alfa) { if (this.n >= this.max) return; const i = this.n++ * 4; this.p.array.set([x, y, z, tam], i); this.c.array.set([c[0], c[1], c[2], alfa], i); }
   paso(dt) {

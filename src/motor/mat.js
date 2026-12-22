@@ -1,4 +1,4 @@
-// Materiales: grano "por téxel" calculado en el shader, sin texturas externas.
+// Materials: "per-texel" grain computed in the shader, no external textures.
 import * as THREE from 'three';
 
 export function rng(seed) {
@@ -18,11 +18,11 @@ float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
              mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
 `;
 
-// Material con grano. En InstancedMesh usa el atributo aGrain (escala xyz, amplitud).
+// Material with grain. On InstancedMesh it uses the aGrain attribute (xyz scale, amplitude).
 export function matGrano(params, grano = [14, 14, 14, 0.25]) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.9, ...params });
   m.userData.uGrano = { value: new THREE.Vector4(...grano) };
-  m.userData.uEsc = { value: 1 }; // escala de manchas y suciedad (mayor en el mapa)
+  m.userData.uEsc = { value: 1 }; // scale of stains and grime (larger on the map)
   m.onBeforeCompile = (s) => {
     s.uniforms.uGrano = m.userData.uGrano; s.uniforms.uEsc = m.userData.uEsc;
     s.vertexShader = s.vertexShader
@@ -44,8 +44,8 @@ export function matGrano(params, grano = [14, 14, 14, 0.25]) {
         varying vec3 vGP; varying vec3 vWP; varying float vAmp; uniform float uEsc; ${RUIDO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb*=1.+(h31(floor(vGP))-.5)*vAmp;
-        diffuseColor.rgb*=.82+.36*vn(vWP*1.3*uEsc);                       // manchas grandes
-        diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,1.1,vWP.y*uEsc+vn(vWP*3.)*.6+.35)); // suciedad cerca del suelo`);
+        diffuseColor.rgb*=.82+.36*vn(vWP*1.3*uEsc);                       // large stains
+        diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,1.1,vWP.y*uEsc+vn(vWP*3.)*.6+.35)); // grime near the ground`);
   };
   m.customProgramCacheKey = () => 'grano';
   return m;

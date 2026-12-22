@@ -1,4 +1,4 @@
-// Servidor local de desarrollo: recompila al guardar y recarga el navegador.
+// Local development server: rebuilds on save and reloads the browser.
 import esbuild from 'esbuild';
 
 const ctx = await esbuild.context({
@@ -8,4 +8,4 @@ const ctx = await esbuild.context({
 });
 await ctx.watch();
 const { port } = await ctx.serve({ servedir: 'juego', host: '127.0.0.1', port: 8123 });
-console.log(`Cazarratas en http://localhost:${port}`);
+console.log(`Cazarratas at http://localhost:${port}`);

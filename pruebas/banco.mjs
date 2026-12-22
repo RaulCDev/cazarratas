@@ -1,4 +1,4 @@
-// Banco de pruebas: una sola arma contra una plaza llena, para saber qué aporta cada una por separado.
+// Test bench: a single weapon against a full arena, to learn what each one contributes separately.
 import { nuevo } from '../src/juego/logica.js';
 import { Campo } from '../src/juego/campo.js';
 export const azar = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, DT = 0.1;
@@ -12,7 +12,7 @@ export const ARMAS = {
   gatos: () => {}, automatas: () => {}, trampas: () => {}, incensarios: () => {},
 };
 export const TIENE = { mazo: () => 1, veneno: (S) => S.veneno, fuego: (S) => S.fuego, campana: (S) => S.campana, gatos: (S) => S.gatos, automatas: (S) => S.automatas, trampas: (S) => S.trampas, incensarios: (S) => S.incensarios };
-export function mide(arbol, s, arma, seg = 10) { // muertes por segundo, tope de la plaza y de qué han muerto
+export function mide(arbol, s, arma, seg = 10) { // kills per second, arena capacity and causes of death
   const e = nuevo(); e.sector = s; e.arbol = { ...arbol }; e.quedan = 1e30; const c = new Campo(e, azar(900 + s)), S = c.S, tope = c.tope(); if (!TIENE[arma](S)) return { tope, si: false };
   c.S = { ...S, ...NO, [arma]: S[arma], ...(arma === 'veneno' ? { contagio: S.contagio } : {}) }; c.gatos = []; let n = 0; const m = {}, de = {}, u = arma === 'campana' ? Math.max(seg, 45) : seg; for (let t = 0; t < 1; t += DT) c.paso(DT); c.ev.length = 0;
   for (let t = 0; t < u; t += DT) { c.paso(DT); ARMAS[arma](c, m); for (const v of c.ev) if (v.k === 'muerte') { n++; de[v.mu] = (de[v.mu] || 0) + 1; } c.ev.length = 0; }

@@ -1,4 +1,4 @@
-// Imágenes del mapa en concept/3d/img (Chrome sin ventana).
+// Map images for concept/3d/img (headless Chrome).
 import { chromium } from 'playwright-core';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';

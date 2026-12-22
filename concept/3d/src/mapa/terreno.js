@@ -1,4 +1,4 @@
-// Geografía: funciones de distancia, altura del terreno y pintura del suelo.
+// Geography: distance functions, terrain height and ground painting.
 import * as THREE from 'three';
 import { matGrano, RUIDO } from '../../../../src/motor/mat.js';
 import { DISTRITOS, RIO, CAMINOS, ALDEA, K } from './datos.js';
@@ -22,7 +22,7 @@ export function dist(l, x, z) {
   }
   return Math.sqrt(m);
 }
-// distancias precalculadas en rejilla: el terreno las consulta millones de veces
+// distances precomputed on a grid: the terrain queries them millions of times
 function rejilla(fn) {
   const w = ANCHO + 3, h = FONDO + 3, g = new Float32Array(w * h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) g[j * w + i] = fn(i - ANCHO / 2 - 1, j - FONDO / 2 - 1);
@@ -31,11 +31,11 @@ function rejilla(fn) {
     return (g[p] * (1 - s) + g[p + 1] * s) * (1 - t) + (g[p + w] * (1 - s) + g[p + w + 1] * s) * t;
   };
 }
-export const dRio = rejilla((x, z) => dist(rio, x, z) - 4.4 - 2 * Math.exp(-((z - 13 * K) ** 2) / 150)); // se ensancha en el puerto
+export const dRio = rejilla((x, z) => dist(rio, x, z) - 4.4 - 2 * Math.exp(-((z - 13 * K) ** 2) / 150)); // widens at the port
 export const dCamino = rejilla((x, z) => Math.min(...caminos.map((c) => dist(c, x, z))));
 const deforma = (a) => 1 + 0.04 * Math.sin(3 * a) + 0.03 * Math.sin(5 * a + 1);
 export const muro = (a) => [C0.x + Math.cos(a) * C0.rx * deforma(a), C0.z + Math.sin(a) * C0.rz * deforma(a)];
-// <1 dentro de la muralla
+// <1 inside the wall
 export function dentro(x, z) { const ux = (x - C0.x) / C0.rx, uz = (z - C0.z) / C0.rz; return Math.hypot(ux, uz) / deforma(Math.atan2(uz, ux)); }
 
 export function distrito(x, z) {
@@ -91,7 +91,7 @@ export function crearTerreno(uInf, uT) {
   geo.computeVertexNormals();
   const m = matGrano({ map: t }, [2, 2, 2, 0.1]); m.userData.uEsc.value = 0.3;
   const base = m.onBeforeCompile;
-  m.onBeforeCompile = (s) => { // la plaga ensucia el suelo de lo que aún está infestado
+  m.onBeforeCompile = (s) => { // the plague dirties the ground of whatever is still infested
     base(s); s.uniforms.uInf = uInf; s.uniforms.uT = uT;
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D uInf; uniform float uT;\nvoid main() {').replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
       float inf=texture2D(uInf,vMapUv).r*(.75+.5*vn(vec3(vWP.xz*.35,uT*.12)));

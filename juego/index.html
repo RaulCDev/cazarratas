@@ -1,26 +1,26 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cazarratas</title>
-<meta name="description" content="Una megaciudad gótica, 8.400 billones de ratas y un mazo. Te pagan por rata muerta.">
+<meta name="description" content="A gothic megacity, 8,400 trillion rats and one mallet. You get paid per dead rat.">
 <meta property="og:image" content="https://cazarratas.pages.dev/img/aguja.png">
 <meta property="og:url" content="https://cazarratas.pages.dev/">
 <meta property="og:title" content="Cazarratas">
-<meta property="og:description" content="Una megaciudad gótica, 8.400 billones de ratas y un mazo. Te pagan por rata muerta.">
+<meta property="og:description" content="A gothic megacity, 8,400 trillion rats and one mallet. You get paid per dead rat.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="juego.css">
 </head>
 <body>
-<canvas id="lienzo" aria-label="La plaza infestada"></canvas>
+<canvas id="lienzo" aria-label="The infested square" data-es-aria="La plaza infestada"></canvas>
 <canvas id="numeros" aria-hidden="true"></canvas>
 <div id="cursor" aria-hidden="true"></div>
 
 <div id="hud">
   <section id="bolsa" class="marco">
     <div class="oro"><i data-ico="moneda"></i><b id="oro">0</b></div>
-    <div class="menor"><span id="porseg">0</span> por segundo</div>
+    <div class="menor"><span id="porseg">0</span> <span data-es="por segundo">per second</span></div>
     <div class="menor sellos" id="lsellos" hidden><i data-ico="sello"></i><span id="sellos">0</span></div>
   </section>
   <section id="sector" class="marco">
@@ -29,28 +29,28 @@
     <p id="ciudad"></p>
   </section>
   <nav id="menu">
-    <button id="bmapa" class="marco" title="Mapa de la ciudad (M)">Mapa</button>
-    <button id="bplagas" class="marco" title="Ratas especiales (B)">Plagas</button>
-    <button id="bajustes" class="marco" title="Ajustes">Ajustes</button>
+    <button id="bmapa" class="marco" title="City map (M)" data-es-title="Mapa de la ciudad (M)" data-es="Mapa">Map</button>
+    <button id="bplagas" class="marco" title="Special rats (B)" data-es-title="Ratas especiales (B)" data-es="Plagas">Vermin</button>
+    <button id="bajustes" class="marco" data-es="Ajustes">Settings</button>
   </nav>
   <div id="racha" hidden></div>
   <div id="aviso" role="status"></div>
-  <div id="siguiente" class="marco" hidden><div><h2>Sector limpio</h2><p id="premio"></p></div><button id="bsig" class="oroso">Siguiente sector</button></div>
+  <div id="siguiente" class="marco" hidden><div><h2 data-es="Sector limpio">Sector clean</h2><p id="premio"></p></div><button id="bsig" class="oroso" data-es="Siguiente sector">Next sector</button></div>
   <div id="abajo">
     <div id="armas"></div>
-    <button id="barbol" class="oroso">Árbol de habilidades<em id="cuantas" hidden></em></button>
+    <button id="barbol" class="oroso"><span data-es="Árbol de habilidades">Skill tree</span><em id="cuantas" hidden></em></button>
   </div>
 </div>
 
 <div id="arbol" class="capa" hidden>
   <div id="lona"><svg id="ramas"></svg><div id="nodos"></div></div>
-  <header><h2>Árbol de habilidades</h2><div class="saldo"><i data-ico="moneda"></i><b id="oro2"></b><i data-ico="sello"></i><b id="sellos2"></b></div><button class="marco cerrar">Volver a la caza</button></header>
+  <header><h2 data-es="Árbol de habilidades">Skill tree</h2><div class="saldo"><i data-ico="moneda"></i><b id="oro2"></b><i data-ico="sello"></i><b id="sellos2"></b></div><button class="marco cerrar" data-es="Volver a la caza">Back to the hunt</button></header>
   <aside id="ficha" class="marco" hidden></aside>
 </div>
 
 <div id="mapa" class="capa clara" hidden>
   <div id="puntos"></div>
-  <header><div><h2 id="mtitulo"></h2><p id="msub"></p></div><button class="marco cerrar" id="mcerrar">Volver a la caza</button></header>
+  <header><div><h2 id="mtitulo"></h2><p id="msub"></p></div><button class="marco cerrar" id="mcerrar" data-es="Volver a la caza">Back to the hunt</button></header>
   <aside id="mficha" class="marco"></aside>
 </div>
 
