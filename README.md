@@ -12,6 +12,8 @@ Juego incremental: una megaciudad gótica de 9.999 Agujas y 8.400 billones de ra
 
 ## Jugar
 
+En línea: https://cazarratas.pages.dev (se actualiza con `npm run publica`).
+
 Abre `juego/index.html` con doble clic, o `npm install` y `npm run dev` y entra en http://localhost:8123 (se recarga solo al guardar cambios).
 
 - **Clic** para golpear. Con «Mano incansable» basta con mantener pulsado.
