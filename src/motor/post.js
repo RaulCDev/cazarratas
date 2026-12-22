@@ -13,11 +13,12 @@ export class PixelPost {
         res: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2() }, orto: { value: 0 },
         cielo1: { value: new THREE.Color() }, cielo2: { value: new THREE.Color() },
         niveles: { value: 20 }, contorno: { value: 1 }, expo: { value: 1 }, sat: { value: 1 },
-        ppu: { value: 20 }, lluvia: { value: 0 }, t: { value: 0 }, transparente: { value: 0 }, umbral: { value: 0.28 },
+        ppu: { value: 20 }, lluvia: { value: 0 }, t: { value: 0 }, transparente: { value: 0 }, umbral: { value: 0.28 }, vin: { value: 0 },
+        cv: { value: 0 }, rayo: { value: 0 }, giroC: { value: 0 }, franja: { value: new THREE.Vector2(0.35, 1) }, luna: { value: new THREE.Vector4(0, 2, 0.1, 0) }, // cielo: nubes, relámpago, giro, altura del degradado y luna (x, y, radio, brillo)
       },
       vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }',
       fragmentShader: `
-        varying vec2 u; uniform sampler2D tC,tN,tD; uniform vec2 res,nf; uniform float orto,niveles,contorno,expo,sat,ppu,lluvia,t,transparente,umbral;
+        varying vec2 u; uniform sampler2D tC,tN,tD; uniform vec2 res,nf; uniform float orto,niveles,contorno,expo,sat,ppu,lluvia,t,transparente,umbral,vin,cv,rayo,giroC; uniform vec2 franja; uniform vec4 luna;
         uniform vec3 cielo1,cielo2;
         float ld(vec2 p){ float d=texture2D(tD,p).r; return orto>.5? nf.x+d*(nf.y-nf.x) : nf.x*nf.y/(nf.y-d*(nf.y-nf.x)); }
         vec3 nn(vec2 p){ return texture2D(tN,p).xyz*2.-1.; }
@@ -25,11 +26,18 @@ export class PixelPost {
           return (4.*(2.*mod(a+b,2.)+b)+(2.*mod(c+d,2.)+d))/16.-.47; }
         float hh(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
         vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+        float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
+        vec3 cielo(){ vec3 c=mix(cielo2,cielo1,smoothstep(franja.x,franja.y,u.y)); if(cv<=0.) return c;
+          vec2 s=vec2((u.x-.5)*res.x/res.y+giroC,u.y), g=floor(s*res.y)/res.y; float al=smoothstep(franja.x,franja.y,u.y);
+          float n=vn(g*vec2(2.4,6.5)+vec2(t*.02,0.))*.55+vn(g*vec2(6.,15.)-vec2(t*.035,3.))*.3+vn(g*vec2(15.,34.)+vec2(t*.05,7.))*.15;
+          float nb=floor(smoothstep(.4,.68,n)*4.+.5)/4.; c+=vec3(.8,.75,.7)*step(.9982,hh(floor(s*res.y)))*al*(1.-nb)*(.5+.5*sin(t*2.+g.x*90.));
+          if(luna.w>0.){ vec2 m=g-luna.xy; float d=length(m); if(d<luna.z){ float cr=vn(m*26.+4.)*.6+vn(m*60.)*.4; c=mix(vec3(1.05,.86,.58),vec3(.62,.44,.3),step(.52,cr))*luna.w*(1.-.35*smoothstep(.6,1.,d/luna.z)); } else c+=vec3(.5,.3,.16)*luna.w*floor(6.*exp(-(d-luna.z)*7.))/6.; }
+          vec3 kn=mix(cielo1*.55,cielo2*.9,smoothstep(.62,.42,n)*(1.-.5*al)); if(luna.w>0.) kn+=vec3(.42,.27,.16)*exp(-length(g-luna.xy)*3.4)*smoothstep(.66,.46,n); c=mix(c,kn,nb*cv); return c+rayo*vec3(.45,.5,.8)*(.25+nb); }
         void main(){
           vec2 px=1./res; float raw=texture2D(tD,u).r; float d=ld(u); vec3 n=nn(u);
           bool fondo=raw>.99999;
           vec4 c4=texture2D(tC,u); vec3 c=c4.rgb; bool solido=c4.a>.5;
-          if(fondo) c=mix(cielo2,cielo1,smoothstep(.35,1.,u.y));
+          if(fondo) c=cielo();
           // oclusión ambiental barata
           float k=orto>.5? ppu : ppu/d, oc=0.;
           if(!fondo&&solido){ for(int i=0;i<16;i++){ float a=float(i)*2.4; float r=(.12+.5*float(i)/16.)*k;
@@ -44,6 +52,7 @@ export class PixelPost {
           if(!fondo&&solido){ c*=mix(1.,.38,s*contorno); c*=1.+.35*e*(1.-s)*contorno; }
           if(lluvia>.5){ vec2 g=gl_FragCoord.xy; float col=floor(g.x+g.y*.18); float v=fract(hh(vec2(col,3.))+t*(1.6+hh(vec2(col,7.)))+g.y/res.y*(1.+hh(vec2(col,1.))));
             if(hh(vec2(col,9.))>.72 && v<.07) c+=vec3(.10,.13,.17); }
+          c*=1.-vin*smoothstep(.28,.95,length((u-vec2(.5,.47))*vec2(1.25,1.15))); // viñeta
           c=pow(aces(c*expo),vec3(1./2.2));
           float y=dot(c,vec3(.299,.587,.114)); c=mix(vec3(y),c,sat);
           // paleta: luminancia y croma por escalones, con tramado muy leve

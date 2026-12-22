@@ -10,8 +10,8 @@ canvas#lienzo, canvas#numeros { position: fixed; inset: 0; width: 100%; height: 
 #numeros { pointer-events: none; }
 #cursor { position: fixed; left: 0; top: 0; width: 64px; height: 64px; pointer-events: none; display: none; }
 #cursor canvas { width: 64px; height: 64px; image-rendering: pixelated; transform-origin: 20% 85%; transform: translate(-6px, -44px) rotate(20deg); }
-#cursor.da canvas { animation: da .13s steps(4); }
-@keyframes da { 0% { transform: translate(-6px, -44px) rotate(-60deg); } 100% { transform: translate(-6px, -44px) rotate(20deg); } }
+#cursor.da canvas { animation: da .17s steps(6); }
+@keyframes da { 0% { transform: translate(-6px, -40px) rotate(-74deg) scale(1.18, .92); } 34% { transform: translate(-6px, -44px) rotate(-56deg); } 100% { transform: translate(-6px, -44px) rotate(20deg); } }
 h1, h2 { font-family: Titulo, serif; font-weight: 400; line-height: 1; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
@@ -58,7 +58,7 @@ i[data-ico] { display: inline-block; width: 32px; height: 32px; background-size:
 .nodo:hover span { background: #3a3040; } .nodo:active span { transform: translateY(3px); }
 #ficha { position: absolute; right: 21px; bottom: 21px; width: min(400px, calc(100vw - 42px)); padding: 14px 18px; pointer-events: none; } #ficha h3 { font: 400 30px/1 Titulo; margin-bottom: 6px; } #ficha .sig { color: var(--veneno); } #ficha .pie { color: var(--apagado); margin-top: 6px; }
 
-#puntos button { position: absolute; left: 0; top: 0; padding: 3px 9px; font-size: 19px; background: #17141bdd; border: 3px solid #4d5a3a; color: #aeb89a; white-space: nowrap; } #puntos button.limpio { border-color: var(--oro); color: var(--oro); } #puntos button.aqui { border-color: #fff; background: var(--sangre); color: #fff; font-size: 23px; z-index: 2; } #puntos button.sel { outline: 3px solid #fff; }
+#puntos button { position: absolute; left: 0; top: 0; padding: 3px 9px; font-size: 19px; background: #17141bdd; border: 3px solid #4d5a3a; color: #aeb89a; white-space: nowrap; } #puntos button.limpio { border-color: var(--oro); color: var(--oro); } #puntos button.aqui { border-color: #fff; background: var(--sangre); color: #fff; font-size: 23px; z-index: 2; } #puntos button.sel { outline: 3px solid #fff; z-index: 3; } #puntos button i { font-style: normal; } #puntos button span { display: none; margin-left: 8px; } #puntos button.aqui span, #puntos button.sel span, #puntos button:hover span, #puntos button:focus-visible span { display: inline; } #puntos button:hover { z-index: 4; }
 #mapa { pointer-events: none; } #puntos button, #mapa header button { pointer-events: auto; }
 #mficha { position: absolute; left: 18px; bottom: 18px; width: min(430px, calc(100vw - 36px)); padding: 14px 18px; } #mficha h3 { font: 400 32px/1 Titulo; margin-bottom: 6px; } #mficha p + p { margin-top: 6px; color: var(--apagado); }
 #modal { display: grid; place-items: center; padding: 18px; background: #0a080cc8; overflow: auto; } .caja { width: min(820px, 100%); padding: 24px; } .caja.corta { width: min(470px, 100%); } .caja h2 { font-size: 42px; margin-bottom: 14px; } .caja .fila { display: flex; gap: 14px; margin-top: 20px; flex-wrap: wrap; } .caja p + p { margin-top: 10px; }

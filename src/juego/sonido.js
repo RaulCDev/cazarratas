@@ -1,30 +1,79 @@
-// Sonidos sintetizados: nada de archivos.
-let ac, sal, ruido; const ult = {};
+// Sonidos sintetizados: nada de archivos. Cada golpe se compone de capas (peso, crujido, chasquido húmedo) y nunca suena dos veces igual.
+let ac, sal, eco, bus, ruido, marron, amb = null, soplete = null; const ult = {};
 export const son = { si: true };
+const az = (a, b) => a + Math.random() * (b - a);
 export function despierta() {
   if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-  ac = new C(); const c = ac.createDynamicsCompressor(); sal = ac.createGain(); sal.gain.value = 0.4; sal.connect(c).connect(ac.destination);
-  ruido = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  ac = new C(); const c = ac.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; sal = ac.createGain(); sal.gain.value = 0.42; sal.connect(c).connect(ac.destination); bus = sal;
+  const n = ac.sampleRate, ll = (f) => { const b = ac.createBuffer(1, n * 2, n), d = b.getChannelData(0); let u = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; u = (u + w * 0.03) / 1.03; d[i] = f ? u * 4 : w; } return b; }; ruido = ll(0); marron = ll(1);
+  const ir = ac.createBuffer(2, n * 2.2, n); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; } const cv = ac.createConvolver(); cv.buffer = ir; eco = ac.createGain(); eco.gain.value = 0.1; sal.connect(eco); eco.connect(cv).connect(c); // la reverberación depende del sitio
+  if (pend) ambiente(pend);
 }
-const env = (v, t, dur, at = 0.004) => { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(sal); return g; };
-const tono = (f0, f1, dur, v, tipo = 'square', d = 0, at) => { const t = ac.currentTime + d, o = ac.createOscillator(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); o.connect(env(v, t, dur, at)); o.start(t); o.stop(t + dur); };
-const soplo = (f, dur, v, tipo = 'lowpass', d = 0) => { const t = ac.currentTime + d, s = ac.createBufferSource(), q = ac.createBiquadFilter(); s.buffer = ruido; q.type = tipo; q.frequency.value = f; s.connect(q).connect(env(v, t, dur)); s.start(t, Math.random() * 0.4, dur); };
+const env = (v, t, dur, at = 0.003) => { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(bus); return g; };
+const tono = (f0, f1, dur, v, tipo = 'square', d = 0, at) => { const t = ac.currentTime + d, o = ac.createOscillator(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(8, f1), t + dur); o.connect(env(v, t, dur, at)); o.start(t); o.stop(t + dur + 0.02); return o; };
+const soplo = (f, dur, v, tipo = 'lowpass', d = 0, f1 = f, Q = 1, at) => { const t = ac.currentTime + d, s = ac.createBufferSource(), q = ac.createBiquadFilter(); s.buffer = ruido; q.type = tipo; q.Q.value = Q; q.frequency.setValueAtTime(f, t); q.frequency.exponentialRampToValueAtTime(f1, t + dur); s.connect(q).connect(env(v, t, dur, at)); s.start(t, Math.random() * 1.2, dur + 0.02); };
+// ingredientes
+const peso = (k, v = 0.8) => { tono(150 * k, 40 * k, 0.14, v, 'sine'); tono(95 * k, 30, 0.09, v * 0.5, 'triangle'); };
+const crujido = (n, v = 0.4, d = 0) => { for (let i = 0; i < n; i++) soplo(az(1400, 3800), az(0.012, 0.03), v * az(0.5, 1), 'bandpass', d + i * az(0.008, 0.022), az(700, 1600), 3); }; // huesos
+const humedo = (v = 0.5, d = 0, k = 1) => { soplo(900 * k, 0.13, v, 'bandpass', d, 190 * k, 4, 0.012); soplo(420 * k, 0.09, v * 0.7, 'lowpass', d + 0.02, 120); }; // carne
+const gotea = (n, v = 0.12, d = 0.06) => { for (let i = 0; i < n; i++) { const f = az(260, 620); tono(f, f * az(1.4, 2.1), 0.035, v * az(0.4, 1), 'sine', d + Math.random() * 0.3); } };
+const grito = (v = 0.06, largo = 0.11, d = 0) => { const t = ac.currentTime + d, o = ac.createOscillator(), m = ac.createOscillator(), mg = ac.createGain(), q = ac.createBiquadFilter(), f = az(1700, 3000); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * az(1.2, 1.5), t + largo * 0.25); o.frequency.exponentialRampToValueAtTime(f * az(0.45, 0.7), t + largo); m.frequency.value = az(35, 70); mg.gain.value = f * 0.12; m.connect(mg).connect(o.frequency); q.type = 'bandpass'; q.frequency.value = f * 1.3; q.Q.value = 2; o.connect(q).connect(env(v * 2.2, t, largo, 0.008)); o.start(t); m.start(t); o.stop(t + largo + 0.02); m.stop(t + largo + 0.02); };
 const S = {
-  golpe: [0.05, () => { tono(170, 45, 0.11, 0.7, 'triangle'); soplo(900, 0.06, 0.5); }],
-  critico: [0.09, () => { tono(240, 40, 0.2, 0.9, 'triangle'); soplo(2400, 0.1, 0.6); }],
-  chillido: [0.07, () => { const f = 1700 + Math.random() * 1300; tono(f, f * 1.5, 0.05, 0.07, 'square'); tono(f * 1.5, f * 0.7, 0.07, 0.06, 'square', 0.05); }],
-  moneda: [0.12, () => { tono(1320, 1320, 0.05, 0.07); tono(1760, 1760, 0.12, 0.07, 'square', 0.05); }],
-  especial: [0.15, () => [880, 1108, 1318, 1760].forEach((f, i) => tono(f, f, 0.1, 0.1, 'square', i * 0.05))],
+  golpe: [0.04, (n = 1) => { const k = az(0.86, 1.14), g = Math.min(1, 0.6 + n * 0.05); peso(k * (n > 5 ? 0.8 : 1), 0.75 * g); if (n) { humedo(0.55 * g, 0.004, k); crujido(Math.min(6, 2 + n), 0.42); } else soplo(1500 * k, 0.05, 0.3, 'bandpass', 0, 500); }],
+  eco: [0.09, () => { peso(az(1, 1.3), 0.16); humedo(0.12, 0.01); }],
+  critico: [0.09, (n = 1) => { peso(0.68, 1); tono(70, 24, 0.34, 0.8, 'sine'); humedo(0.9, 0, 0.8); crujido(8, 0.55); gotea(7, 0.16); soplo(3800, 0.05, 0.5, 'highpass'); }],
+  chillido: [0.06, () => grito(az(0.04, 0.08), az(0.06, 0.13))],
+  agonia: [0.35, () => grito(0.075, az(0.22, 0.4))],
+  veneno: [0.12, () => { for (let i = 0; i < 4; i++) { const f = az(110, 260); tono(f, f * 2.4, 0.07, 0.13, 'sine', i * az(0.04, 0.09)); } soplo(5200, 0.3, 0.05, 'highpass'); }],
+  brasa: [0.1, () => { soplo(4200, 0.35, 0.13, 'highpass', 0, 2200, 1, 0.03); crujido(3, 0.12, 0.05); }],
+  corte: [0.07, () => { tono(az(2300, 3000), 1900, 0.13, 0.07, 'triangle'); soplo(2600, 0.07, 0.3, 'bandpass', 0, 5200, 2); humedo(0.35, 0.03); }],
+  zarpa: [0.08, () => { soplo(1300, 0.08, 0.22, 'bandpass', 0, 4200, 2); humedo(0.2, 0.03, 1.4); }],
+  trampa: [0.08, () => { soplo(3000, 0.025, 0.7, 'bandpass', 0, 1500); const f = az(480, 640); tono(f, f * 0.4, 0.16, 0.14, 'triangle', 0.01); crujido(4, 0.4, 0.01); }],
+  reventon: [0.03, () => { tono(az(240, 380), 60, 0.07, 0.3, 'sine'); humedo(0.4, 0, az(1, 1.6)); }],
+  moneda: [0.12, () => { const f = az(1250, 1420); tono(f, f, 0.05, 0.05, 'triangle'); tono(f * 1.335, f * 1.335, 0.14, 0.06, 'triangle', 0.045); }],
+  especial: [0.15, () => [880, 1108, 1318, 1760].forEach((f, i) => tono(f, f, 0.1, 0.09, 'square', i * 0.05))],
   compra: [0.04, () => { tono(420, 420, 0.06, 0.15); tono(640, 640, 0.13, 0.15, 'square', 0.06); }],
   no: [0.1, () => tono(150, 110, 0.14, 0.2, 'square')],
-  frasco: [0.12, () => { soplo(4500, 0.12, 0.5, 'highpass'); soplo(700, 0.7, 0.35, 'bandpass', 0.05); }],
-  explota: [0.1, () => { tono(110, 28, 0.45, 0.9, 'triangle'); soplo(600, 0.5, 0.9); }],
-  zarpa: [0.2, () => soplo(3000, 0.05, 0.1, 'bandpass')],
-  trampa: [0.12, () => { soplo(2600, 0.04, 0.35, 'bandpass'); tono(520, 200, 0.05, 0.12); }],
-  fuego: [0.09, () => soplo(500 + Math.random() * 500, 0.2, 0.35, 'bandpass')],
-  campana: [0.5, () => [98, 196, 233, 294, 392, 523].forEach((f, i) => tono(f, f * 0.997, 3.4 - i * 0.35, 0.34 / (1 + i * 0.6), 'sine'))],
-  jefe: [1, () => [65, 98, 77].forEach((f, i) => { tono(f, f, 0.7, 0.4, 'sawtooth', i * 0.28, 0.06); tono(f * 1.01, f, 0.7, 0.3, 'sawtooth', i * 0.28, 0.06); })],
-  victoria: [1, () => [262, 330, 392, 523, 659, 784].forEach((f, i) => tono(f, f, 0.5, 0.16, 'square', i * 0.11, 0.01))],
+  frasco: [0.12, () => { soplo(5200, 0.09, 0.5, 'highpass'); for (let i = 0; i < 5; i++) tono(az(2400, 5200), 2000, 0.05, 0.05, 'triangle', i * 0.02); soplo(600, 0.9, 0.4, 'bandpass', 0.05, 1600, 1, 0.12); gotea(5, 0.1, 0.1); }],
+  explota: [0.07, () => { tono(120, 24, 0.55, 1, 'sine'); soplo(2600, 0.6, 1, 'lowpass', 0, 90); soplo(5000, 0.05, 0.6, 'highpass'); crujido(7, 0.3, 0.12); gotea(6, 0.14, 0.15); }],
+  trueno: [1.5, () => { SUCESO.truenoL(); soplo(900, 0.5, 0.3, 'lowpass', 0, 120); }],
+  aterriza: [0.09, () => { tono(az(130, 180), 60, 0.05, 0.1, 'triangle'); soplo(700, 0.04, 0.08); }],
+  avalancha: [0.4, () => { soplo(180, 1.3, 0.7, 'lowpass', 0, 420, 1, 0.3); for (let i = 0; i < 9; i++) grito(0.04, 0.1, 0.1 + i * 0.1); }],
+  campana: [0.5, () => { [65, 131, 156, 196, 261, 349, 466, 587].forEach((f, i) => tono(f, f * 0.996, 4.6 - i * 0.45, 0.36 / (1 + i * 0.5), 'sine')); soplo(2400, 0.06, 0.5, 'bandpass'); tono(48, 30, 1.4, 0.6, 'sine'); }],
+  jefe: [1, () => { [65, 98, 77].forEach((f, i) => { tono(f, f, 0.7, 0.4, 'sawtooth', i * 0.28, 0.06); tono(f * 1.01, f, 0.7, 0.3, 'sawtooth', i * 0.28, 0.06); }); grito(0.12, 0.7, 0.6); tono(38, 30, 1.6, 0.6, 'sine'); }],
+  victoria: [1, () => [262, 330, 392, 523, 659, 784].forEach((f, i) => tono(f, f, 0.5, 0.14, 'square', i * 0.11, 0.01))],
 };
-export function suena(k) { if (!son.si || !ac || ac.state !== 'running') return; const [min, f] = S[k], t = ac.currentTime; if (t - (ult[k] ?? -9) < min) return; ult[k] = t; f(); }
+// pan: de -1 (izquierda) a 1. dato: lo que necesite cada sonido (cuántas han caído, por ejemplo)
+export function suena(k, pan = 0, dato) {
+  if (!son.si || !ac || ac.state !== 'running') return; const [min, f] = S[k], t = ac.currentTime; if (t - (ult[k] ?? -9) < min) return; ult[k] = t;
+  if (Math.abs(pan) > 0.05 && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-0.85, Math.min(0.85, pan)); p.connect(sal); bus = p; } f(dato); bus = sal;
+}
+
+// ---- ambiente de cada escenario: un fondo continuo, sucesos sueltos y el correteo de la horda ----
+const AMB = { // [reverberación, zumbido Hz, ruido de fondo Hz, volumen del ruido, sucesos]
+  muralla: [0.07, 55, 420, 0.1, ['viento', 'cuervo', 'truenoL']], taberna: [0.05, 62, 300, 0.04, ['madera', 'fuegoA', 'gota']], forja: [0.12, 41, 240, 0.16, ['martillo', 'vapor', 'martillo']], cloaca: [0.32, 49, 700, 0.12, ['gota', 'gota', 'tuberia']], biblioteca: [0.16, 58, 260, 0.03, ['reloj', 'reloj', 'madera']],
+  nave: [0.4, 65, 200, 0.03, ['organo', 'campanaL', 'madera']], cubierta: [0.04, 44, 560, 0.2, ['viento', 'madera', 'truenoL']], jardin: [0.08, 60, 900, 0.07, ['cuervo', 'viento', 'gota']], banquete: [0.24, 52, 220, 0.03, ['campanaL', 'organo', 'madera']], plaza: [0.12, 46, 380, 0.11, ['truenoL', 'viento', 'campanaL', 'martillo']],
+};
+const SUCESO = {
+  viento: () => soplo(260, 3.4, 0.13, 'bandpass', 0, 620, 3, 1.4), cuervo: () => { for (let i = 0; i < 3; i++) { tono(az(520, 600), 380, 0.16, 0.022, 'sawtooth', i * 0.27, 0.02); } }, truenoL: () => { soplo(160, 3.2, 0.42, 'lowpass', 0, 50, 1, 0.25); tono(46, 26, 2.4, 0.2, 'sine', 0.1, 0.2); },
+  madera: () => { const f = az(90, 150); tono(f, f * 1.35, 0.35, 0.05, 'sawtooth', 0, 0.12); soplo(f * 6, 0.3, 0.05, 'bandpass', 0, f * 8, 8, 0.1); }, fuegoA: () => crujido(4, 0.08), gota: () => { const f = az(700, 1300); tono(f, f * 1.7, 0.05, 0.07, 'sine'); }, tuberia: () => { const f = az(90, 170); tono(f, f * 0.98, 1.1, 0.1, 'sine'); tono(f * 2.76, f * 2.7, 0.6, 0.04, 'sine'); },
+  martillo: () => { const f = az(620, 760); for (const [m, v] of [[1, 0.06], [2.76, 0.04], [5.4, 0.02]]) tono(f * m, f * m, 0.7 / m ** 0.3, v, 'sine'); soplo(1200, 0.05, 0.1, 'bandpass'); }, vapor: () => soplo(3800, 1.1, 0.07, 'highpass', 0, 2600, 1, 0.1), reloj: () => { soplo(2600, 0.02, 0.1, 'bandpass', 0, 2000, 6); soplo(1900, 0.02, 0.1, 'bandpass', 0.5, 1500, 6); },
+  organo: () => { const r = [98, 110, 87.3][Math.floor(Math.random() * 3)]; for (const m of [1, 1.189, 1.498, 2]) tono(r * m, r * m, 3.8, 0.028, 'triangle', 0, 1.1); }, campanaL: () => [82, 164, 195, 246, 328].forEach((f, i) => tono(f, f * 0.998, 3.6 - i * 0.4, 0.05 / (1 + i * 0.4), 'sine')),
+};
+let pend = null, tSuc = 3, tCh = 1;
+export function ambiente(k) {
+  pend = k; if (!ac) return; const [ev, zum, fr, vr, suc] = AMB[k] || AMB.plaza; eco.gain.setTargetAtTime(ev, ac.currentTime, 0.4); if (amb) { const v = amb; v.g.gain.setTargetAtTime(0, ac.currentTime, 0.5); setTimeout(() => v.n.forEach((n) => n.stop()), 2500); }
+  const g = ac.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(1, ac.currentTime, 1.2); g.connect(sal); const n = [], osc = (f, v, tipo) => { const o = ac.createOscillator(), a = ac.createGain(); o.type = tipo; o.frequency.value = f; a.gain.value = v; o.connect(a).connect(g); o.start(); n.push(o); };
+  osc(zum, 0.05, 'triangle'); osc(zum * 1.007, 0.05, 'triangle'); osc(zum * 1.5, 0.014, 'sine'); const lazo = (b, tipo, f, Q, v) => { const s = ac.createBufferSource(), q = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = b; s.loop = true; q.type = tipo; q.frequency.value = f; q.Q.value = Q; a.gain.value = v; s.connect(q).connect(a).connect(g); s.start(); n.push(s); return a; };
+  lazo(marron, 'lowpass', fr, 0.7, vr); amb = { g, n, suc, patas: lazo(ruido, 'bandpass', 3400, 1.6, 0) }; tSuc = 2;
+}
+export function latido(dt, densidad) { // cada fotograma: correteo según lo llena que esté la plaza y algún suceso suelto
+  if (!amb || !ac || ac.state !== 'running') return; amb.g.gain.setTargetAtTime(son.si ? 1 : 0, ac.currentTime, 0.2); if (!son.si) return;
+  amb.patas.gain.setTargetAtTime(0.004 + densidad * (0.02 + 0.014 * Math.random()), ac.currentTime, 0.05); if ((tCh -= dt) < 0) { tCh = az(0.15, 1.1) / (0.3 + densidad); bus = sal; grito(0.008 + 0.014 * densidad, az(0.05, 0.12)); }
+  if ((tSuc -= dt) < 0) { tSuc = az(2.2, 6.5); const p = ac.createStereoPanner?.(); if (p) { p.pan.value = az(-0.8, 0.8); p.connect(sal); bus = p; } SUCESO[amb.suc[Math.floor(Math.random() * amb.suc.length)]](); bus = sal; }
+}
+export function lanza(si) { // rugido continuo del lanzallamas
+  if (!ac) return; if (!soplete) { const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = marron; s.loop = true; q.type = 'bandpass'; q.frequency.value = 620; q.Q.value = 0.6; g.gain.value = 0; s.connect(q).connect(g).connect(sal); s.start(); soplete = { g, q }; }
+  soplete.g.gain.setTargetAtTime(si && son.si ? 1.1 : 0, ac.currentTime, si ? 0.03 : 0.12); if (si) soplete.q.frequency.setTargetAtTime(az(420, 900), ac.currentTime, 0.05);
+}

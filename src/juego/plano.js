@@ -1,5 +1,6 @@
 // Plano de cada plaza: cuánto mide, dónde están las madrigueras y qué estorba por medio.
 // Lo comparten la simulación y el dibujo, así que sale siempre igual para el mismo sector.
+import { DUR, SALIDAS } from './salidas.js';
 export const LADO_MAX = 2.6;
 export const lado = (i) => Math.min(LADO_MAX, 1 + 0.175 * i); // la plaza crece en cada sector
 export const zF = (E) => -2.5 + 10.5 * E, zB = (E) => -2.5 - 10.5 * E; // borde cercano y lejano
@@ -22,7 +23,7 @@ const COSAS = {
   taberna: [['cajas', 1.1, 0], ['banco', 1, 0]],
   cloaca: [['valvula', 0.9, 0], ['codo', 1.1, 0], ['basura', 1.2, 0]],
   nave: [['candelabro', 0.6, 0], ['tumba', 1.3, 0]],
-  cubierta: [['canon', 1.2, 0], ['cajas', 1.1, 0], ['ancla', 1, 0], ['canon', 1.2, 0], ['carro', 1.4, 0]],
+  cubierta: [['barriles', 1.5, 0], ['canon', 1.2, 0], ['cajas', 1.1, 0], ['ancla', 1, 0], ['canon', 1.2, 0], ['carro', 1.4, 0]],
   banquete: [['candelabro', 0.6, 0], ['oro', 1.2, 0]],
   biblioteca: [['libros', 1.1, 0], ['atril', 0.6, 0], ['globo', 1, 0]],
   jardin: [['cipres', 0.8, 1], ['banco', 1, 0], ['flores', 1, 0]],
@@ -43,21 +44,36 @@ const ZONAS = {
 };
 export const dentroDe = (q, x, z, m = 0) => (q.r ? Math.hypot(x - q.x, z - q.z) < q.r + m : Math.abs(x - q.x) < q.w / 2 + m && Math.abs(z - q.z) < q.d / 2 + m);
 
+const alturaEn = (zonas, x, z) => { let h = 0; for (const q of zonas) if (dentroDe(q, x, z)) h = q.h; return h; };
+const DE_SOBRA = { muralla: 'adoquin', taberna: 'tonel', forja: 'horno', cloaca: 'registro', biblioteca: 'libros', nave: 'cripta', cubierta: 'bodega', jardin: 'tierra', banquete: 'queso', bloques: 'registro', aguja: 'tesoro' };
+
 export function plano(i, tema, escena = 'plaza') {
   const E = lado(i), R = azar(i * 7919 + 101), a = zB(E), b = zF(E), cosas = [], bocas = [], casco = escena === 'cubierta', zonas = ZONAS[escena]?.(E, a) || [];
   if (escena === 'nave') for (const z of [-10, -5.6, -1.2]) for (const s of [-1, 1]) cosas.push({ tipo: 'pilar', x: s * 9.6 * E, z: -2.5 + (z + 2.5) * E, r: 1.2, s: 1 });
   if (['plaza', 'muralla', 'forja'].includes(escena) && E > 1.3 && !zonas.length) cosas.push({ tipo: 'monumento', x: 0, z: -2.5, r: 2.2, s: 1 });
-  // mejor candidato de varios: reparte sin amontonar
-  const sitio = (lista, r, borde, alto) => {
+  // mejor candidato de varios: reparte sin amontonar. Con `pegado`, prefiere arrimarse a las paredes
+  const sitio = (lista, r, borde, alto, pegado) => {
     let m = null, q = -1e9;
     for (let k = 0; k < 160; k++) {
       const z = a + borde + R() * (b - a - 2 * borde), u = R() * 2 - 1, w = anchoEn(z, E, casco, Math.sign(u)) - borde, x = u * w; if (alto && z > -2.5 + E * 2 && Math.abs(x) < w * 0.72) continue;
-      if (zonas.some((q) => dentroDe(q, x, z, r + 0.35))) continue; const lib = Math.min(...[30],...[...cosas, ...bocas].map((c) => Math.hypot(c.x - x, c.z - z) - c.r - r)); if (lib < 0.9) continue;
-      const d = Math.min(30, ...lista.map((c) => Math.hypot(c.x - x, c.z - z))); if (d > q) { q = d; m = { x, z }; }
+      if (zonas.some((c) => dentroDe(c, x, z, r + 0.35))) continue; const lib = Math.min(30, ...[...cosas, ...bocas].map((c) => Math.hypot(c.x - x, c.z - z) - c.r - r)); if (lib < 0.9) continue;
+      const d = Math.min(pegado ? 7 : 30, ...lista.map((c) => Math.hypot(c.x - x, c.z - z))) - (pegado ? Math.min(w - Math.abs(x), z - a - borde) * 0.9 : 0); if (d > q) { q = d; m = { x, z }; }
     }
     return m;
   };
-  for (let k = 0; k < nBocas(i); k++) { const p = sitio(bocas, 1.1, 2, false); if (p) bocas.push({ ...p, r: 1.1 }); }
+  // salidas de las ratas: cada una nace de algo que ya está en el escenario
+  const cabe = (x, z, d = 2.4) => z > a + 0.7 && z < b - 0.5 && Math.abs(x) < anchoEn(z, E, casco, x < 0 ? -1 : 1) - 0.7 && cosas.every((c) => Math.hypot(c.x - x, c.z - z) > c.r + 1.12) && bocas.every((c) => Math.hypot(c.x - x, c.z - z) > d);
+  const mete = (q) => { const dx = q.x - q.o[0], dz = q.z - q.o[2], l = Math.hypot(dx, dz), v = l > 0.4; bocas.push({ dur: DUR[q.modo], ...q, r: 1.1, y: alturaEn(zonas, q.x, q.z), a: v ? Math.atan2(dz, dx) : 1.571, px: v ? -dz / l : 1, pz: v ? dx / l : 0 }); return true; };
+  const prueba = (q, d) => {
+    if (!q.cosa && !q.objeto) return cabe(q.x, q.z, d) && mete(q);
+    const p = q.en ? { x: q.en[0], z: q.en[1] } : sitio([...bocas, ...cosas], q.r, q.r + 1.9, false, !!q.objeto); if (!p) return false;
+    const g = q.ry || 0, x = p.x + Math.sin(g) * (q.r + 1.3), z = p.z + Math.cos(g) * (q.r + 1.3); if (!cabe(x, z, d) || zonas.some((s) => s.h < 0 && dentroDe(s, x, z, 0.5))) return false;
+    cosas.push({ tipo: q.cosa || 'boca', dib: q.objeto, ...p, r: q.r, ry: g, s: Math.floor(R() * 1e6) + 1, k: bocas.length });
+    return mete({ tipo: q.cosa || q.objeto, modo: q.modo || 'repta', x, z, o: [p.x, q.y0 ?? 0.35, p.z], an: q.cosa ? q.r * 0.7 : 0.35 });
+  };
+  const n0 = nBocas(i), clave = escena === 'plaza' ? tema : escena, L = SALIDAS[clave](E, a, zonas).map((l) => [...l]);
+  for (let v = 0; bocas.length < n0 && v < 40; v++) for (const l of L) while (l.length && bocas.length < n0) if (prueba(l.shift())) break;
+  for (let v = 0; bocas.length < n0 && v < 400; v++) prueba({ objeto: DE_SOBRA[clave], r: v < 150 ? 1.6 : 1.2 }, v < 200 ? 2.4 : 1.6);
   const n = Math.round((4 * E * E - 2) * (ZONAS[escena] ? 0.6 : 1)), t = COSAS[escena] || COSAS[tema]; for (let k = 0; k < n; k++) { const [tipo, r, alto] = t[k % t.length], p = sitio(cosas, r, r + 0.4, alto); if (p) cosas.push({ tipo, ...p, r, s: Math.floor(R() * 1e6) + 1 }); }
   return { E, bocas, cosas, zonas, casco, trono: escena === 'banquete' ? { x: 0, z: a + 3 } : null };
 }

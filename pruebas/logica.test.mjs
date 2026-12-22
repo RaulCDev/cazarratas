@@ -2,7 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ARBOL, abierto, ausencia, calc, comprar, coste, num, nuevo, puede, sector } from '../src/juego/logica.js';
 import { Campo, MAX } from '../src/juego/campo.js';
+import { readFileSync } from 'node:fs';
+import { MU } from '../src/juego/campo.js';
 import { nBocas, plano } from '../src/juego/plano.js';
+import { trayecto } from '../src/juego/salidas.js';
+import { ARMAS, mide } from './banco.mjs';
 
 const azar = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
@@ -47,10 +51,28 @@ test('la plaza y las madrigueras crecen en cada sector', () => {
 });
 test('con un gato pegado no sale ninguna rata de esa madriguera, y al irse salen de golpe', () => {
   const e = nuevo(); e.arbol.gato = 1; const c = new Campo(e, azar(9)); c.paso(0.05); const b = c.bocas[1]; assert.equal(c.manda(b.x, b.z), 'guarda'); for (let k = 0; k < 200; k++) c.paso(0.05);
-  const n = c.nace.bind(c); let de = 0, otras = 0; c.nace = (t, d, o) => { if (o === b) de++; else if (o) otras++; return n(t, d, o); };
+  const n = c.nace.bind(c); let de = 0, otras = 0; c.nace = (t, d, o) => { if (o === 1) de++; else if (o >= 0) otras++; return n(t, d, o); };
   for (let k = 0; k < 1200; k++) { c.paso(0.05); c.golpe(c.x[c.alguna()] ?? 0, c.z[c.alguna()] ?? 0); } assert.ok(b.gato); assert.equal(de, 0); assert.ok(otras > 20, `${otras}`); assert.ok(b.dentro > 5);
   assert.equal(c.manda(b.x, b.z), 'libre'); c.gatos[0].x = b.x + 9; for (let k = 0; k < 40; k++) { c.gatos.forEach((g) => { g.x = -99; }); c.paso(0.05); } assert.ok(de > 5, `${de}`);
 });
 test('las ratas suben a las mesas, nadan en los canales y siguen dentro del escenario', () => {
-  for (const [s, alto] of [[1, true], [3, false], [6, true], [8, true]]) { const e = nuevo(); e.sector = s; const c = new Campo(e, azar(21)); for (let k = 0; k < 120; k++) c.paso(0.05); let n = 0; for (let i = 0; i < MAX; i++) if (c.est[i] === 1) { n += alto ? c.y[i] > 0.3 : c.y[i] < -0.3; assert.ok(Math.abs(c.x[i]) < c.ancho(c.z[i]) + 1.5); } assert.ok(n > 2, `sector ${s}: ${n}`); }
+  for (const [s, alto] of [[1, true], [3, false], [6, true], [8, true]]) { const e = nuevo(); e.sector = s; const c = new Campo(e, azar(21)); for (let k = 0; k < 120; k++) c.paso(0.05); let n = 0; for (let i = 0; i < MAX; i++) if (c.est[i] === 1) { if (c.bo[i]) continue; n += alto ? c.y[i] > 0.3 : c.y[i] < -0.3; assert.ok(Math.abs(c.x[i]) < c.ancho(c.z[i], Math.sign(c.x[i])) + 1.5); } assert.ok(n > 2, `sector ${s}: ${n}`); }
+});
+test('cada escenario saca las ratas de sitios suyos y siempre acaban dentro', () => {
+  for (let s = 0; s < 14; s++) {
+    const D = sector(s), e = nuevo(); e.sector = s; const c = new Campo(e, azar(5)), tipos = new Set(c.bocas.map((b) => b.tipo)); assert.equal(plano(s, D.tema, D.escena).bocas.length, nBocas(s)); assert.ok(tipos.size >= Math.min(3, c.bocas.length), `sector ${s}: ${[...tipos]}`);
+    for (const b of c.bocas) { const a = [...trayecto(b, 0.001, 0)], z = [...trayecto(b, 0.999, 0)]; assert.ok(b.dur > 0.2 && b.dur < 4, `${b.tipo} ${b.dur}`); assert.ok([...a, ...z].every(Number.isFinite), b.tipo); assert.ok(Math.hypot(z[0] - b.x, z[2] - b.z) < 1.2, `${b.tipo} no llega a su sitio`); assert.ok(Math.abs(z[0]) < c.ancho(z[2], Math.sign(z[0])) + 0.6 && z[2] < c.zf + 1, `${b.tipo} cae fuera en el sector ${s}`); }
+  }
+  assert.ok(new Set(Array.from({ length: 9 }, (_, s) => plano(s, sector(s).tema, sector(s).escena).bocas.map((b) => b.tipo)).flat()).size >= 25);
+});
+test('todas las armas sirven en todos los sectores y cada una deja su propia muerte', () => {
+  const L = JSON.parse(readFileSync(new URL('./arboles.json', import.meta.url))), causa = { mazo: [MU.golpe, MU.critico, MU.vuelo], veneno: [MU.veneno], fuego: [MU.fuego], campana: [MU.campana], gatos: [MU.zarpa], automatas: [MU.siega], trampas: [MU.cepo], incensarios: [MU.veneno] };
+  for (const s of [3, 5, 8]) for (const k of Object.keys(ARMAS)) { const r = mide(L[s], s, k, 5); if (!r.si) continue; assert.ok(r.pc > 1, `${k} en el sector ${s}: ${r.pc.toFixed(2)}% de la plaza por segundo`); const suyas = causa[k].reduce((n, m) => n + (r.de[m] || 0), 0), todas = Object.values(r.de).reduce((a, b) => a + b); assert.ok(suyas > todas * 0.3, `${k}: ${JSON.stringify(r.de)}`); }
+});
+test('ni el fuego ni la peste se quedan ardiendo solos', () => {
+  const L = JSON.parse(readFileSync(new URL('./arboles.json', import.meta.url))); const c = mide(L[8], 8, 'fuego', 3).campo; for (let k = 0; k < 160; k++) c.paso(0.1); let n = 0; for (let i = 0; i < MAX; i++) n += c.est[i] === 1 && c.fue[i] > 0; assert.ok(n < 40, `${n} ratas siguen ardiendo`); assert.equal(c.brasas.length, 0);
+  const p = mide(L[8], 8, 'veneno', 3).campo; for (let k = 0; k < 200; k++) p.paso(0.1); assert.ok(p.nubes.length < 8, `${p.nubes.length} nubes`);
+});
+test('a una rata que baja por la pared se la puede cazar al vuelo, y paga doble', () => {
+  const e = nuevo(); e.sector = 1; const c = new Campo(e, azar(9)); let i = -1; for (let k = 0; k < 400 && i < 0; k++) { c.paso(0.05); for (let j = 0; j < MAX; j++) if (c.est[j] === 1 && c.bo[j] && c.tipo[j] === 0 && c.y[j] > 0.5) { i = j; break; } } assert.ok(i >= 0); c.hp[i] = 0.01; c.ev.length = 0; c.golpe(c.x[i], c.z[i], undefined, i); const v = c.ev.find((q) => q.k === 'muerte' && q.vuelo); assert.ok(v); const j = c.lista.slice(0, c.nl).find((q) => c.est[q] === 1 && !c.bo[q] && c.tipo[q] === 0); c.hp[j] = 0.01; c.racha = 0; c.ev.length = 0; c.golpe(c.x[j], c.z[j], undefined, j); const s = c.ev.find((q) => q.k === 'muerte' && !q.vuelo && q.tipo === v.tipo); assert.ok(s, 'hace falta otra igual en el suelo'); assert.ok(Math.abs(v.oro / s.oro - 2) < 0.02, `${v.oro} contra ${s.oro}`);
 });

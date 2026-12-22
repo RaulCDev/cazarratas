@@ -2,11 +2,11 @@
 import * as THREE from 'three';
 import { crearRata, TIPOS as MODELOS, BRILLO } from '../motor/rata.js';
 import { TIPOS } from './logica.js';
-import { Raster, automata, gato, trampa } from './raster.js';
+import { Raster, automata, gato, trampa, trozo } from './raster.js';
 
 export const CW = 48, CH = 32, FR = 8, ANCHO_U = 2.2; // celda en píxeles y su ancho en el mundo
-const FILAS = TIPOS.length + 3;
-export const FILA = Object.fromEntries([...TIPOS, 'gato', 'automata', 'trampa'].map((k, i) => [k, i]));
+const FILAS = TIPOS.length + 4;
+export const FILA = Object.fromEntries([...TIPOS, 'gato', 'automata', 'trampa', 'trozo'].map((k, i) => [k, i]));
 
 const ASPECTO = {
   comun: { lomo: 0x86684a, vientre: 0xc0aa88, piel: 0xe09a90, ojo: 0x0a0708 },
@@ -74,50 +74,52 @@ export function crearAtlas(renderer) {
     }
     esc.remove(r);
   });
-  for (let f = 0; f < FR; f++) { g2.drawImage(gato(f).lienzo(), f * CW, FILA.gato * CH); g2.drawImage(automata(f).lienzo(), f * CW, FILA.automata * CH); g2.drawImage(trampa(f).lienzo(), f * CW, FILA.trampa * CH); }
+  for (let f = 0; f < FR; f++) { g2.drawImage(gato(f).lienzo(), f * CW, FILA.gato * CH); g2.drawImage(automata(f).lienzo(), f * CW, FILA.automata * CH); g2.drawImage(trampa(f).lienzo(), f * CW, FILA.trampa * CH); g2.drawImage(trozo(f).lienzo(), f * CW, FILA.trozo * CH); }
   renderer.setRenderTarget(null); renderer.shadowMap.enabled = sombra; renderer.setClearColor(color, alfa); BRILLO.value = br; rt.dispose();
   const t = new THREE.CanvasTexture(lienzo); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.flipY = false;
   return { lienzo, tex: t };
 }
 
-// malla de n sprites; escribe con pon(x, y, z, fila, cuadro, dir, tam, destello, veneno, muerte, tono)
+// malla de n sprites; escribe con pon(x, y, z, fila, cuadro, dir, tam, destello, veneno, disuelto, tono, giro, sx, sy, corte)
+// destello negativo = chamuscada. corte: 1 solo la mitad de delante, 2 solo la de atrás, -1 sin sombra
 export class Sprites {
   constructor(n, tex) {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     const at = (k, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; };
-    this.p = at('aP', 3); this.a = at('aA', 4); this.b = at('aB', 4); this.g = g; this.n = 0; this.max = n;
+    this.p = at('aP', 3); this.a = at('aA', 4); this.b = at('aB', 4); this.c = at('aC', 4); this.g = g; this.n = 0; this.max = n;
     this.u = { tex: { value: tex }, uLuz: { value: new THREE.Color(1, 1, 1) }, uT: { value: 0 } };
     const comun = `attribute vec3 aP; attribute vec4 aA,aB;`;
     this.malla = new THREE.Mesh(g, new THREE.ShaderMaterial({
       uniforms: this.u, side: THREE.DoubleSide,
-      vertexShader: `${comun} varying vec2 vU; varying vec4 vB; varying float vF;
+      vertexShader: `${comun} attribute vec4 aC; varying vec2 vU; varying vec4 vB; varying float vF,vK;
         void main(){
-          float m=aB.z, w=${ANCHO_U.toFixed(2)}*aA.w, h=w*${(CH / CW).toFixed(5)};
-          vec2 q=vec2((position.x+.155)*aA.z*w, position.y*h);
-          float gi=min(1.,m*2.6)*3.14159*aA.z; vec2 c=vec2(0.,.22*aA.w); q=c+mat2(cos(gi),sin(gi),-sin(gi),cos(gi))*(q-c);
-          q*=1.-smoothstep(.72,1.,m); q.y+=sin(min(1.,m*1.6)*3.14159)*.9;
+          float w=${ANCHO_U.toFixed(2)}*aA.w, h=w*${(CH / CW).toFixed(5)}, cx=aA.x>${(TIPOS.length + 2.5).toFixed(1)}? 0. : .155;
+          vec2 q=vec2((position.x+cx)*aA.z*w*aC.y, position.y*h*aC.z);
+          float gi=aC.x*aA.z; vec2 c=vec2(0.,.3*aA.w*aC.z); q=c+mat2(cos(gi),sin(gi),-sin(gi),cos(gi))*(q-c); vK=(position.x+.155)*step(.5,aC.w)*(aC.w>1.5? -1. : 1.);
           vec4 b=viewMatrix*vec4(aP,1.); vec4 o=projectionMatrix*b; gl_Position=projectionMatrix*vec4(b.xy+q,b.z,1.);
           vec4 fr=projectionMatrix*vec4(b.xy,b.z+(aA.x>2.5&&aA.x<10.5? 1.5 : .35),1.); gl_Position.z=fr.z/fr.w*gl_Position.w;
           vU=vec2((position.x+.5+aA.y)/${FR.toFixed(1)}, (1.-position.y+aA.x)/${FILAS.toFixed(1)}); vB=aB; vF=aA.x;
         }`,
-      fragmentShader: `uniform sampler2D tex; uniform vec3 uLuz; uniform float uT; varying vec2 vU; varying vec4 vB; varying float vF;
-        void main(){ vec4 c=texture2D(tex,vU); if(c.a<.5) discard; vec3 k=c.rgb*(vF<2.5? .82+.36*vB.w : 1.)*uLuz;
+      fragmentShader: `uniform sampler2D tex; uniform vec3 uLuz; uniform float uT; varying vec2 vU; varying vec4 vB; varying float vF,vK;
+        float hh(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
+        void main(){ vec4 c=texture2D(tex,vU); if(c.a<.5||vK<-.001) discard; vec2 tx=floor(vU*vec2(${CW * FR}.,${CH}.*${FILAS}.)); float di=hh(tx)*.7+hh(floor(tx/3.))*.3-vB.z; if(vB.z>0.&&di<0.) discard; vec3 k=c.rgb*(vF<2.5? .82+.36*vB.w : 1.)*uLuz;
           if(vF>2.5&&vF<10.5) k*=1.12+.22*sin(uT*6.+vB.w*40.);
-          k=mix(k,vec3(.18,.62,.05)*(.4+dot(c.rgb,vec3(.6))),vB.y); k=mix(k,vec3(1.6),vB.x); gl_FragColor=vec4(k,0.); }`,
+          k=mix(k,vec3(.18,.62,.05)*(.4+dot(c.rgb,vec3(.6))),vB.y); k=mix(k,vec3(1.6),max(0.,vB.x)); float q=max(0.,-vB.x); k=mix(k,vec3(.05,.035,.03)+dot(c.rgb,vec3(.06)),q); if(q>.5&&vB.z>0.&&di<.16) k=vec3(1.9,.62,.12);
+          if(vK>.0&&vK<.035) k=vec3(.62,.04,.05); gl_FragColor=vec4(k,0.); }`,
     }));
     this.sombra = new THREE.Mesh(g, new THREE.ShaderMaterial({
       depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-      vertexShader: `${comun} varying vec2 vQ; varying float vM; void main(){ vQ=position.xy*vec2(2.,2.)-vec2(0.,1.); vM=aB.z; vec3 w=aP; w.x+=vQ.x*.62*aA.w; w.z+=vQ.y*.26*aA.w; w.y+=.06; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
+      vertexShader: `${comun} attribute vec4 aC; varying vec2 vQ; varying float vM; void main(){ vQ=position.xy*vec2(2.,2.)-vec2(0.,1.); vM=aC.w<-.5? 1. : aB.z; vec3 w=aP; w.x+=vQ.x*.62*aA.w; w.z+=vQ.y*.26*aA.w; w.y+=.06; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
       fragmentShader: `varying vec2 vQ; varying float vM; void main(){ if(dot(vQ,vQ)>1.||vM>.7) discard; gl_FragColor=vec4(0.,0.,0.,.5); }`,
     }));
     this.malla.frustumCulled = this.sombra.frustumCulled = false; this.sombra.renderOrder = 1; this.malla.renderOrder = 2;
   }
   empieza() { this.n = 0; }
-  pon(x, y, z, fila, cuadro, dir, tam, destello = 0, veneno = 0, muerte = 0, tono = 0.5) {
-    if (this.n >= this.max) return; const i = this.n++, p = this.p.array, a = this.a.array, b = this.b.array;
-    p[i * 3] = x; p[i * 3 + 1] = y; p[i * 3 + 2] = z; a[i * 4] = fila; a[i * 4 + 1] = cuadro; a[i * 4 + 2] = dir; a[i * 4 + 3] = tam; b[i * 4] = destello; b[i * 4 + 1] = veneno; b[i * 4 + 2] = muerte; b[i * 4 + 3] = tono;
+  pon(x, y, z, fila, cuadro, dir, tam, destello = 0, veneno = 0, disuelto = 0, tono = 0.5, giro = 0, sx = 1, sy = 1, corte = 0) {
+    if (this.n >= this.max) return; const i = this.n++, p = this.p.array, a = this.a.array, b = this.b.array, c = this.c.array;
+    p[i * 3] = x; p[i * 3 + 1] = y; p[i * 3 + 2] = z; a[i * 4] = fila; a[i * 4 + 1] = cuadro; a[i * 4 + 2] = dir; a[i * 4 + 3] = tam; b[i * 4] = destello; b[i * 4 + 1] = veneno; b[i * 4 + 2] = disuelto; b[i * 4 + 3] = tono; c[i * 4] = giro; c[i * 4 + 1] = sx; c[i * 4 + 2] = sy; c[i * 4 + 3] = corte;
   }
-  acaba() { this.g.instanceCount = this.n; for (const a of [this.p, this.a, this.b]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * a.itemSize); a.needsUpdate = true; } }
+  acaba() { this.g.instanceCount = this.n; for (const a of [this.p, this.a, this.b, this.c]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * a.itemSize); a.needsUpdate = true; } }
 }
 
 // partículas cuadradas y bocanadas con transparencia por tramado
@@ -131,12 +133,12 @@ export class Particulas {
     }));
     this.malla.frustumCulled = false; this.malla.renderOrder = 3; this.col = new THREE.Color();
   }
-  suelta(x, y, z, vx, vy, vz, tam, color, dura, grav = 9, alfa = 1) { if (this.vivas.length < this.max * 0.6) this.vivas.push({ x, y, z, vx, vy, vz, tam, c: this.col.set(color).toArray(), t: 0, dura, grav, alfa }); }
+  suelta(x, y, z, vx, vy, vz, tam, color, dura, grav = 9, alfa = 1, suelo = null) { if (this.vivas.length < this.max * 0.6) this.vivas.push({ x, y, z, vx, vy, vz, tam, c: this.col.set(color).toArray(), t: 0, dura, grav, alfa, suelo }); } // `suelo` se llama al tocar tierra
   empieza() { this.n = 0; }
   pon(x, y, z, tam, c, alfa) { if (this.n >= this.max) return; const i = this.n++ * 4; this.p.array.set([x, y, z, tam], i); this.c.array.set([c[0], c[1], c[2], alfa], i); }
   paso(dt) {
     this.vivas = this.vivas.filter((q) => (q.t += dt) < q.dura);
-    for (const q of this.vivas) { q.vy -= q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < 0.08) { q.y = 0.08; q.vy *= -0.35; q.vx *= 0.6; q.vz *= 0.6; } const k = q.t / q.dura; this.pon(q.x, q.y, q.z, q.tam * (q.alfa < 1 ? 0.6 + k * 0.9 : 1 - k * k), q.c, q.alfa < 1 ? q.alfa * (1 - k) : 1); }
+    for (const q of this.vivas) { q.vy -= q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < 0.08) { if (q.suelo) { q.suelo(q.x, q.z); q.suelo = null; } q.y = 0.08; q.vy *= -0.35; q.vx *= 0.6; q.vz *= 0.6; } const k = q.t / q.dura; this.pon(q.x, q.y, q.z, q.tam * (q.alfa < 1 ? 0.6 + k * 0.9 : 1 - k * k), q.c, q.alfa < 1 ? q.alfa * (1 - k) : 1); }
   }
   acaba() { this.g.instanceCount = this.n; this.p.needsUpdate = this.c.needsUpdate = true; }
 }

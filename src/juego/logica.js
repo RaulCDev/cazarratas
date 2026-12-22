@@ -20,7 +20,7 @@ export const POR_AGUJA = SECTORES.length, AGUJAS = 9999;
 const HP = [1, 5, 80, 4000, 90000, 900000, 5.5e6, 2.5e7, 1.05e8];
 const CAMADA = [1, 1, 2, 5, 12, 30, 80, 200, 500];
 const TARIFA = [1, 1.5, 2, 3, 4, 5, 6.5, 8, 10];
-const CUOTA = [150, 2400, 16000, 56000, 115000, 200000, 320000, 460000, 640000];
+const CUOTA = [150, 2600, 20000, 80000, 175000, 310000, 480000, 680000, 900000];
 const CAMPO = [70, 140, 260, 430, 680, 1000, 1400, 1850, 2400];
 
 export function sector(i) {
@@ -52,39 +52,40 @@ export const TIPOS = Object.keys(RATAS);
 
 // ---- árbol: [x, y] en casillas, `de` = nodo que lo abre, coste = base * sube^nivel ----
 const pc = (x) => `${Math.round(x * 100)} %`, r1 = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
+const ESPEC = 1.12; // lo que sube cada nivel de especialidad: se multiplica por el daño común, así ninguna rama se queda atrás
 export const ARBOL = {
   mazo: { n: 'Mazo de Purga', ico: 'mazo', x: 0, y: 0, max: 1, base: 0, d: () => 'Tu primera herramienta. Un clic, una rata.' },
   // golpe
-  brazo: { n: 'Brazo firme', ico: 'brazo', x: -1, y: 0, de: 'mazo', max: 10, base: 8, sube: 1.7, d: (l) => `Daño base del mazo: ${1 + l}` },
-  ancho: { n: 'Golpe ancho', ico: 'onda', x: -2, y: -1, de: 'brazo', max: 8, base: 250, sube: 3.6, d: (l) => (l ? `Golpea a todas en ${r1(radioMazo(l))} m` : 'El mazo golpea a una sola rata') },
-  hierro: { n: 'Cabeza de hierro', ico: 'yunque', x: -2, y: 0, de: 'brazo', max: 80, base: 250, sube: 2.5, d: (l) => `Daño del mazo x${r1(1.35 ** l)}` },
-  mano: { n: 'Mano incansable', ico: 'mano', x: -2, y: 1, de: 'brazo', max: 6, base: 150, sube: 3.6, d: (l) => (l ? `Mantén pulsado: ${r1(3 + 1.5 * l)} golpes por segundo` : 'Mantener pulsado no hace nada') },
+  brazo: { n: 'Brazo firme', ico: 'brazo', x: -1, y: 0, de: 'mazo', max: 10, base: 8, sube: 1.7, d: (l) => `Daño del mazo: ${1 + l}. Las demás armas parten de él` },
+  ancho: { n: 'Golpe ancho', ico: 'onda', x: -2, y: -1, de: 'brazo', max: 8, base: 250, sube: 4, d: (l) => (l ? `Aplasta a todas en ${r1(radioMazo(l))} m` : 'El mazo golpea a una sola rata') },
+  hierro: { n: 'Temple de hierro', ico: 'yunque', x: -2, y: 0, de: 'brazo', max: 80, base: 250, sube: 2.5, d: (l) => `Daño de todas tus armas x${r1(1.35 ** l)}` },
+  mano: { n: 'Mano incansable', ico: 'mano', x: -2, y: 1, de: 'brazo', max: 6, base: 150, sube: 3.6, d: (l) => (l ? `Mantén pulsado: ${r1(3.5 + l)} golpes por segundo` : 'Mantener pulsado no hace nada') },
   certero: { n: 'Golpe certero', ico: 'ojo', x: -3, y: -1, de: 'ancho', max: 10, base: 8000, sube: 3, d: (l) => `${pc(0.05 * l)} de golpe crítico (daño x3)` },
   cruel: { n: 'Crueldad', ico: 'calavera', x: -4, y: -1, de: 'certero', max: 10, base: 60000, sube: 3, d: (l) => `Los críticos hacen daño x${3 + l}` },
-  replica: { n: 'Réplica', ico: 'eco', x: -3, y: 1, de: 'mano', max: 5, base: 400000, sube: 8, d: (l) => (l ? `Cada golpe se repite en otros ${l} sitios` : 'Los golpes no se repiten') },
-  martillo: { n: 'Martillo de obispo', ico: 'mitra', x: -4, y: 0, de: 'hierro', max: 3, sellos: 2, d: (l) => `Daño del mazo x${4 ** l}` },
+  replica: { n: 'Réplica', ico: 'eco', x: -3, y: 1, de: 'mano', max: 5, base: 400000, sube: 8, d: (l) => (l ? `Cada golpe resuena en otros ${l} sitios` : 'Los golpes no se repiten') },
+  martillo: { n: 'Martillo de obispo', ico: 'mitra', x: -4, y: 0, de: 'hierro', max: 3, sellos: 2, d: (l) => `Daño de todas tus armas x${4 ** l}` },
   // máquinas y bestias
   gato: { n: 'Gato callejero', ico: 'gato', x: -1, y: 2, de: 'mazo', max: 12, base: 60, sube: 2.4, d: (l) => `${l} ${l === 1 ? 'gato caza' : 'gatos cazan'} por ti` },
-  garras: { n: 'Garras de acero', ico: 'garra', x: -2, y: 3, de: 'gato', max: 80, base: 500, sube: 2.5, d: (l) => `Daño de gatos y autómatas x${r1(1.35 ** l)}` },
-  salto: { n: 'Zarpazo amplio', ico: 'onda', x: -3, y: 3, de: 'garras', max: 6, base: 40000, sube: 5, d: (l) => `Los gatos golpean en ${r1(0.7 + 0.3 * l)} m` },
-  ratonera: { n: 'Ratoneras', ico: 'trampa', x: 0, y: 3, de: 'gato', max: 8, base: 2500, sube: 3.6, d: (l) => `${l * 3} ratoneras en la plaza` },
+  garras: { n: 'Garras de acero', ico: 'garra', x: -2, y: 3, de: 'gato', max: 80, base: 500, sube: 2.5, d: (l) => `Daño de gatos, cepos y autómatas x${r1(ESPEC ** l)}` },
+  salto: { n: 'Zarpazo amplio', ico: 'onda', x: -3, y: 3, de: 'garras', max: 6, base: 40000, sube: 5, d: (l) => `Los gatos golpean en ${r1(0.7 + 0.12 * l)} m` },
+  ratonera: { n: 'Ratoneras', ico: 'trampa', x: 0, y: 3, de: 'gato', max: 8, base: 2500, sube: 3.6, d: (l) => `${l * 3} cepos: muerden a todas las que pisan cerca` },
   automata: { n: 'Autómata segador', ico: 'engranaje', x: -1, y: 4, de: 'ratonera', max: 6, base: 2000000, sube: 9, d: (l) => `${l} ${l === 1 ? 'autómata siega' : 'autómatas siegan'} todo a su paso` },
   jauria: { n: 'Jauría', ico: 'gato', x: -2, y: 4, de: 'garras', max: 2, sellos: 2, d: (l) => `Gatos y autómatas atacan x${1 + l} más rápido` },
   // veneno
   frasco: { n: 'Frasco de veneno', ico: 'frasco', x: 1, y: 0, de: 'mazo', max: 1, base: 900, d: (l) => (l ? 'Herramienta 2: lanza una nube tóxica' : 'Nueva herramienta: una nube tóxica que daña a todas las que toca') },
-  dosis: { n: 'Dosis mortal', ico: 'gota', x: 2, y: 0, de: 'frasco', max: 80, base: 900, sube: 2.5, d: (l) => `Daño del veneno x${r1(1.35 ** l)}` },
-  nube: { n: 'Nube densa', ico: 'nube', x: 2, y: -1, de: 'frasco', max: 8, base: 4000, sube: 3.8, d: (l) => `Radio de la nube: ${r1(2.2 + 0.45 * l)} m` },
+  dosis: { n: 'Dosis mortal', ico: 'gota', x: 2, y: 0, de: 'frasco', max: 80, base: 900, sube: 2.5, d: (l) => `Daño del veneno x${r1(ESPEC ** l)}` },
+  nube: { n: 'Nube densa', ico: 'nube', x: 2, y: -1, de: 'frasco', max: 8, base: 4000, sube: 3.8, d: (l) => `Radio de la nube: ${r1(2.6 + 0.45 * l)} m` },
   dura: { n: 'Persistencia', ico: 'reloj', x: 3, y: -1, de: 'nube', max: 8, base: 12000, sube: 3.6, d: (l) => `La nube dura ${4 + l} s` },
   destila: { n: 'Destilería', ico: 'alambique', x: 2, y: 1, de: 'frasco', max: 8, base: 8000, sube: 3.8, d: (l) => `Un frasco cada ${r1(6 * 0.88 ** l)} s` },
   incensario: { n: 'Incensarios tóxicos', ico: 'incensario', x: 3, y: 1, de: 'destila', max: 8, base: 120000, sube: 6, d: (l) => (l ? `${l} incensarios sueltan nubes solos` : 'Nubes automáticas') },
   contagio: { n: 'Contagio', ico: 'contagio', x: 3, y: 0, de: 'dosis', max: 6, base: 800000, sube: 8, d: (l) => `${pc(0.04 * l)} de que una envenenada suelte otra nube` },
   niebla: { n: 'Niebla perpetua', ico: 'nube', x: 4, y: 0, de: 'contagio', max: 3, sellos: 3, d: (l) => (l ? `Toda la plaza sufre un ${l * 12} % del veneno, siempre` : 'Envenena el aire de toda la plaza') },
   // cataclismo
-  fuego: { n: 'Lanzallamas', ico: 'fuego', x: 4, y: -2, de: 'dura', max: 1, base: 15000000, d: (l) => (l ? 'Herramienta 3: mantén pulsado para quemar' : 'Nueva herramienta: un chorro de fuego continuo') },
-  brea: { n: 'Brea bendita', ico: 'gota', x: 5, y: -2, de: 'fuego', max: 80, base: 20000000, sube: 2.4, d: (l) => `Daño del fuego x${r1(1.35 ** l)}` },
-  tanque: { n: 'Depósito doble', ico: 'tanque', x: 5, y: -3, de: 'fuego', max: 6, base: 50000000, sube: 4, d: (l) => `${r1(3 + l)} s de fuego seguido` },
+  fuego: { n: 'Lanzallamas', ico: 'fuego', x: 4, y: -2, de: 'dura', max: 1, base: 15000000, d: (l) => (l ? 'Herramienta 3: mantén pulsado. Las nubes de veneno estallan' : 'Nueva herramienta: un chorro de fuego que se contagia de rata en rata y hace estallar el veneno') },
+  brea: { n: 'Brea bendita', ico: 'gota', x: 5, y: -2, de: 'fuego', max: 80, base: 20000000, sube: 2.4, d: (l) => `Daño del fuego x${r1(ESPEC ** l)}` },
+  tanque: { n: 'Depósito doble', ico: 'tanque', x: 5, y: -3, de: 'fuego', max: 6, base: 50000000, sube: 4, d: (l) => `${r1(3 + l)} s de fuego seguido y chorro un ${10 * l} % más ancho` },
   campana: { n: 'Campana del Juicio', ico: 'campana', x: 4, y: 2, de: 'incensario', max: 1, sellos: 2, d: (l) => (l ? 'Herramienta 4: daña a todas las ratas a la vez' : 'Nueva herramienta: un tañido que daña a toda la plaza') },
-  badajo: { n: 'Badajo mayor', ico: 'campana', x: 5, y: 2, de: 'campana', max: 5, base: 500000000, sube: 8, d: (l) => `Quita el ${35 + 10 * l} % de la vida. Recarga: ${45 - 5 * l} s` },
+  badajo: { n: 'Badajo mayor', ico: 'campana', x: 5, y: 2, de: 'campana', max: 5, base: 500000000, sube: 8, d: (l) => `Quita 20 veces tu daño y el ${35 + 10 * l} % de la vida. Recarga: ${45 - 5 * l} s` },
   omega: { n: 'Gas Omega', ico: 'calavera', x: 5, y: 1, de: 'campana', max: 1, sellos: 4, d: () => 'La campana llena la plaza entera de veneno' },
   // cebo
   migas: { n: 'Rastro de migas', ico: 'queso', x: 1, y: 2, de: 'mazo', max: 10, base: 60, sube: 3, d: (l) => `Ratas a la vez: +${10 * l} %` },
@@ -98,17 +99,17 @@ export const ARBOL = {
   doctrina: { n: 'Doctrina de purga', ico: 'libro', x: 0, y: -2, de: 'tarifa', max: 60, base: 6000, sube: 2.9, d: (l) => `Todo tu daño x${r1(1.2 ** l)}` },
   bula: { n: 'Bula del Gremio', ico: 'sello', x: -1, y: -2, de: 'tarifa', max: 5, sellos: 1, d: (l) => `Te pagan x${2 ** l} por rata` },
 };
-function radioMazo(l) { return l ? 0.7 + 0.38 * l : 0; }
+function radioMazo(l) { return l ? 0.8 + 0.17 * l : 0; }
 
 export function calc(a) {
-  const L = (k) => a[k] || 0, G = 1.2 ** L('doctrina');
+  const L = (k) => a[k] || 0, G = 1.2 ** L('doctrina'), dano = (1 + L('brazo')) * 1.35 ** L('hierro') * 4 ** L('martillo') * G; // el daño común del que parten todas
   return {
-    G, dano: (1 + L('brazo')) * 1.35 ** L('hierro') * 4 ** L('martillo') * G, radio: radioMazo(L('ancho')), auto: L('mano') ? 3 + 1.5 * L('mano') : 0,
+    G, dano, radio: radioMazo(L('ancho')), auto: L('mano') ? 3.5 + L('mano') : 0,
     crit: 0.05 * L('certero'), critX: 3 + L('cruel'), replica: L('replica'),
-    gatos: L('gato'), danoGato: 1.5 * 1.35 ** L('garras') * G, radioGato: 0.7 + 0.3 * L('salto'), prisa: 1 + L('jauria'), trampas: 3 * L('ratonera'), automatas: L('automata'),
-    veneno: !!L('frasco'), dps: 2.2 * 1.35 ** L('dosis') * G, radioNube: 2.2 + 0.45 * L('nube'), duraNube: 4 + L('dura'), cdNube: 6 * 0.88 ** L('destila'),
-    incensarios: L('incensario'), contagio: 0.04 * L('contagio'), niebla: 0.12 * L('niebla'),
-    fuego: !!L('fuego'), dpsFuego: 30 * 1.35 ** L('brea') * G, tanque: 3 + L('tanque'),
+    gatos: L('gato'), danoGato: 1.5 * dano * ESPEC ** L('garras'), radioGato: 0.7 + 0.12 * L('salto'), prisa: 1 + L('jauria'), trampas: 3 * L('ratonera'), radioCepo: 0.9, automatas: L('automata'), radioAuto: 1.4,
+    veneno: !!L('frasco'), dps: 1.2 * dano * ESPEC ** L('dosis'), radioNube: 2.6 + 0.45 * L('nube'), duraNube: 4 + L('dura'), cdNube: 6 * 0.88 ** L('destila'),
+    incensarios: L('incensario'), contagio: 0.04 * L('contagio'), niebla: 0.12 * L('niebla'), radioBomba: 2.7,
+    fuego: !!L('fuego'), dpsFuego: 9 * dano * ESPEC ** L('brea'), tanque: 3 + L('tanque'), radioFuego: 1.9 * (1 + 0.1 * L('tanque')),
     campana: !!L('campana'), golpeCampana: 0.35 + 0.1 * L('badajo'), cdCampana: 45 - 5 * L('badajo'), omega: !!L('omega'),
     campo: 1 + 0.1 * L('migas'), llegada: 1 + 0.2 * L('tuneles'), especial: 0.015 + 0.005 * L('perfume'), pagoEsp: 1 + 0.4 * L('trofeo'),
     paga: 1.2 ** L('tarifa') * 2 ** L('bula'), racha: 0.25 * L('racha'), fuera: 0.2 + 0.12 * L('contable'), horas: 4 + 4 * L('contable'),
@@ -116,7 +117,7 @@ export function calc(a) {
 }
 
 export function nuevo() {
-  return { v: 1, oro: 0, sellos: 0, muertes: 0, ganado: 0, sector: 0, quedan: sector(0).total, arbol: { mazo: 1 }, vistas: {}, ritmo: 0, tiempo: 0, guardado: 0, sonido: true, fin: false };
+  return { v: 1, oro: 0, sellos: 0, muertes: 0, ganado: 0, sector: 0, quedan: sector(0).total, arbol: { mazo: 1 }, vistas: {}, ritmo: 0, tiempo: 0, guardado: 0, sonido: true, sangre: true, sacude: true, fin: false };
 }
 export const nivel = (e, id) => e.arbol[id] || 0;
 export const abierto = (e, id) => !ARBOL[id].de || nivel(e, ARBOL[id].de) > 0;
