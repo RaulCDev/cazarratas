@@ -2,11 +2,11 @@
 import * as THREE from 'three';
 import { crearRata, TIPOS as MODELOS, BRILLO } from '../motor/rata.js';
 import { TIPOS } from './logica.js';
-import { Raster, automata, gato, trampa, trozo } from './raster.js';
+import { Raster, automata, barrilS, cuervo, gato, quesoS, torre, trampa, trozo } from './raster.js';
 
 export const CW = 48, CH = 32, FR = 8, ANCHO_U = 2.2; // cell in pixels and its width in the world
-const FILAS = TIPOS.length + 4;
-export const FILA = Object.fromEntries([...TIPOS, 'gato', 'automata', 'trampa', 'trozo'].map((k, i) => [k, i]));
+const FILAS = TIPOS.length + 8;
+export const FILA = Object.fromEntries([...TIPOS, 'gato', 'automata', 'trampa', 'trozo', 'cuervo', 'torre', 'barril', 'queso'].map((k, i) => [k, i]));
 
 const ASPECTO = {
   comun: { lomo: 0x86684a, vientre: 0xc0aa88, piel: 0xe09a90, ojo: 0x0a0708 },
@@ -74,14 +74,14 @@ export function crearAtlas(renderer) {
     }
     esc.remove(r);
   });
-  for (let f = 0; f < FR; f++) { g2.drawImage(gato(f).lienzo(), f * CW, FILA.gato * CH); g2.drawImage(automata(f).lienzo(), f * CW, FILA.automata * CH); g2.drawImage(trampa(f).lienzo(), f * CW, FILA.trampa * CH); g2.drawImage(trozo(f).lienzo(), f * CW, FILA.trozo * CH); }
+  for (let f = 0; f < FR; f++) { g2.drawImage(gato(f).lienzo(), f * CW, FILA.gato * CH); g2.drawImage(automata(f).lienzo(), f * CW, FILA.automata * CH); g2.drawImage(trampa(f).lienzo(), f * CW, FILA.trampa * CH); g2.drawImage(trozo(f).lienzo(), f * CW, FILA.trozo * CH); for (const [k, d] of [['cuervo', cuervo], ['torre', torre], ['barril', barrilS], ['queso', quesoS]]) g2.drawImage(d(f).lienzo(), f * CW, FILA[k] * CH); }
   renderer.setRenderTarget(null); renderer.shadowMap.enabled = sombra; renderer.setClearColor(color, alfa); BRILLO.value = br; rt.dispose();
   const t = new THREE.CanvasTexture(lienzo); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.flipY = false;
   return { lienzo, tex: t };
 }
 
 // mesh of n sprites; write with pon(x, y, z, row, frame, dir, size, flash, poison, dissolve, tone, rotation, sx, sy, cut)
-// negative flash = charred. cut: 1 front half only, 2 back half only, -1 no shadow
+// negative flash = charred. negative poison = frozen. cut: 1 front half only, 2 back half only, -1 no shadow
 export class Sprites {
   constructor(n, tex) {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -104,7 +104,7 @@ export class Sprites {
         float hh(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
         void main(){ vec4 c=texture2D(tex,vU); if(c.a<.5||vK<-.001) discard; vec2 tx=floor(vU*vec2(${CW * FR}.,${CH}.*${FILAS}.)); float di=hh(tx)*.7+hh(floor(tx/3.))*.3-vB.z; if(vB.z>0.&&di<0.) discard; vec3 k=c.rgb*(vF<2.5? .82+.36*vB.w : 1.)*uLuz;
           if(vF>2.5&&vF<10.5) k*=1.12+.22*sin(uT*6.+vB.w*40.);
-          k=mix(k,vec3(.18,.62,.05)*(.4+dot(c.rgb,vec3(.6))),vB.y); k=mix(k,vec3(1.6),max(0.,vB.x)); float q=max(0.,-vB.x); k=mix(k,vec3(.05,.035,.03)+dot(c.rgb,vec3(.06)),q); if(q>.5&&vB.z>0.&&di<.16) k=vec3(1.9,.62,.12);
+          k=mix(k,vec3(.18,.62,.05)*(.4+dot(c.rgb,vec3(.6))),max(0.,vB.y)); k=mix(k,vec3(.42,.8,1.15)*(.35+dot(c.rgb,vec3(.45))),max(0.,-vB.y)); k=mix(k,vec3(1.6),max(0.,vB.x)); float q=max(0.,-vB.x); k=mix(k,vec3(.05,.035,.03)+dot(c.rgb,vec3(.06)),q); if(q>.5&&vB.z>0.&&di<.16) k=vec3(1.9,.62,.12);
           if(vK>.0&&vK<.035) k=vec3(.62,.04,.05); gl_FragColor=vec4(k,0.); }`,
     }));
     this.sombra = new THREE.Mesh(g, new THREE.ShaderMaterial({

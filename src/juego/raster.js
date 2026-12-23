@@ -10,7 +10,7 @@ export class Raster {
   }
   hay(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h && this.d[(y * this.w + x) * 4 + 3] > 0; }
   borde(c) { const l = []; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (!this.hay(x, y) && (this.hay(x + 1, y) || this.hay(x - 1, y) || this.hay(x, y + 1) || this.hay(x, y - 1))) l.push([x, y]); l.forEach(([x, y]) => this.p(x, y, c)); return this; }
-  lienzo(k = 1) { const a = document.createElement('canvas'); a.width = this.w; a.height = this.h; a.getContext('2d').putImageData(new ImageData(this.d, this.w, this.h), 0, 0); if (k === 1) return a; const b = document.createElement('canvas'); b.width = this.w * k; b.height = this.h * k; const x = b.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(a, 0, 0, b.width, b.height); return b; }
+  lienzo(k = 1) { const a = document.createElement('canvas'); a.width = this.w; a.height = this.h; a.getContext('2d', { willReadFrequently: true }).putImageData(new ImageData(this.d, this.w, this.h), 0, 0); if (k === 1) return a; const b = document.createElement('canvas'); b.width = this.w * k; b.height = this.h * k; const x = b.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; x.drawImage(a, 0, 0, b.width, b.height); return b; }
 }
 
 const N = 0x140e12, M = 0x8a5a34, m = 0x5a3820, G = 0x9aa0a8, g = 0x5a6068, B = 0xf0e4c8, O = 0xe8b030, o = 0xa87018, R = 0xb82e2a, V = 0x7cc03c, v = 0x3f7a24, A = 0x4a90c8, P = 0x8a4aa8, F = 0xf07820;
@@ -46,6 +46,24 @@ const DIB = {
   rayo: (r) => r.t([[9, 0], [3, 9], [7, 9]], O).t([[7, 7], [12, 7], [6, 15]], O),
   libro: (r) => r.r(2, 2, 12, 12, R).r(4, 3, 9, 10, B).r(2, 2, 2, 12, 0x802020).r(6, 5, 5, 1, N).r(6, 7, 5, 1, N).r(6, 9, 3, 1, N),
   sello: (r) => r.e(8, 7, 5.5, 5.5, R).e(8, 7, 3.5, 3.5, 0xe05048).t([[4, 11], [7, 12], [5, 15]], R).t([[12, 11], [9, 12], [11, 15]], R).r(7, 5, 2, 4, B),
+  ballesta: (r) => r.l(3, 13, 12, 4, M, 2).l(3, 3, 8, 2, G, 2).l(8, 2, 13, 8, G, 2).l(13, 8, 12, 13, G, 2).l(3, 4, 12, 13, B).t([[11, 5], [15, 0], [14, 5]], O),
+  centella: (r) => r.t([[10, 0], [2, 9], [7, 9]], 0x70d0ff).t([[7, 7], [13, 6], [5, 15]], 0x70d0ff).l(9, 2, 5, 8, B).l(10, 7, 7, 12, B),
+  barril: (r) => r.e(8, 9, 5.4, 6, M).r(3, 5, 11, 1, g).r(3, 12, 11, 1, g).l(6, 4, 6, 14, m).l(10, 4, 10, 14, m).l(8, 3, 11, 0, B).p(12, 0, F).p(13, 1, O).p(12, 1, R),
+  copo: (r) => r.l(8, 1, 8, 14, 0xbfeaff).l(1, 8, 14, 8, 0xbfeaff).l(3, 3, 13, 13, A).l(13, 3, 3, 13, A).e(8, 8, 2.2, 2.2, B).p(6, 2, A).p(10, 2, A).p(6, 14, A).p(10, 14, A),
+  cuervo: (r) => r.e(8, 9, 4.6, 3.4, 0x34304a).t([[7, 9], [0, 2], [9, 5]], 0x4a4468).t([[9, 9], [13, 1], [12, 8]], 0x4a4468).e(11, 7, 2.6, 2.4, 0x34304a).t([[13, 6], [16, 8], [13, 9]], O).p(12, 6, R).t([[4, 9], [0, 13], [6, 12]], 0x34304a),
+  torre: (r) => r.r(3, 9, 10, 6, g).r(2, 7, 3, 3, G).r(6, 7, 4, 3, G).r(11, 7, 3, 3, G).r(7, 11, 2, 4, N).l(5, 5, 13, 1, M, 2).l(9, 0, 13, 6, G).p(14, 0, O),
+  diana: (r) => r.e(8, 8, 6.6, 6.6, R).e(8, 8, 4.6, 4.6, B).e(8, 8, 2.6, 2.6, R).e(8, 8, 0.9, 0.9, B),
+  corazon: (r) => r.e(5, 6, 3.4, 3.4, P).e(11, 6, 3.4, 3.4, P).t([[2, 7], [14, 7], [8, 15]], P).l(8, 3, 6, 7, N).l(6, 7, 10, 9, N).l(10, 9, 8, 14, N),
+  explosion: (r) => r.t([[8, 0], [10, 6], [6, 6]], F).t([[8, 16], [10, 9], [6, 9]], F).t([[0, 8], [7, 6], [7, 10]], F).t([[15, 8], [9, 6], [9, 10]], F).l(3, 3, 13, 13, F, 2).l(13, 3, 3, 13, F, 2).e(8, 8, 3.6, 3.6, O).e(8, 8, 1.8, 1.8, B),
+  estrella: (r) => r.t([[8, 0], [10, 7], [6, 7]], O).t([[0, 6], [15, 6], [8, 11]], O).t([[3, 15], [8, 8], [13, 15]], O).e(8, 8, 2.4, 2.4, B),
+  pluma: (r) => r.t([[2, 14], [5, 5], [14, 1], [11, 9]], A).l(2, 15, 13, 2, B).l(6, 11, 10, 11, N).l(8, 8, 12, 8, N),
+  tambor: (r) => r.e(8, 11, 6, 3, R).r(2, 6, 13, 6, R).e(8, 6, 6, 3, B).l(3, 8, 6, 13, O).l(13, 8, 10, 13, O).l(1, 1, 7, 5, M).l(14, 0, 10, 5, M),
+  bota: (r) => r.r(5, 1, 5, 10, M).r(5, 9, 9, 4, M).r(4, 13, 11, 2, m).r(5, 1, 5, 2, O).l(0, 5, 3, 5, B).l(0, 8, 3, 8, B).l(0, 11, 3, 11, B),
+  saco: (r) => r.e(8, 10, 6, 5, 0xc09050).t([[5, 3], [11, 3], [8, 8]], 0xc09050).r(6, 5, 5, 1, R).r(7, 8, 2, 5, O).r(6, 9, 4, 1, O),
+  cadena: (r) => r.e(4, 5, 3.4, 2.8, G).e(4, 5, 1.6, 1.2, N).e(8, 8, 3.4, 2.8, G).e(8, 8, 1.6, 1.2, N).e(12, 11, 3.4, 2.8, G).e(12, 11, 1.6, 1.2, N),
+  guadana: (r) => r.l(3, 15, 11, 2, M, 2).t([[11, 1], [2, 2], [0, 8], [5, 4]], G).l(10, 1, 2, 3, B),
+  grieta: (r) => r.e(8, 11, 7, 4, g).l(8, 5, 6, 9, N, 2).l(6, 9, 10, 12, N, 2).l(10, 12, 8, 15, N).l(6, 9, 2, 12, N).l(10, 11, 14, 10, N).l(8, 0, 8, 3, O, 2),
+  escudero: (r) => r.e(8, 6, 4.4, 4.6, 0x6a4a7a).e(8, 7, 2.6, 2.8, 0xd89a70).p(7, 7, N).p(9, 7, N).t([[3, 15], [5, 9], [11, 9], [13, 15]], 0x6a4a7a).r(7, 11, 2, 2, O),
 };
 export function icono(k, esc = 3) { const r = new Raster(16, 16); DIB[k](r); return r.borde(N).lienzo(esc); }
 
@@ -69,6 +87,23 @@ export function automata(f) {
   r.l(26, 14, 34, 11, 0x4a2c40, 3); return r.borde(N);
 }
 export function trampa(f) { const r = new Raster(48, 32); r.r(13, 26, 22, 4, M).r(13, 29, 22, 1, m).r(22, 23, 4, 3, O); if (f % 2) r.r(15, 24, 18, 2, G); else r.r(15, 15, 18, 1, G).r(15, 15, 1, 11, G).r(32, 15, 1, 11, G); return r.borde(N); }
+export function cuervo(f) { // flapping crow, seen from the side
+  const r = new Raster(48, 32), k = Math.sin(f / 8 * 6.283), c = 0x2c2840, l = 0x4c4668, y = 18, a = y - 3 - Math.round(k * 9);
+  r.t([[22, y], [12, a], [8, a + 3], [16, y + 2]], 0x1e1a2e).e(24, y, 8, 4, c).t([[17, y - 1], [8, y + 3], [9, y + 6], [18, y + 3]], c).e(32, y - 3, 4, 3.6, c).t([[35, y - 5], [41, y - 2], [35, y]], O).r(33, y - 5, 2, 2, 0xff4030);
+  r.t([[27, y - 1], [16, a - 1], [11, a + 1], [14, a + 5], [21, y + 2]], l).l(16, a, 25, y - 1, 0x6c6690).l(23, y + 4, 22, y + 7, O).l(26, y + 4, 26, y + 7, O); return r.borde(N);
+}
+export function torre(f) { // nail turret on a stone base; odd frame, shooting
+  const r = new Raster(48, 32), d = f % 2 ? 3 : 0; r.t([[14, 19], [33, 19], [36, 31], [11, 31]], g).r(11, 28, 25, 3, 0x474c56).r(14, 19, 19, 2, G).r(18, 23, 3, 3, N).r(26, 23, 3, 3, N).r(22, 13, 4, 7, m);
+  r.l(12 - d, 14, 34 - d, 11, M, 4).l(14 - d, 13, 33 - d, 10, 0xb07a48, 1).l(31 - d, 3, 34 - d, 11, G, 2).l(34 - d, 12, 30 - d, 20, G, 2); if (d) r.e(42, 10, 4, 3, O).e(41, 10, 2, 1.6, B); else r.l(31, 4, 18, 12, B).l(30, 20, 18, 13, B).l(20, 11, 40, 9, 0xd0d8e0).t([[39, 7], [45, 9], [39, 12]], G); return r.borde(N);
+}
+export function barrilS(f) { // rolling keg with a lit fuse
+  const r = new Raster(48, 32), a = f / 8 * 6.283; r.e(24, 21, 10, 9.4, M).e(24, 21, 8, 7.4, 0xa87040); for (let i = 0; i < 3; i++) { const t = a + i * 1.047, x = Math.cos(t) * 8, y = Math.sin(t) * 7.4; r.l(24 - x, 21 - y, 24 + x, 21 + y, m); } r.e(24, 21, 2.4, 2.4, N);
+  const x = 24 + Math.cos(a - 1.2) * 10, y = 20 + Math.sin(a - 1.2) * 9; r.l(24 + Math.cos(a - 1.2) * 7, 21 + Math.sin(a - 1.2) * 6, x, y, B).e(x, y, 2.4, 2.4, F).p(x, y, B); return r.borde(N);
+}
+export function quesoS(f) { // cursed cheese: green veins and a skull-shaped hole
+  const r = new Raster(48, 32), k = f % 4 < 2 ? 0 : 1; r.t([[8, 21], [36, 9], [41, 20]], 0xf6e080).t([[8, 21], [41, 20], [41, 30], [8, 30]], O).r(8, 21, 33, 1, 0xfff0b0).e(18, 26, 2.6, 2.2, o).e(35, 25, 2.2, 2.6, o).e(27, 25, 3.4, 3, 0x3a5a18).r(25, 27, 5, 2, 0x3a5a18).p(26, 25, k ? 0xd0ff60 : V).p(28, 25, k ? 0xd0ff60 : V).l(12, 23, 15, 29, V).l(31, 12, 28, 18, V).l(38, 22, 36, 29, v);
+  return r.borde(N);
+}
 export function trozo(f) { // remains: head, leg, tail, ribs, guts, skull, bone and flesh
   const r = new Raster(48, 32), S = 0x8a1416, s = 0x5a0a0e, C = 0xc8403a, H = 0xe8dcc0, h = 0xb0a080, P = 0x7a5c44; const x = 24, y = 27;
   if (f === 0) r.e(x, y - 4, 6, 4, P).t([[x + 4, y - 7], [x + 11, y - 3], [x + 4, y]], P).e(x - 2, y - 8, 2.4, 2.4, 0xe09a90).p(x + 4, y - 5, N).r(x - 7, y - 6, 3, 5, S).p(x - 8, y - 3, C);
