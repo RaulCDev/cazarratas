@@ -5,10 +5,10 @@ import { POSES, gato } from '../motor/gato.js';
 import { TIPOS_CAJA, cofre } from '../motor/caja.js';
 import { ASPECTO, JEFES, crea } from './aspecto.js';
 import { TIPOS } from './logica.js';
-import { automata, barrilS, cuervo, quesoS, torre, trampa, trozo } from './raster.js';
+import { automata, barrilS, chorizoS, cuervo, quesoS, torre, trampa, trozo } from './raster.js';
 
 export const FR = 8, CW = 64, CH = 44; // frames per row and cell of a rat, in pixels
-const COSAS = { automata, trampa, trozo, cuervo, torre, barril: barrilS, queso: quesoS }, RATAS = TIPOS.filter((k) => ASPECTO[k]);
+const COSAS = { automata, trampa, trozo, cuervo, torre, barril: barrilS, queso: quesoS, chorizo: chorizoS }, RATAS = TIPOS.filter((k) => ASPECTO[k]);
 export const FILA = Object.fromEntries([...RATAS, ...Object.keys(COSAS), ...TIPOS_CAJA.map((k) => 'caja_' + k)].map((k, i) => [k, i])), FILA_J = Object.fromEntries(Object.keys(JEFES).map((k, i) => [k, i])), FILA_G = Object.fromEntries(POSES.map((k, i) => [k, i]));
 // every sheet: cell size, where its centre falls with respect to the body (fraction of the cell) and world units left under the feet
 export const HOJA = { ratas: { w: CW, h: CH, cx: -0.094, pie: 0.12, som: [0.72, 0.3] }, jefes: { w: 144, h: 104, cx: -0.1, pie: 0.08, som: [1.9, 0.75] }, gato: { w: 96, h: 80, cx: 0, pie: 0.26, som: [1, 0.36] } };

@@ -51,8 +51,8 @@ export function crearArbol(e, alComprar) {
   }
   $('lote').onclick = () => { lote = (lote + 1) % LOTES.length; pinta(); };
   const coloca = () => { const w = innerWidth, h = innerHeight; px = Math.max(-LIM[1] * z + w * 0.3, Math.min(-LIM[0] * z + w * 0.7, px)); py = Math.max(-LIM[3] * z + h * 0.35, Math.min(-LIM[2] * z + h * 0.65, py)); lona.style.transform = `translate(${px}px,${py}px) scale(${z})`; cap.classList.toggle('lejos', z < 0.45); };
-  const mira = (x, y, k) => { z = k; px = innerWidth / 2 - x * z; py = (innerHeight + 110) / 2 - y * z; coloca(); };
-  function encuadra(l, max = 1) { const xs = l.map((k) => ARBOL[k].x * DX), ys = l.map((k) => ARBOL[k].y * DY), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys); mira((a + b) / 2, (c + d) / 2 + 10, Math.max(innerWidth < 700 ? 0.5 : 0.46, Math.min(max, (innerWidth - 40) / (b - a + DX), (innerHeight - 190) / (d - c + DY + 90)))); }
+  const techo = () => $('indice').getBoundingClientRect().bottom, mira = (x, y, k) => { z = k; px = innerWidth / 2 - x * z; py = (innerHeight + techo() - 34) / 2 - y * z; coloca(); }; // the index takes one row or two
+  function encuadra(l, max = 1) { const xs = l.map((k) => ARBOL[k].x * DX), ys = l.map((k) => ARBOL[k].y * DY), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys); mira((a + b) / 2, (c + d) / 2 + 10, Math.max(innerWidth < 700 ? 0.5 : 0.46, Math.min(max, (innerWidth - 40) / (b - a + DX), (innerHeight - techo() - 46) / (d - c + DY + 90)))); }
   const irA = (k) => { const v = islas[k].m.filter(visto); encuadra(v.length > 1 ? v : islas[k].m); };
   const zoom = (f, x, y) => { const n = Math.max(0.12, Math.min(1.6, z * f)); px = x - (x - px) * n / z; py = y - (y - py) * n / z; z = n; coloca(); };
   const para = () => { clearTimeout(rep); rep = 0; };
@@ -70,6 +70,6 @@ export function crearArbol(e, alComprar) {
   cap.addEventListener('wheel', (v) => { if (v.target.closest('#indice')) return; v.preventDefault(); zoom(Math.exp(-v.deltaY * 0.0012), v.clientX, v.clientY); }, { passive: false });
   addEventListener('resize', () => { if (!cap.hidden) coloca(); });
   const comprables = () => IDS.filter((id) => (!ARBOL[id].grupo || !ARBOL[id].op) && puede(e, id));
-  return { pinta, irA, abre() { cap.hidden = false; sel = null; pinta(); if (!z) mira(0, 0, Math.min(0.64, innerWidth / 900, (innerHeight - 130) / 1180)); else coloca(); }, cierra() { cap.hidden = true; para(); dedos.clear(); }, cuantas: () => comprables().length };
+  return { pinta, irA, abre() { cap.hidden = false; sel = null; pinta(); if (!z) mira(0, 0, Math.min(0.64, innerWidth / 900, (innerHeight - techo() + 14) / 1180)); else coloca(); }, cierra() { cap.hidden = true; para(); dedos.clear(); }, cuantas: () => comprables().length };
 }
 export { clave };

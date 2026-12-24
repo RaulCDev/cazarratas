@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { ARBOL, calc, clave, nuevo } from '../src/juego/logica.js';
 import { Campo, MAX, MU } from '../src/juego/campo.js';
 import { ARMAS, mide } from './banco.mjs';
+import { agarra, arroja, barre, clava, destapa, enfoca, lanzaSierra, zarandea } from '../src/juego/tormentos.js';
 import { Q, azar } from './util.mjs';
 
 test('the dynamite rat explodes and the cloud kills in an area', () => {
@@ -12,11 +13,12 @@ test('the dynamite rat explodes and the cloud kills in an area', () => {
 });
 test('no rat slots are lost over time', () => {
   const e = nuevo(); e.arbol = Object.fromEntries(Object.keys(ARBOL).map((k) => [clave(k), ARBOL[k].max > 8 ? 4 : 1])); const c = new Campo(e, azar(11));
-  for (let k = 0; k < 1500; k++) { c.paso(0.05); if (k % 5 === 0) c.golpe(0, 0); c.frasco(1, 1); c.taner(); c.dispara(3, -2); c.truena(-3, 0); c.rueda(0, -4); c.escarcha(5, -3); c.ceba(-5, -3); c.quema(0, 0, 0.05); c.ev.length = 0; }
+  for (let k = 0; k < 1500; k++) { c.paso(0.05); if (k % 5 === 0) c.golpe(0, 0); c.frasco(1, 1); c.taner(); c.dispara(3, -2); c.truena(-3, 0); c.rueda(0, -4); c.escarcha(5, -3); c.ceba(-5, -3); c.quema(0, 0, 0.05); if (k % 20 === 0) agarra(c, 0, -3); if (k % 20 === 8) zarandea(c, 0, -3); if (k % 20 === 14) arroja(c, 0, -3, (k % 7 - 3) * 14, (k % 3 - 1) * 30); if (k % 60 < 30) enfoca(c, 3, -3, 0.05); else c.lupa = null; lanzaSierra(c, 4, -5); destapa(c, -4, -4); clava(c, 0, -2); barre(c); c.ev.length = 0; }
+  for (let i = 0; i < MAX; i++) assert.notEqual(c.est[i], 3, 'nobody is left in the tongs');
   let v = 0, m = 0; for (let i = 0; i < MAX; i++) { v += c.est[i] === 1; m += c.est[i] === 2; } assert.equal(v, c.vivas); assert.equal(c.libres.length + v + m, MAX); assert.ok(Number.isFinite(e.oro));
 });
 test('every weapon is useful in every sector and leaves its own kind of death', () => {
-  const L = JSON.parse(readFileSync(new URL('./arboles.json', import.meta.url))), causa = { mazo: [MU.golpe, MU.critico, MU.vuelo], veneno: [MU.veneno], fuego: [MU.fuego], campana: [MU.campana], gatos: [MU.zarpa], automatas: [MU.siega], trampas: [MU.cepo], incensarios: [MU.veneno], ballesta: [MU.flecha], vara: [MU.rayo], barril: [MU.bomba], cuervos: [MU.pico], torres: [MU.perno] };
+  const L = JSON.parse(readFileSync(new URL('./arboles.json', import.meta.url))), causa = { mazo: [MU.golpe, MU.critico, MU.vuelo], veneno: [MU.veneno], fuego: [MU.fuego], campana: [MU.campana], gatos: [MU.zarpa], automatas: [MU.siega], trampas: [MU.cepo], incensarios: [MU.veneno], ballesta: [MU.flecha], vara: [MU.rayo], barril: [MU.bomba], cuervos: [MU.pico], torres: [MU.perno], tenazas: [MU.pinza, MU.pared, MU.cristal], lupa: [MU.lupa, MU.fuego], sierra: [MU.sierra], desague: [MU.desague], vudu: [MU.vudu], escoba: [MU.escoba], choriceras: [MU.chorizo], guillotinas: [MU.guillotina], pendulos: [MU.pendulo] };
   for (const s of [3, 5, 8]) for (const k of Object.keys(causa)) { const r = mide(L[s], s, k, 8); if (!r.si) continue; assert.ok(r.pc > 0.2, `${k} in sector ${s}: ${r.pc.toFixed(2)}% of the arena per second`); const suyas = causa[k].reduce((n, m) => n + (r.de[m] || 0), 0), todas = Object.values(r.de).reduce((a, b) => a + b, 0); if (todas > 20) assert.ok(suyas > todas * 0.2, `${k}: ${JSON.stringify(r.de)}`); }
 });
 test('neither fire nor plague keeps going forever', () => {

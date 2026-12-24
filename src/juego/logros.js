@@ -6,10 +6,10 @@ import { RATAS, TIPOS, num } from './logica.js';
 
 const suma = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0), C = (k) => (e) => e.cuenta?.[k] || 0, V = (k) => (e) => e.vistas?.[k] || 0, JEFES = TIPOS.filter((k) => RATAS[k].jefe), RARAS = TIPOS.filter((k) => RATAS[k].pago > 1 && !RATAS[k].jefe && !RATAS[k].fiesta);
 const VALOR = {
-  muertes: (e) => e.muertes, combo: (e) => e.mejorCombo || 0, sector: (e) => e.sector, oro: (e) => e.ganado, tiempo: (e) => Math.floor(e.tiempo / 60), habs: (e) => suma(e.arbol) - 1, armas: (e) => ['frasco', 'fuego', 'ballesta', 'vara', 'barril', 'hielo', 'queso', 'campana'].filter((k) => e.arbol?.[k]).length,
+  muertes: (e) => e.muertes, combo: (e) => e.mejorCombo || 0, sector: (e) => e.sector, oro: (e) => e.ganado, tiempo: (e) => Math.floor(e.tiempo / 60), habs: (e) => suma(e.arbol) - 1, armas: (e) => ['frasco', 'fuego', 'ballesta', 'vara', 'barril', 'hielo', 'queso', 'campana', 'tenazas', 'lupa', 'sierra', 'desague', 'vudu', 'escoba'].filter((k) => e.arbol?.[k]).length,
   raras: (e) => RARAS.filter((k) => e.vistas?.[k]).length, jefes: (e) => JEFES.reduce((s, k) => s + (e.vistas?.[k] || 0), 0), jefesD: (e) => JEFES.filter((k) => e.vistas?.[k]).length, diamante: V('diamante'), hucha: V('hucha'), hueso: V('hueso'), globo: V('globo'), ladrona: V('ladrona'), papa: V('papa'), cria: V('cria'), rey: V('rey'),
   abiertas: (e) => e.abiertas || 0, piezas: cuantasTengo, legend: (e) => COLECCION.filter((id) => e.cosas?.[id] && TESOROS[id].r === 3).length, tope: (e) => COLECCION.filter((id) => e.cosas?.[id] >= TOPE).length, gato: (e) => (e.arbol?.gato ? e.gato?.nivel || 1 : 0), galas: (e) => DEL_GATO.filter((k) => e.gato?.[k] && !['callejero', 'ambar', 'hierro'].includes(e.gato[k])).length,
-  mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), forjas: C('forjas'), racha: (e) => e.diario?.racha || 0,
+  mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), forjas: C('forjas'), sacudidas: C('sacudidas'), lanzadas: C('lanzadas'), tragadas: C('tragadas'), agujas: C('agujas'), barridos: C('barridos'), chorizos: C('chorizos'), cabezas: C('cabezas'), palomitas: C('palomitas'), pared: C('pared'), cristal: C('cristal'), botes: C('botes'), mejorBote: C('mejorBote'), racha: (e) => e.diario?.racha || 0,
 };
 const TEXTO = `
 m1 | madera | 100 | muertes | First Blood | Primera sangre | Kill # rats | Mata # ratas
@@ -67,6 +67,21 @@ f6 | hierro | 30 | masa | Two Birds, One Mallet | Treinta de un mazazo | Kill # 
 f7 | oro | 250 | masa | Crowd Control | Control de masas | Kill # rats with one blow | Mata # ratas de un solo golpe
 a1 | hierro | 4 | armas | Well Equipped | Bien equipado | Own # tools besides the mallet | Ten # herramientas además del mazo
 a2 | oro | 8 | armas | Walking Armoury | Arsenal andante | Own # tools besides the mallet | Ten # herramientas además del mazo
+a3 | oro | 14 | armas | Chamber of Horrors | La cámara de los horrores | Own # tools besides the mallet | Ten # herramientas además del mazo
+z1 | madera | 25 | sacudidas | Shakedown | Registro a fondo | Shake coins out of rats # times | Sácales monedas a las ratas a sacudidas, # veces
+z2 | hierro | 1000 | sacudidas | Lunch Money | El dinero del almuerzo | Shake coins out of rats # times | Sácales monedas a las ratas a sacudidas, # veces
+z3 | madera | 50 | lanzadas | Rat Toss | Lanzamiento de rata | Throw # rats with the tongs | Lanza # ratas con las tenazas
+z4 | hierro | 20 | pared | Modern Art | Arte moderno | Splat # rats against the wall at the back | Estampa # ratas contra la pared del fondo
+z5 | hierro | 20 | cristal | The Fourth Wall | La cuarta pared | Splat # rats against your own screen | Estampa # ratas contra tu propia pantalla
+z6 | hierro | 150 | palomitas | Popcorn Time | Hora de las palomitas | Pop # rats under the sun lens | Haz saltar # ratas bajo la lupa solar
+z7 | hierro | 2500 | tragadas | Down the Plughole | Por el desagüe | Flush # rats down the drain | Manda # ratas por el desagüe
+z8 | hierro | 10000 | agujas | Acupuncture | Acupuntura | Stick # pins into rats | Clava # alfileres en las ratas
+z9 | oro | 20 | barridos | Spring Cleaning | Limpieza general | Sweep the arena # times | Barre la plaza # veces
+z10 | hierro | 3000 | chorizos | Don't Ask What's in It | Mejor no preguntes qué llevan | Turn # rats into sausages | Convierte # ratas en chorizos
+z11 | hierro | 500 | cabezas | Off With Their Heads! | ¡Que les corten la cabeza! | Behead # rats | Decapita # ratas
+b1 | madera | 10 | botes | Lucky Streak | Buena racha | Hit # jackpots | Consigue # premios de la tragaperras
+b2 | oro | 150 | botes | The House Always Loses | La banca siempre pierde | Hit # jackpots | Consigue # premios de la tragaperras
+b3 | oro | 4 | mejorBote | Three Stars | Tres estrellas | Hit the mega jackpot | Consigue el megapremio
 h1 | madera | 25 | habs | Apprentice | Aprendiz | Buy # skill levels | Compra # niveles de habilidad
 h2 | hierro | 150 | habs | Journeyman | Oficial | Buy # skill levels | Compra # niveles de habilidad
 h3 | oro | 600 | habs | Grand Master | Gran maestro | Buy # skill levels | Compra # niveles de habilidad

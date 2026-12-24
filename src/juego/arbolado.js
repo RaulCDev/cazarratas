@@ -25,10 +25,16 @@ const APUNTES = { // texts that do not fit the pattern: (value, level) => senten
   rayo: () => T('New tool: lightning that jumps from rat to rat', 'Nueva herramienta: un rayo que salta de rata en rata'),
   hielo: () => T('New tool: freezes a whole area. Frozen rats take 50% more damage', 'Nueva herramienta: congela toda una zona. Las congeladas reciben un 50 % más de daño'),
   queso: () => T('New tool: a cheese no rat can resist. Gather them, then use something heavier', 'Nueva herramienta: un queso al que ninguna rata se resiste. Júntalas y usa algo más contundente'),
+  tenazas: () => T('New tool: hold to grab a rat by the tail. Shake the coins out of it, then throw it at the others, at the wall or at the screen', 'Nueva herramienta: mantén pulsado para coger una rata por la cola. Sacúdela para que suelte las monedas y lánzala contra las demás, la pared o la pantalla'),
+  lupa: () => T('New tool: hold it still over a rat and the sun does the rest. The longer you hold, the hotter it gets', 'Nueva herramienta: déjala quieta sobre una rata y el sol hace el resto. Cuanto más aguantas, más quema'),
+  sierra: () => T('New tool: throw a saw that bounces off the walls and cuts everything in its way', 'Nueva herramienta: lanza una sierra que rebota en las paredes y corta todo lo que pilla'),
+  desague: () => T('New tool: opens a hole that swallows rats in a whirlpool. When it is full, it spits them out into the air', 'Nueva herramienta: abre un agujero que se traga las ratas en un remolino. Cuando se llena, las escupe por los aires'),
+  vudu: () => T('New tool: stick pins in the doll. Every rat of the kind you click feels them, wherever it is', 'Nueva herramienta: clava alfileres en el muñeco. Los sienten todas las ratas de la especie que señales, estén donde estén'),
+  escoba: () => T('New tool: a broom as big as the arena sweeps it from one side to the other', 'Nueva herramienta: una escoba tan grande como la plaza la barre de lado a lado'),
 };
 // Base damages rise with the sector where each weapon appears: a new weapon has to matter on the day you get it.
 const ESCUDO = { veneno: ['poison flasks', 'frascos de veneno'], bomba: ['powder kegs', 'barriles de pólvora'], rayo: ['lightning', 'rayos'], hielo: ['frost flasks', 'frascos de escarcha'], queso: ['cursed cheese', 'quesos malditos'] };
-const PRIMERA = { nGato: ['A cat of your own: it hunts by itself, comes when you whistle and plugs burrows', 'Un gato para ti: caza solo, viene cuando silbas y tapa madrigueras'], nTrampa: ['They bite every rat that steps nearby', 'Muerden a todas las que pisan cerca'], nAuto: ['They mow down everything in the way', 'Siegan todo a su paso'], nCuervo: ['They dive on the rats on their own', 'Se lanzan solos en picado sobre las ratas'], nTorre: ['They shoot on their own from the edges', 'Disparan solas desde los bordes'], nIncen: ['They release poison clouds on their own', 'Sueltan solos nubes de veneno'] };
+const PRIMERA = { nGato: ['A cat of your own: it hunts by itself, comes when you whistle and plugs burrows', 'Un gato para ti: caza solo, viene cuando silbas y tapa madrigueras'], nTrampa: ['They bite every rat that steps nearby', 'Muerden a todas las que pisan cerca'], nAuto: ['They mow down everything in the way', 'Siegan todo a su paso'], nCuervo: ['They dive on the rats on their own', 'Se lanzan solos en picado sobre las ratas'], nTorre: ['They shoot on their own from the edges', 'Disparan solas desde los bordes'], nIncen: ['They release poison clouds on their own', 'Sueltan solos nubes de veneno'], nCho: ['They suck rats in and pay by the string', 'Se tragan las ratas y pagan por ristras'], nGui: ['The blade falls on the toughest rat around', 'La hoja cae sobre la rata más dura que haya'], nPen: ['It swings across the arena and cuts whatever it brushes', 'Cruza la plaza de lado a lado y corta lo que roza'] };
 // the sentence for one effect at a given level
 function frase([s, op, x], l, nombreRata) {
   const v = op === '*' ? x ** l : x * l; if (APUNTES[s]) return APUNTES[s](v, l); const [a, b] = s.split('.');
@@ -41,7 +47,7 @@ function frase([s, op, x], l, nombreRata) {
 }
 export const describe = (ef, nombreRata) => ef.map((f) => frase(f, 1, nombreRata)).join('. ') + (ef.length ? '.' : ''); // for the pieces of the workshop
 const efectos = (t) => t.split(/\s+/).filter(Boolean).map((q) => { const m = q.match(/^([A-Za-z.]+)([*+-])([\d.]+)$/); if (!m) throw new Error(`bad effect: ${q}`); return [m[1], m[2] === '*' ? '*' : '+', m[2] === '-' ? -m[3] : +m[3]]; });
-const icoDe = ([s], rama) => { const [a, b] = s.split('.'); return a === 'escudero' ? 'escudero' : a === 'peso' ? 'lazo' : a === 'incenso' ? DATO[s][3] : EFECTO[a] && b ? EFECTO[a][3] : DATO[s]?.[3] || { brazo: 'brazo', ancho: 'onda', mano: 'mano', sismo: 'grieta', giro: 'guadana', estela: 'gota', omega: 'calavera', queso: 'queso', veneno: 'frasco' }[a] || RAMAS[rama][0]; };
+const icoDe = ([s], rama) => { const [a, b] = s.split('.'); return a === 'escudero' ? 'escudero' : a === 'peso' ? 'lazo' : a === 'incenso' ? DATO[s][3] : EFECTO[a] && b ? EFECTO[a][3] : DATO[s]?.[3] || { brazo: 'brazo', ancho: 'onda', mano: 'mano', sismo: 'grieta', giro: 'guadana', estela: 'gota', omega: 'calavera', queso: 'queso', veneno: 'frasco', tenazas: 'tenazas', lupa: 'lupa', sierra: 'sierra', desague: 'desague', vudu: 'vudu', escoba: 'escoba' }[a] || RAMAS[rama][0]; };
 
 export const ARBOL = {}, GRUPOS = {}; // a node is { n, ico, de, max, base, sube, sellos, ef, rama, x, y, d(level) }; choices also have { grupo, op }
 export function planta(nombreRata) {
@@ -60,13 +66,13 @@ export function planta(nombreRata) {
 }
 
 const ARMAS_NUM = Object.entries(RAMAS).filter(([, r]) => r[5]).map(([k]) => TEXTO[k].trim().split('|')[0].trim()); // the skill that gives each weapon
-export const MAQUINAS = ['zarpa', 'cepo', 'siega', 'pico', 'perno'];
+export const MAQUINAS = ['zarpa', 'cepo', 'siega', 'pico', 'perno', 'chorizo', 'guillotina', 'pendulo'];
 // everything the simulation needs to know, from what the player owns
 export function calc(e) {
   const { arbol, elige = {} } = e, v = {}; for (const id in arbol) { const l = arbol[id], n = ARBOL[GRUPOS[id] ? GRUPOS[id][elige[id] || 0] : id]; if (l && n) for (const [s, op, x] of n.ef) v[s] = op === '*' ? (v[s] ?? 1) * x ** l : (v[s] ?? 0) + x * l; }
   for (const [s, op, x] of equipo(e)) v[s] = op === '*' ? (v[s] ?? 1) * x : (v[s] ?? 0) + x;
   const X = (k) => v[k] ?? 1, A = (k) => v[k] ?? 0, P = (k) => Math.max(0.1, 1 + (v[k] ?? 0)), n = (k) => (arbol[RAIZ[k]] ? Math.max(1, A(k)) : 0);
-  const armas = 1 + ARMAS_NUM.filter((id) => arbol[id]).length, dano = (1 + A('brazo')) * X('dano') * (1 + A('porArma') * armas), maq = dano * X('maq'), herr = dano * X('herr'), ar = P('area'), cd = X('cd'); // the shared damage everything builds on
+  const armas = 1 + ARMAS_NUM.filter((id) => arbol[id]).length, dano = (1 + A('brazo')) * X('dano') * (1 + A('porArma') * armas), maq = dano * X('maq'), herr = dano * X('herr'), ar = P('area'), cd = X('cd'), cruel = herr * X('dCruel'); // the shared damage everything builds on
   const al = {}; for (const m of Object.keys(ARMA)) { al[m] = {}; for (const f of Object.keys(EFECTO)) al[m][f] = A(`${f}.${m}`); }
   const peso = {}; for (const k in v) if (k.startsWith('peso.')) peso[k.slice(5)] = v[k];
   return {
@@ -88,13 +94,25 @@ export function calc(e) {
     hielo: !!A('hielo'), danoHielo: 2400 * herr * X('dHielo'), radioHielo: 3.4 * P('rHielo') * ar, tHielo: 3 + A('tHielo'), cdHielo: 11 * X('cdHielo') * cd, fragil: 1.5 + A('fragil'), quiebra: A('quiebra'), helor: Math.min(0.7, A('helor')),
     queso: !!A('queso'), radioQueso: 7 * P('rQueso') * ar, duraQueso: 5 + A('tQueso'), cdQueso: 17 * X('cdQueso') * cd, dpsQueso: 6 * herr * X('dVen') * A('dQueso') * X('dFestin'), oroQueso: P('oroQueso'), finQueso: A('finQueso') * herr * X('dFestin'), finHielo: A('finHielo'), finQuema: A('finQuema'), quesos: 1 + A('quesos'), gula: P('gula'),
     campana: !!A('campana'), golpeCampana: Math.min(0.9, 0.25 + A('golpe')), danoCamp: 400 * herr * X('dCamp'), cdCampana: 45 * X('cdCampana') * cd, omega: !!A('omega'), ecos: A('ecos'), aturde: A('aturde'), euforia: A('euforia'), recCamp: A('recCamp'),
+    tenazas: !!A('tenazas'), danoTen: 25 * cruel * X('dTen'), presas: Math.max(1, 1 + A('presas')), sacudidas: 3 + A('sacudidas'), oroSac: 0.3 * P('oroSac'), fTen: P('fTen'), radioTen: 2.1 * P('rTen') * ar, oroPared: 3 + A('oroPared'), bolos: 0.3 + A('bolos'),
+    lupa: !!A('lupa'), dpsLupa: 200 * cruel * X('dLupa'), radioLupa: 1.15 * P('rLupa') * ar, tFoco: 1.3 * X('tFoco'), prisma: Math.floor(A('prisma')), palomita: 0.12 + A('palomita'),
+    sierra: !!A('sierra'), danoSierra: 5e4 * cruel * X('dSierra'), radioSierra: 1.4 * P('rSierra') * ar, vSierra: P('vSierra'), tSierra: 5 + A('tSierra'), cdSierra: 9 * X('cdSierra') * cd, sierras: 1 + A('sierras'), afila: 0.03 + A('afila'), iman: A('iman'),
+    desague: !!A('desague'), danoDes: 1200 * herr * X('dDes'), radioDes: 4.6 * P('rDes') * ar, tDes: 3.4 + A('tDes'), cdDes: 14 * X('cdDes') * cd, desagues: 1 + A('desagues'), escupe: A('escupe'),
+    vudu: !!A('vudu'), danoVudu: 2000 * cruel * X('dVudu'), vVudu: 2.5 * P('vVudu'), nVudu: 60 + A('nVudu'), critVudu: 0.08 + A('critVudu'), jefeVudu: 3 + A('jefeVudu'), ecoVudu: A('ecoVudu'),
+    escoba: !!A('escoba'), danoEsc: 5e5 * herr * X('dEsc'), pctEsc: Math.min(0.9, 0.3 + A('pctEsc')), cdEsc: 60 * X('cdEsc') * cd, pasadas: 1 + A('pasadas'),
+    choriceras: n('nCho'), danoCho: 900 * maq * X('dCho'), radioCho: 2.8 * P('rCho') * ar, vCho: P('vCho'), bocado: 3 + A('bocado'),
+    guillotinas: n('nGui'), danoGui: 1.5e4 * maq * X('dGui'), radioGui: 1.1 * P('rGui') * ar, vGui: P('vGui'), pctGui: Math.min(0.9, 0.25 + A('pctGui')),
+    pendulos: n('nPen'), danoPen: 2.5e4 * maq * X('dPen'), radioPen: 0.95 * P('rPen') * ar, vPen: P('vPen'),
+    rFuria: 1.4 + A('rFuria'), furiaIni: A('furiaIni'), alarga: A('alarga'), colchon: Math.min(0.9, A('colchon')), cadExtra: A('cadExtra'), danoGrado: A('danoGrado'),
+    vCaja: P('vCaja'), doblaCaja: A('doblaCaja'), pBote: P('pBote'), vBote: P('vBote'), tImpulso: P('tImpulso'), xChat: P('xChat'), gemelas: A('gemelas'),
+    herida: P('herida'), propina: A('propina'), segunda: A('segunda'), terror: A('terror'), dPreso: X('dPreso'), oPreso: P('oPreso'), confes: A('confes'), celdas: 3 + A('celda'),
     escuderos: { veneno: A('escudero.veneno'), bomba: A('escudero.bomba'), rayo: A('escudero.rayo'), hielo: A('escudero.hielo'), queso: A('escudero.queso') }, vEscudero: 0.45 * P('vEscudero'),
     campo: P('campo'), llegada: P('llegada'), especial: 0.015 + A('especial'), pagoEsp: P('pagoEsp'), camada: P('camada'), cuota: X('cuota'), pJefe: P('pJefe'),
     paga: X('paga'), racha: A('racha'), tRacha: 2.2 + A('tRacha'), fuera: 0.2 + A('fuera'), horas: 4 + A('horas'), pagoMano: P('pagoMano'), pagoMaq: P('pagoMaq'), interes: A('interes'), sellos: A('sellos'), vEvento: P('vEvento'), dEvento: P('dEvento'), pEvento: P('pEvento'),
   };
 }
-const RAIZ = { nGato: 'gato', nTrampa: 'ratonera', nAuto: 'automata', nCuervo: 'cuervo', nTorre: 'torre', nIncen: 'incensario' };
-const HERR = new Set(['veneno', 'ballesta', 'barril', 'tormenta', 'fuego', 'escarcha', 'campanas', 'festin']), MAQ = new Set(['gatos', 'cepos', 'cuervos', 'incienso', 'automatas', 'torres']);
+const RAIZ = { nGato: 'gato', nTrampa: 'ratonera', nAuto: 'automata', nCuervo: 'cuervo', nTorre: 'torre', nIncen: 'incensario', nCho: 'choricera', nGui: 'guillotina', nPen: 'pendulo' };
+const HERR = new Set(['veneno', 'ballesta', 'barril', 'tormenta', 'fuego', 'escarcha', 'campanas', 'festin', 'tenazas', 'lupa', 'sierra', 'desague', 'vudu', 'escoba']), MAQ = new Set(['gatos', 'cepos', 'cuervos', 'incienso', 'automatas', 'torres', 'choricera', 'guillotina', 'pendulo']);
 export function rebaja({ arbol, elige = {} }) { // discounts: kept apart because the tree asks for prices all the time
   let t = 1, h = 1, m = 1; for (const id of ['gr11', 'gr12', 'grD']) { const l = arbol[id]; if (!l) continue; for (const [s, , x] of ARBOL[GRUPOS[id] ? GRUPOS[id][elige[id] || 0] : id].ef) if (s === 'descuento') t *= x ** l; else if (s === 'descHerr') h *= x ** l; else m *= x ** l; }
   return (rama) => t * (HERR.has(rama) ? h : MAQ.has(rama) ? m : 1);

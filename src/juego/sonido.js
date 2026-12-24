@@ -105,6 +105,36 @@ const S = {
   mazazo: [0.09, () => { peso(0.55, 1); tono(62, 20, 0.4, 0.9, 'sine'); soplo(1100, 0.22, 0.7, 'lowpass', 0, 90); crujido(5, 0.45, 0.01); }],
   equipa: [0.05, () => { soplo(2600, 0.08, 0.5, 'bandpass', 0, 900, 2); tono(210, 150, 0.08, 0.3, 'triangle'); [9, 12, 14].forEach((n, i) => campanilla(grado(n), 0.3, 0.09, 0.03 + i * 0.05)); }],
   forja: [0.1, () => { for (const [m, v] of [[1, 0.14], [2.76, 0.08], [5.4, 0.04]]) tono(760 * m, 750 * m, 0.7 / m ** 0.3, v, 'sine'); peso(1.2, 0.5); soplo(5000, 0.1, 0.3, 'highpass'); }],
+  // torment
+  tenaza: [0.05, () => { soplo(3200, 0.02, 0.5, 'bandpass', 0, 1600, 4); tono(1250, 900, 0.05, 0.12, 'triangle'); tono(620, 480, 0.07, 0.1, 'triangle', 0.006); }],
+  agarra: [0.05, (n = 1) => { S.tenaza[1](); tono(420, 980, 0.12, 0.12, 'square', 0.02); for (let i = 0; i < Math.min(5, n); i++) grito(0.1, az(0.14, 0.24), 0.03 + i * 0.04); }],
+  pellizco: [0.12, () => { tono(520, 380, 0.1, 0.16, 'square'); tono(780, 560, 0.1, 0.08, 'square'); grito(0.06, 0.1, 0.05); }],
+  zarandeo: [0.04, (q = 0) => { const n = 17 - Math.min(7, q); for (let i = 0; i < 6; i++) campanilla(grado(n + [0, 2, 1, 3, 2, 4][i]), 0.13, 0.075, i * 0.022); soplo(1300, 0.09, 0.2, 'bandpass', 0, 3600, 2); grito(0.06, 0.08); }], // the emptier it gets, the higher the coins ring
+  vacia: [0.4, () => { tono(330, 220, 0.12, 0.14, 'triangle', 0.14); tono(220, 140, 0.24, 0.14, 'triangle', 0.25); }],
+  silba: [0.05, (v = 20) => { soplo(700, 0.32, 0.4, 'bandpass', 0, 2400 + v * 40, 2, 0.05); tono(700 + v * 24, 260, 0.55, 0.05, 'sine', 0.03); grito(0.11, 0.5, 0.02); }],
+  boing: [0.06, () => { tono(170, 430, 0.08, 0.3, 'triangle'); tono(430, 150, 0.24, 0.24, 'triangle', 0.07); peso(1.3, 0.3); }],
+  plaf: [0.05, (v = 20) => { const f = Math.min(1, 0.55 + v * 0.014); peso(0.7, 0.9 * f); humedo(f, 0, 0.8); soplo(2400, 0.07, 0.5 * f, 'lowpass', 0, 300); crujido(6, 0.45); gotea(7, 0.15); }],
+  bolos: [0.1, (n = 6) => { for (let i = 0; i < 11; i++) { const f = az(900, 1900); tono(f, f * 0.7, 0.06, 0.13, 'triangle', i * az(0.006, 0.026)); } crujido(8, 0.4); (n >= 12 ? [10, 12, 14, 17, 19, 22] : [10, 12, 14]).forEach((q, i) => campanilla(grado(q), 0.4, 0.13, 0.1 + i * 0.055)); }],
+  pared: [0.08, () => { peso(0.5, 1); tono(58, 20, 0.42, 0.9, 'sine'); humedo(1, 0.01, 0.7); crujido(9, 0.5); gotea(10, 0.18, 0.16); [7, 9, 12].forEach((n, i) => campanilla(grado(n), 0.4, 0.1, 0.1 + i * 0.05)); }],
+  cristalazo: [0.1, () => { tono(240, 80, 0.18, 1, 'sine'); soplo(1800, 0.05, 0.7, 'bandpass', 0, 600); for (const [f, v] of [[1180, 0.1], [1893, 0.07], [3120, 0.04]]) tono(f, f * 0.985, 0.5, v, 'sine'); SF.cristal(); humedo(0.8, 0.02); grito(0.1, 0.16, 0.03); }],
+  resbala: [0.2, () => { for (let i = 0; i < 6; i++) { const f = az(1300, 1900) * (1 - i * 0.05); tono(f, f * 0.62, 0.12, 0.045, 'sawtooth', i * 0.165, 0.025); } }], // squeaky clean
+  sierra: [0.2, () => { tono(90, 440, 0.35, 0.3, 'sawtooth', 0, 0.05); soplo(2500, 0.4, 0.4, 'bandpass', 0, 6200, 3, 0.1); tono(1900, 2600, 0.3, 0.05, 'triangle', 0.05, 0.05); }],
+  rebote: [0.03, (n = 1) => { const f = grado(8 + (n < 12 ? n : 7 + n % 5)); for (const [m, v] of [[1, 0.16], [2.76, 0.08], [5.4, 0.04]]) tono(f * m, f * m * 0.99, 0.34 / m ** 0.3, v, 'sine'); soplo(5200, 0.06, 0.4, 'highpass'); peso(1.5, 0.25); }], // every bounce climbs one note
+  desague: [0.2, () => { tono(170, 640, 0.07, 0.6, 'sine'); tono(120, 60, 0.2, 0.4, 'triangle', 0.06); soplo(560, 0.9, 0.45, 'bandpass', 0.08, 130, 2, 0.1); gotea(14, 0.2, 0.1); }],
+  eructo: [0.2, (n = 0) => { const k = Math.min(26, 11 + n); for (let i = 0; i < k; i++) { const f = 104 - i * 1.6 + az(-9, 9); tono(f, f * 0.7, 0.045, 0.42 * (1 - i / k * 0.5), 'sawtooth', i * 0.031, 0.006); tono(f * 1.5, f, 0.045, 0.16, 'square', i * 0.031, 0.006); } soplo(1300, 0.7, 0.5, 'lowpass', 0.1, 180); gotea(14, 0.2, 0.25); }],
+  pincha: [0.04, (n = 1) => { soplo(6000, 0.02, 0.45, 'highpass'); tono(1500, 2500, 0.045, 0.1, 'triangle'); campanilla(grado(6 + n), 0.22, 0.14, 0.01); if (n > 7) for (const g of [8, 12, 14]) campanilla(grado(g), 0.7, 0.12, 0.03); grito(0.07, 0.09, 0.02); }], // pin by pin, up the scale
+  chillidos: [0.3, () => { for (let i = 0; i < 9; i++) grito(0.07, az(0.12, 0.26), i * 0.045); }],
+  escoba: [0.5, () => { for (const m of [1, 1.26, 1.498, 2, 2.52]) { tono(raiz * m, raiz * m, 1.7, 0.08, 'triangle', 0, 0.22); tono(raiz * m * 2.01, raiz * m * 2, 1.5, 0.03, 'sawtooth', 0.05, 0.3); } soplo(380, 1.4, 1, 'bandpass', 0, 3800, 1.2, 0.5); tono(46, 92, 1.2, 0.5, 'sawtooth', 0, 0.3); crujido(12, 0.3, 0.3); }], // a heavenly choir and a lot of bristles
+  chorizo: [0.12, () => { humedo(0.5, 0, 0.8); tono(170, 84, 0.12, 0.2, 'square'); for (let i = 0; i < 3; i++) tono(az(300, 360), az(520, 700), 0.05, 0.16, 'sine', 0.08 + i * 0.05); }],
+  filo: [0.2, () => { tono(1800, 3700, 0.24, 0.045, 'triangle', 0, 0.05); soplo(5000, 0.2, 0.09, 'highpass', 0, 8200); }],
+  guillotina: [0.08, () => { soplo(5200, 0.06, 0.6, 'bandpass', 0, 2200, 2); tono(2600, 2300, 0.3, 0.06, 'triangle'); tono(130, 45, 0.14, 0.8, 'sine', 0.03); humedo(0.6, 0.04); crujido(4, 0.4, 0.04); }],
+  vaiven: [0.15, () => { soplo(170, 0.55, 0.6, 'bandpass', 0, 720, 1.6, 0.22); tono(74, 48, 0.45, 0.2, 'sine', 0.05, 0.16); }],
+  resucita: [0.15, () => { soplo(800, 0.26, 0.35, 'bandpass', 0, 3200, 2, 0.22); [5, 7, 9, 12, 14].forEach((n, i) => campanilla(grado(n), 0.4, 0.09, 0.12 + i * 0.045)); }],
+  terror: [0.4, () => { grito(0.12, 0.5); tono(660, 1040, 0.45, 0.05, 'sawtooth', 0, 0.1); }],
+  pop: [0.028, () => { const f = az(280, 440); tono(f, f * az(2.4, 3.4), 0.045, 0.4, 'sine'); soplo(2600, 0.02, 0.35, 'bandpass', 0, 1500, 2); }],
+  palanca: [0.2, () => { crujido(3, 0.3); tono(250, 130, 0.13, 0.28, 'triangle'); soplo(1700, 0.06, 0.35, 'bandpass', 0.03, 900, 2); }],
+  tope: [0.05, (i = 0) => { peso(1.5, 0.45); soplo(2400, 0.02, 0.4, 'bandpass', 0, 1200, 3); campanilla(grado(10 + i * 2), 0.4, 0.17); }],
+  bote: [0.3, (g = 0) => { const L = [[12, 14, 17], [10, 12, 14, 17, 19], [7, 9, 12, 14, 17, 19, 22], [5, 7, 9, 10, 12, 14, 15, 17, 19, 20, 22, 24]][g]; L.forEach((n, i) => { campanilla(grado(n), 0.5, 0.14, i * 0.05); if (g) tono(grado(n) / 2, grado(n) / 2, 0.12, 0.05, 'square', i * 0.05, 0.004); }); for (let i = 0; i < 6 + g * 10; i++) { const f = grado(14 + Math.floor(az(0, 6))); tono(f, f, 0.09, 0.05, 'triangle', 0.12 + i * az(0.035, 0.055)); } if (g > 1) { for (const m of [1, 1.26, 1.498, 2, 2.52]) { tono(raiz * m, raiz * m, 1 + g * 0.4, 0.07, 'sawtooth', 0.35, 0.03); tono(raiz * m * 1.007, raiz * m, 1 + g * 0.4, 0.05, 'sawtooth', 0.35, 0.03); } tono(raiz / 2, raiz / 4, 0.8, 0.7, 'sine', 0.3); } if (g > 2) for (let i = 0; i < 8; i++) tono(raiz * 4, raiz * 6, 0.13, 0.05, 'square', 0.6 + i * 0.15, 0.01); }],
   victoria: [1, () => [262, 330, 392, 523, 659, 784].forEach((f, i) => tono(f, f, 0.5, 0.14, 'square', i * 0.11, 0.01))],
 };
 const SF = { cristal: () => { for (let i = 0; i < 6; i++) { const f = az(2600, 5600); tono(f, f * 0.8, az(0.05, 0.16), 0.07, 'triangle', i * az(0.008, 0.03)); } soplo(4800, 0.07, 0.4, 'highpass'); } };
@@ -114,6 +144,14 @@ export function suena(k, pan = 0, dato) {
   if (!son.si || !ac || ac.state !== 'running') return; const [min, f] = S[k], t = ac.currentTime; if (t - (ult[k] ?? -9) < min) return; ult[k] = t;
   if (Math.abs(pan) > 0.05 && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-0.85, Math.min(0.85, pan)); p.connect(sal); bus = p; } f(dato); bus = sal;
 }
+
+// continuous sounds of the instruments: how loud, from 0 to 1, and how high
+const LAZO = { lupa: ['highpass', 4200, 0.7, 0.2], sierra: ['bandpass', 3100, 5, 0.42], agua: ['bandpass', 520, 2.2, 0.9] }, lazos = {};
+export function zumba(k, v, x = 0) {
+  let q = lazos[k]; if (!ac || (!v && (!q || q.calla))) return; if (!q) { const [tipo, f, Q, vol] = LAZO[k], s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = k === 'agua' ? marron : ruido; s.loop = true; b.type = tipo; b.frequency.value = f; b.Q.value = Q; g.gain.value = 0; s.connect(b).connect(g).connect(sal); s.start(); q = lazos[k] = { b, g, f, vol }; if (k === 'sierra') for (const m of [1, 1.503]) { const o = ac.createOscillator(), a = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = 148 * m; a.gain.value = 0.09; o.connect(a).connect(g); o.start(); } }
+  q.calla = !v; const t = ac.currentTime; q.g.gain.setTargetAtTime(son.si ? v * q.vol * (k === 'lupa' ? az(0.5, 1) : 1) : 0, t, v ? 0.05 : 0.12); if (v) q.b.frequency.setTargetAtTime(q.f * (k === 'agua' ? az(0.5, 1.8) : 1 + x * 0.5), t, 0.08);
+}
+export const calla = () => { for (const k in lazos) zumba(k, 0); };
 
 // ---- ambience of each scene: a continuous background, occasional events and the scurrying of the horde ----
 const AMB = { // [reverb, hum Hz, background noise Hz, noise volume, events]

@@ -5,13 +5,13 @@ import { T } from './idioma.js';
 import { num, RATAS } from './logica.js';
 import { describe } from './arbolado.js';
 import { suena } from './sonido.js';
-import { COLECCION, IMPULSOS, RANURAS, RAREZA, TESOROS, aNivel, probs } from './tesoros.js';
+import { COLECCION, IMPULSOS, RANURAS, RAREZA, TESOROS, aNivel, dicho, probs } from './tesoros.js';
 import { LADO, LADOC } from './fotos.js';
 
 const LUZ = { madera: '#ffc070', hierro: '#90d8ff', oro: '#ffd840', maldita: '#a0ff40', regalo: '#ff6070' }, N = 46, META = 40, GIRO = 3.5; // tiles in the reel, the one that wins, and seconds it spins
 const PALABRA = [T('Common', 'Común'), T('Rare!', '¡Rara!'), T('EPIC!', '¡ÉPICA!'), T('LEGENDARY!', '¡LEGENDARIA!')], ent = (a, b) => a + Math.random() * (b - a), sua = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, bote = (u) => (u < 0 ? 0 : u < 0.5 ? u / 0.5 * 1.25 : u < 0.8 ? 1.25 - (u - 0.5) / 0.3 * 0.3 : u < 1 ? 0.95 + (u - 0.8) / 0.2 * 0.05 : 1);
 const al = (hex, a) => hex + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0');
-export const frasePremio = (p) => (p.t === 'pieza' ? `${TESOROS[p.id].n} (${RAREZA[p.r].n}, ${p.repe ? T(`+${p.repe} scrap`, `+${p.repe} de chatarra`) : p.l > 1 ? T(`level ${p.l}`, `nivel ${p.l}`) : T('new', 'nueva')})` : p.t === 'oro' ? `+${num(p.n)} ${T('coins', 'monedas')}${p.x > 1 ? ` x${p.x}` : ''}` : p.t === 'chatarra' ? T(`+${num(p.n)} scrap`, `+${num(p.n)} de chatarra`) : p.t === 'sellos' ? T(`+${p.n} ${p.n === 1 ? 'seal' : 'seals'}`, `+${p.n} ${p.n === 1 ? 'sello' : 'sellos'}`) : `${IMPULSOS[p.k].n} x${p.x}, ${Math.round(p.s / 60 * 10) / 10} min`);
+export const frasePremio = (p) => (p.t === 'pieza' ? `${TESOROS[p.id].n} (${RAREZA[p.r].n}, ${p.repe ? T(`+${p.repe} scrap`, `+${p.repe} de chatarra`) : p.l > 1 ? T(`level ${p.l}`, `nivel ${p.l}`) : T('new', 'nueva')})` : p.t === 'oro' ? `+${num(p.n)} ${T('coins', 'monedas')}${p.x > 1 ? ` x${p.x}` : ''}` : p.t === 'chatarra' ? T(`+${num(p.n)} scrap`, `+${num(p.n)} de chatarra`) : p.t === 'sellos' ? T(`+${p.n} ${p.n === 1 ? 'seal' : 'seals'}`, `+${p.n} ${p.n === 1 ? 'sello' : 'sellos'}`) : `${IMPULSOS[p.k].n} ${dicho(p)}, ${(p.s / 60).toLocaleString(T('en-US', 'es-ES'), { maximumFractionDigits: 1 })} min`);
 
 export class Apertura {
   constructor(lienzo, { fotos, icono, e, calma }) { Object.assign(this, { c: lienzo, g: lienzo.getContext('2d'), fotos, icono, e, calma, fase: '', p: [], baja: document.createElement('canvas') }); }
