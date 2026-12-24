@@ -14,6 +14,7 @@
 </head>
 <body>
 <canvas id="lienzo" aria-label="The infested square" data-es-aria="La plaza infestada"></canvas>
+<canvas id="mcapa" aria-hidden="true" hidden></canvas>
 <canvas id="numeros" aria-hidden="true"></canvas>
 <div id="cursor" aria-hidden="true"></div>
 
@@ -29,6 +30,7 @@
     <p id="ciudad"></p>
   </section>
   <button id="cajas" class="marco" title="Open a crate (C)" data-es-title="Abrir una caja (C)"><i data-ico="cofre"></i><u><b></b></u><em id="ncajas" hidden></em></button>
+  <button id="celda" class="marco" title="Dungeon (P)" data-es-title="Mazmorra (P)" hidden><i data-ico="grillete"></i><em id="npresos" hidden></em></button>
   <div id="impulsos"></div>
   <nav id="menu">
     <button id="btaller" class="marco" title="Workshop (T)" data-es-title="Taller (T)"><i data-ico="taller"></i><span data-es="Taller">Workshop</span></button>
@@ -65,6 +67,16 @@
   <nav id="tpest" aria-label="Sections" data-es-aria="Secciones"></nav>
   <section id="tmuestra"><canvas id="tvis"></canvas><div id="tinfo" class="marco"></div></section>
   <section id="tlista"><nav id="tsub"></nav><div id="tgrid"></div></section>
+</div>
+
+<div id="mazmorra" class="capa clara" hidden>
+  <header><h2 data-es="Mazmorra">Dungeon</h2><div class="fila"><button class="marco" id="mlibro">Confessions</button><button class="marco cerrar" data-es="Volver a la caza">Back to the hunt</button></div></header>
+  <section id="mpreso" class="marco" hidden><h3></h3><div class="barra jefe"><b></b><i></i><span></span></div></section>
+  <nav id="mcola" aria-label="Cells" data-es-aria="Celdas"></nav>
+  <p id="mdice" hidden></p>
+  <section id="mvacia" class="marco" hidden><h3 data-es="No hay nadie en las celdas">Nobody in the cells</h3><p data-es="Los jefes acaban aquí cuando los derrotas. También puedes agarrar una rata con las tenazas y soltarla sobre el botón de la mazmorra. Y si no hay nadie, a veces el gato trae a alguien.">Bosses end up here when you defeat them. You can also grab a rat with the tongs and drop it on the dungeon button. And when nobody is in, the cat sometimes brings someone.</p></section>
+  <section id="mpremio" class="marco" hidden role="status"></section>
+  <div id="mpie"><p id="mpista"></p><div id="mutiles"></div></div>
 </div>
 
 <div id="apertura" class="capa" hidden><canvas id="tfiesta"></canvas><p id="tdice" role="status"></p><div id="tbot"></div></div>

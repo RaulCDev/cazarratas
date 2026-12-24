@@ -93,7 +93,7 @@ planta((k) => RATAS[k].nombre);
 
 export function nuevo() {
   return { v: 1, oro: 0, sellos: 0, muertes: 0, ganado: 0, sector: 0, quedan: sector(0).total, arbol: { mazo: 1 }, elige: {}, vistas: {}, ritmo: 0, tiempo: 0, guardado: 0, sonido: true, musica: true, sangre: true, sacude: true, fin: false,
-    mazo: { cabeza: 'roble', mango: 'fresno', estela: 'blanca' }, gato: { nombre: T('Whiskers', 'Bigotes'), nivel: 1, xp: 0, pelaje: 'callejero', ojos: 'ambar', sombrero: '', cuello: '', lomo: '', garras: 'hierro' }, cosas: {}, cajas: {}, chatarra: 0, impulsos: [], logros: {}, piedad: [0, 0], medidor: 0, abiertas: 0, renta: 0, diario: { dia: '', racha: 0 } };
+    mazo: { cabeza: 'roble', mango: 'fresno', estela: 'blanca' }, gato: { nombre: T('Whiskers', 'Bigotes'), nivel: 1, xp: 0, pelaje: 'callejero', ojos: 'ambar', sombrero: '', cuello: '', lomo: '', garras: 'hierro' }, cosas: {}, cajas: {}, chatarra: 0, impulsos: [], logros: {}, piedad: [0, 0], medidor: 0, abiertas: 0, renta: 0, presos: [], confes: {}, probado: {}, rotos: 0, interrogadas: {}, diario: { dia: '', racha: 0 } };
 }
 // options of a choice share one level (stored under the choice), and `elige` says which one is active
 export const clave = (id) => ARBOL[id].grupo || id;

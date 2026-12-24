@@ -8,6 +8,7 @@ import { sorteaCaja } from './tesoros.js';
 import { NORMAL, caeEvento, golpePinata, huyeEvento, pasoEvento } from './eventos.js';
 import { MAQUINAS } from './arbolado.js';
 import { pasoTormentos, remolino, tormentosVacios, vuelaTiro } from './tormentos.js';
+import { apresa, libraSitio } from './presos.js';
 
 export const MAX = 7000, PEGADO = 2.1, PRESION = 40; // distance at which a cat plugs a burrow, and rats a burrow can hold
 // what kills each one, and how long it takes to disappear
@@ -144,7 +145,7 @@ export class Campo {
     if (k === 'peste' && mu !== MU.veneno) this.nube(x, z, Math.min(3.2, S.radioNube * 0.6), S.dps + Math.min(D.hp * 0.5, S.dano * 3), 2.5, 'peste', 2);
     else if (mu === MU.veneno && this.gen < 2 && this.nubes.length < 40 && R() < S.contagio) this.nube(x, z, S.radioNube * 0.4, S.dps * 0.7, 2, 'contagio', this.gen + 1); // spreads twice, not forever
     if (d.pago > 1 && !d.jefe) this.legado(i, k, x, z, causa); if (this.marca[i]) caeEvento(this, i, x, z);
-    if (d.jefe) { this.jefe = -1; this.limpio = true; this.suelta(sorteaCaja(R, 2 + S.suerte, e.sector), x, z); if (k === 'rey') this.suelta('oro', x, z); const n = 1 + Math.floor(e.sector / 4) + S.sellos, p = Math.floor(e.oro * S.interes); e.sellos += n; e.oro += p; e.ganado += p; this.emite('jefeMuerto', x, z, { sellos: n }); }
+    if (d.jefe) { this.jefe = -1; this.limpio = true; this.suelta(sorteaCaja(R, 2 + S.suerte, e.sector), x, z); if (k === 'rey') this.suelta('oro', x, z); const n = 1 + Math.floor(e.sector / 4) + S.sellos, p = Math.floor(e.oro * S.interes); e.sellos += n; e.oro += p; e.ganado += p; this.emite('jefeMuerto', x, z, { sellos: n, preso: libraSitio(e, S) && apresa(e, S, k), tipo: k }); }
   }
 
   // what a rat pays: `f` is the share of its prize
@@ -333,6 +334,7 @@ export class Campo {
     for (const q of this.trampas) if ((q.cd -= dm) < 0) { const i = this.cerca(q.x, q.z, S.radioCepo * 0.6); if (i >= 0 && !this.bo[i]) { q.cd = 2.4 / S.vCepo; this.en(q.x, q.z, S.radioCepo, (k) => this.dana(k, S.danoCepo, MU.cepo)); this.emite('trampa', q.x, q.z, { r: S.radioCepo }); } else q.cd = 0.12; }
     // temporary boosts, income of the last minute and the meter that drops a crate when it fills up
     if (e.impulsos?.length) { for (const q of e.impulsos) q.t -= dt; if (e.impulsos.some((q) => q.t <= 0)) { for (const q of e.impulsos) if (q.t <= 0) this.emite('impulsoFin', 0, 0, q); e.impulsos = e.impulsos.filter((q) => q.t > 0); this.refresca(); } }
+    if (S.gatos && e.bajado && this.activo > 0 && !(e.presos?.length) && (this.tPresa = (this.tPresa || 0) + dt) > 150) { this.tPresa = 0; const l = TIPOS.filter((k, i) => i >= COMUNES && !DEF[i].jefe && !DEF[i].evento && !DEF[i].solo && !DEF[i].fiesta && (DEF[i].desde || 0) <= e.sector && DEF[i].peso), k = R() < 0.4 ? l[Math.floor(R() * l.length)] : TIPOS[this.D.horda[Math.floor(R() * this.D.horda.length)]]; if (apresa(e, S, k)) this.emite('gatoPreso', 0, 0, { tipo: k }); } // empty cells: the cat leaves you a present
     this.activo -= dt; if ((this.tRenta += dt) >= 2) { if (this.activo > 0) { const g = this.cobrado / this.tRenta; e.renta = e.renta ? e.renta + (g - e.renta) * 0.07 : g; } this.cobrado = 0; this.tRenta = 0; }
     if (this.activo > 0 && !this.limpio) { this.bote -= dt * S.vBote / 50; e.medidor = (e.medidor || 0) + dt * S.vCaja / (e.abiertas ? 210 : 55); if (e.medidor >= 1) { e.medidor = 0; const z = this.zb + 4 + R() * (this.zf - this.zb - 7); this.suelta(sorteaCaja(R, S.suerte, e.sector), (R() - 0.5) * this.ancho(z), z); if (S.doblaCaja && R() < S.doblaCaja) this.suelta(sorteaCaja(R, S.suerte, e.sector), (R() - 0.5) * this.ancho(z), z + 1); } }
     // machine output rate, to work out what is earned while away

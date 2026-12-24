@@ -9,6 +9,7 @@ const VALOR = {
   muertes: (e) => e.muertes, combo: (e) => e.mejorCombo || 0, sector: (e) => e.sector, oro: (e) => e.ganado, tiempo: (e) => Math.floor(e.tiempo / 60), habs: (e) => suma(e.arbol) - 1, armas: (e) => ['frasco', 'fuego', 'ballesta', 'vara', 'barril', 'hielo', 'queso', 'campana', 'tenazas', 'lupa', 'sierra', 'desague', 'vudu', 'escoba'].filter((k) => e.arbol?.[k]).length,
   raras: (e) => RARAS.filter((k) => e.vistas?.[k]).length, jefes: (e) => JEFES.reduce((s, k) => s + (e.vistas?.[k] || 0), 0), jefesD: (e) => JEFES.filter((k) => e.vistas?.[k]).length, diamante: V('diamante'), hucha: V('hucha'), hueso: V('hueso'), globo: V('globo'), ladrona: V('ladrona'), papa: V('papa'), cria: V('cria'), rey: V('rey'),
   abiertas: (e) => e.abiertas || 0, piezas: cuantasTengo, legend: (e) => COLECCION.filter((id) => e.cosas?.[id] && TESOROS[id].r === 3).length, tope: (e) => COLECCION.filter((id) => e.cosas?.[id] >= TOPE).length, gato: (e) => (e.arbol?.gato ? e.gato?.nivel || 1 : 0), galas: (e) => DEL_GATO.filter((k) => e.gato?.[k] && !['callejero', 'ambar', 'hierro'].includes(e.gato[k])).length,
+  rotos: (e) => e.rotos || 0, confesiones: (e) => Object.keys(e.confes || {}).length, sobres: (e) => C('rango4')(e) + C('rango5')(e), obras: C('rango5'), gatazos: C('gatazos'), trampillas: C('trampillas'), cosquillas: C('cosquillas'), compas: C('compas'), quesos: C('quesos'), fusibles: C('fusibles'), jefesC: (e) => JEFES.filter((k) => e.interrogadas?.[k]).length,
   mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), forjas: C('forjas'), sacudidas: C('sacudidas'), lanzadas: C('lanzadas'), tragadas: C('tragadas'), agujas: C('agujas'), barridos: C('barridos'), chorizos: C('chorizos'), cabezas: C('cabezas'), palomitas: C('palomitas'), pared: C('pared'), cristal: C('cristal'), botes: C('botes'), mejorBote: C('mejorBote'), racha: (e) => e.diario?.racha || 0,
 };
 const TEXTO = `
@@ -79,6 +80,20 @@ z8 | hierro | 10000 | agujas | Acupuncture | Acupuntura | Stick # pins into rats
 z9 | oro | 20 | barridos | Spring Cleaning | Limpieza general | Sweep the arena # times | Barre la plaza # veces
 z10 | hierro | 3000 | chorizos | Don't Ask What's in It | Mejor no preguntes qué llevan | Turn # rats into sausages | Convierte # ratas en chorizos
 z11 | hierro | 500 | cabezas | Off With Their Heads! | ¡Que les corten la cabeza! | Behead # rats | Decapita # ratas
+p1 | madera | 1 | rotos | Good Cop | El poli bueno | Make a prisoner talk | Haz hablar a una prisionera
+p2 | hierro | 15 | rotos | Bad Cop | El poli malo | Make # prisoners talk | Haz hablar a # prisioneras
+p3 | oro | 100 | rotos | Grand Inquisitor | Gran inquisidor | Make # prisoners talk | Haz hablar a # prisioneras
+p4 | hierro | 10 | confesiones | Juicy Gossip | Cotilleo jugoso | Hear # different confessions | Oye # confesiones distintas
+p5 | maldita | 30 | confesiones | Everybody Sings | Aquí canta todo el mundo | Hear all # confessions | Oye las # confesiones
+p6 | hierro | 1 | sobres | Artist at Work | Artista trabajando | Finish an interrogation with an S | Termina un interrogatorio con una S
+p7 | oro | 5 | obras | Masterpiece | Obra maestra | Finish # interrogations with an SS | Termina # interrogatorios con una SS
+p8 | oro | 6 | jefesC | The Whole Gang | Toda la banda | Make the six different bosses talk | Haz hablar a los seis jefes distintos
+p9 | madera | 10 | gatazos | Bad Cat | El gato malo | Send the cat in # times | Haz pasar al gato # veces
+p10 | hierro | 40 | trampillas | Mind the Gap | Cuidado con el escalón | Open the trapdoor # times | Abre la trampilla # veces
+p11 | hierro | 150 | cosquillas | Tickle Monster | Monstruo de las cosquillas | Burst # ticklish spots | Revienta # puntos de cosquillas
+p12 | hierro | 12 | compas | Percussion Section | Sección de percusión | Land # good blows in a row in the dungeon | Da # buenos golpes seguidos en la mazmorra
+p13 | madera | 50 | quesos | So Near, So Far | Con la miel en los labios | Snatch the cheese away in time, # times | Aparta el queso a tiempo # veces
+p14 | madera | 5 | fusibles | Who Turned Off the Lights? | ¿Quién ha apagado la luz? | Blow # fuses | Funde # fusibles
 b1 | madera | 10 | botes | Lucky Streak | Buena racha | Hit # jackpots | Consigue # premios de la tragaperras
 b2 | oro | 150 | botes | The House Always Loses | La banca siempre pierde | Hit # jackpots | Consigue # premios de la tragaperras
 b3 | oro | 4 | mejorBote | Three Stars | Tres estrellas | Hit the mega jackpot | Consigue el megapremio

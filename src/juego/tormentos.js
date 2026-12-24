@@ -2,6 +2,7 @@
 // (sausage machine, guillotine and pendulum). Only rules here: what they look like is in tortura.js.
 import { MU } from './campo.js';
 import { RATAS, TIPOS } from './logica.js';
+import { apresa, caben } from './presos.js';
 
 const DEF = TIPOS.map((k) => RATAS[k]), lim = (x, a, b) => Math.max(a, Math.min(b, x)), crece = (c) => c.E ** 0.6;
 export const LARGO_PENDULO = 25, APERTURA = 0.56; // length of its rod, in arenas, and how far it swings, in radians
@@ -23,6 +24,10 @@ export function zarandea(c, x, z) {
   c.emite('zarandeo', x, z, { oro, quedan, n: c.presas.length }); return oro;
 }
 // vx, vz: speed of the hand over the ground, in metres per second
+export function encierra(c) { // the ones you are holding go down to the cells, as many as fit; the rest stay in your hand
+  let n = 0; const l = []; for (const p of c.presas) { if (apresa(c.e, c.S, TIPOS[p.tipo], c.e.sector)) { c.est[p.i] = 1; c.quita(p.i); n++; l.push(TIPOS[p.tipo]); } } c.presas = c.presas.filter((p) => c.est[p.i] === 3); if (n) c.emite('preso', 0, 0, { n, tipo: l[0] }); return n;
+}
+export const hayCelda = (c) => caben(c.e, c.S);
 export function arroja(c, x, z, vx = 0, vz = 0) {
   const l = c.presas; if (!l.length) return 0; c.presas = []; const v = Math.hypot(vx, vz), tope = 44 * Math.sqrt(c.E), k = (v > tope ? tope / v : 1) * c.S.fTen, w = c.ancho(z, x < 0 ? -1 : 1); x = lim(x, -w, w); z = lim(z, c.zb, c.zf);
   l.forEach(({ i }, n) => { const a = n ? (c.R() - 0.5) * 0.34 : 0, f = k * (n ? 0.8 + c.R() * 0.4 : 1); c.est[i] = 1; c.x[i] = lim(x + (n ? (c.R() - 0.5) * 1.6 : 0), -w, w); c.z[i] = z; c.y[i] = c.altura(x, z) + 1.7; c.vx[i] = (vx * Math.cos(a) - vz * Math.sin(a)) * f; c.vz[i] = (vx * Math.sin(a) + vz * Math.cos(a)) * f; c.lanza(i, 3 + Math.min(6.5, v * 0.17)); c.tiro[i] = 1; });

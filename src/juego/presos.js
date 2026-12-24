@@ -1,0 +1,55 @@
+// The dungeon with no drawing at all: who is in the cells, what each instrument does to each guest, and what you get when one of them talks.
+import { CONFESIONES, TOPE_CONF } from './confesiones.js';
+import { RATAS } from './logica.js';
+import { T } from './idioma.js';
+
+export const UTILES = ['pluma', 'mazo', 'tenazas', 'rayos', 'queso'];
+// what each species cannot bear, and what it barely notices. You find out by trying; the book remembers
+const FLACO = { comun: 'pluma', parda: 'queso', negra: 'rayos', raton: 'tenazas', tinosa: 'pluma mazo', manchada: 'queso tenazas', lazo: 'tenazas queso', dorada: 'queso rayos', albina: 'rayos mazo', bomba: 'rayos pluma', peste: 'pluma rayos', ladrona: 'tenazas pluma', sargento: 'pluma mazo', hucha: 'mazo queso', clueca: 'queso mazo', cria: 'pluma tenazas', cofre: 'tenazas mazo', hueso: 'mazo pluma', globo: 'rayos tenazas', maga: 'tenazas rayos', moco: 'tenazas mazo', reloj: 'rayos queso', acero: 'rayos mazo', obispa: 'pluma queso', diamante: 'pluma mazo', minera: 'queso rayos', papa: 'queso pluma', rey: 'pluma queso', carnicera: 'mazo queso', caldera: 'queso rayos', abadesa: 'pluma mazo', verdugo: 'rayos tenazas', nudo: 'tenazas rayos', pinata: 'mazo pluma' };
+export const DEBIL = 2, DURO = 0.6;
+export function trato(t, k) { const [a, b] = (FLACO[t] || '').split(' '); return k === a ? DEBIL : k === b ? DURO : 1; }
+export const probado = (e, t, k) => !!((e.probado?.[t] || 0) & 1 << UTILES.indexOf(k));
+
+// ---- the cells ----
+export const jefazo = (t) => !!RATAS[t]?.jefe;
+export const valor = (t) => (jefazo(t) ? 3 : RATAS[t].evento ? 2.5 : RATAS[t].pago > 1 ? 1 + Math.min(1.2, Math.log10(RATAS[t].pago) * 0.5) : 0.4); // a common rat knows very little
+export const aguante = ({ t, n }) => (jefazo(t) ? 1.7 : RATAS[t].pago > 1 ? 1 : 0.6) * (1 + 0.09 * n);
+export const entero = (p) => Math.round(1000 * aguante(p) * 1.25 ** Math.min(p.n, 60)); // the will, as a number people can enjoy taking down
+export const caben = (e, S) => (e.presos?.length || 0) < S.celdas;
+export function libraSitio(e, S) { if (caben(e, S)) return true; const l = e.presos, i = l.findIndex((p) => valor(p.t) < 1); if (i < 0) return false; l.splice(i, 1); return true; } // a boss does not wait at the door: one of the common ones goes home
+export function apresa(e, S, t, n = e.sector) { if (!caben(e, S)) return false; (e.presos ||= []).push({ t, n, v: 1, f: {}, r: 0 }); return true; }
+
+// ---- pain ----
+const BASE = 0.068, CANSA = 0.34, ALIVIA = 0.3;
+export const ganas = (p, k) => Math.max(0.3, 0.8 ** ((p.f[k] || 0) * 1.7)); // the same thing over and over stops working; doing something else in between brings it back
+// q: how well it was done, where 1 is one good action. Returns what it did, already taken from its will
+export function hiere(e, S, p, k, q, extra = 1) {
+  const g = UTILES.includes(k) ? ganas(p, k) : 1, tr = trato(p.t, k), d = Math.min(p.v, BASE * q * g * tr * extra * S.dPreso ** 0.6 / aguante(p)); p.v = Math.max(0, p.v - d); if (p.v < 1e-6) p.v = 0;
+  if (UTILES.includes(k)) { p.f[k] = Math.min(4, (p.f[k] || 0) + CANSA * q); for (const j of UTILES) if (j !== k && p.f[j]) p.f[j] = Math.max(0, p.f[j] - ALIVIA * q); (e.probado ||= {})[p.t] = (e.probado[p.t] || 0) | 1 << UTILES.indexOf(k); }
+  return { d, n: Math.max(1, Math.round(d * entero(p))), tr, g, roto: p.v <= 0 };
+}
+export const anima = (p, x) => { p.v = Math.min(1, p.v + x); }; // a bite of cheese, or a good laugh at your expense
+
+// ---- style: doing it well, and in many ways, is worth more ----
+export const RANGOS = [{ l: 'D', x: 1, est: 'hueso', desde: 0 }, { l: 'C', x: 1.25, est: 'veneno', desde: 14 }, { l: 'B', x: 1.6, est: 'azul', desde: 34 }, { l: 'A', x: 2, est: 'morado', desde: 58 }, { l: 'S', x: 2.7, est: 'oro2', desde: 82 }, { l: 'SS', x: 3.6, est: 'oro3', desde: 104 }];
+export const rangoDe = (x) => { let r = 0; for (let i = 0; i < RANGOS.length; i++) if (x >= RANGOS[i].desde) r = i; return r; };
+
+// ---- what it says, and what it is worth ----
+export const POSIBLES = Object.keys(CONFESIONES);
+export function confiesa(e, R = Math.random) { // the ones you have not heard come first; null when there is nothing left to say
+  const c = e.confes ||= {}, l = POSIBLES.map((k) => [k, !c[k] ? 5 : c[k] < TOPE_CONF ? 1 : 0]).filter(([, w]) => w); if (!l.length) return null;
+  let s = l.reduce((a, [, w]) => a + w, 0) * R(), k = l[l.length - 1][0]; for (const [q, w] of l) if ((s -= w) < 0) { k = q; break; } c[k] = (c[k] || 0) + 1; return { k, l: c[k], nueva: c[k] === 1 };
+}
+export function cobra(e, S, p, rango, R = Math.random, base = 0) { // the prisoner talks: everything is handed over here. base: what an ordinary moment of the hunt pays
+  const G = RANGOS[rango], v = valor(p.t), boss = jefazo(p.t), oro = Math.max(1, base, e.renta || 0) * 80 * v * S.oPreso * G.x * (0.85 + R() * 0.3), chatarra = Math.max(1, Math.round((3 + p.n * 0.5) * v * G.x * (0.7 + R() * 0.6) * (S.xChat || 1)));
+  const s = boss ? (rango > 3 ? 'oro' : 'hierro') : v >= 1 ? (rango > 3 ? 'hierro' : 'madera') : null, caja = s && (boss || R() < 0.35 + rango * 0.13) ? s : null; e.oro += oro; e.ganado += oro; e.chatarra = (e.chatarra || 0) + chatarra; if (caja) (e.cajas ||= {})[caja] = (e.cajas[caja] || 0) + 1;
+  const confes = []; if (v >= 1 || R() < 0.5) { const c = confiesa(e, R); if (c) confes.push(c); } if (confes.length && R() < S.confes) { const c = confiesa(e, R); if (c) confes.push(c); }
+  e.presos = (e.presos || []).filter((q) => q !== p); e.rotos = (e.rotos || 0) + 1; (e.interrogadas ||= {})[p.t] = (e.interrogadas[p.t] || 0) + 1; return { oro, chatarra, caja, confes, rango };
+}
+
+// ---- what they have to say before that ----
+export const DICE = {
+  chula: [T('Is that all you have?', '¿Eso es todo?'), T('My gran hits harder.', 'Mi abuela pega más fuerte.'), T('I will never talk.', 'No pienso hablar.'), T('Lovely place. Who does your chains?', 'Bonito sitio. ¿Quién te hace las cadenas?'), T('I know my rights. I ate them.', 'Conozco mis derechos. Me los comí.'), T('Is this going to take long?', '¿Va para largo?'), T('Nice cat. Shame about you.', 'Bonito gato. Lástima de ti.'), T('I have had worse Mondays.', 'He tenido lunes peores.')],
+  nerviosa: [T('We could talk about this.', 'Podemos hablarlo.'), T('I have a family. About four hundred.', 'Tengo familia. Unas cuatrocientas.'), T('What is that one for?', '¿Eso para qué es?'), T('Not the feet. Anything but the feet.', 'Los pies no. Todo menos los pies.'), T('Tell the cat to stop staring.', 'Dile al gato que no me mire así.'), T('It was my cousin.', 'Fue mi prima.'), T('Do you take bribes?', '¿Aceptas sobornos?'), T('I need the toilet.', 'Tengo que ir al baño.')],
+  rota: [T('I will sing! I will sing!', '¡Cantaré! ¡Cantaré!'), T('Mummy!', '¡Mamá!'), T('No more, please!', '¡Más no, por favor!'), T('I will name names! And surnames!', '¡Daré nombres! ¡Y apellidos!'), T('I will move to the countryside!', '¡Me voy a vivir al campo!'), T('I will go vegan!', '¡Me hago vegana!')],
+};

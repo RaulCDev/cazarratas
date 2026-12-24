@@ -12,7 +12,7 @@ import { alMenos, cuenta } from './logros.js';
 import { ancho, letras } from './numeros.js';
 import { T } from './idioma.js';
 import { suena, zumba } from './sonido.js';
-import { LARGO_PENDULO, agarra, arroja, clava, enfoca, pellizca, zarandea } from './tormentos.js';
+import { LARGO_PENDULO, agarra, arroja, clava, encierra, enfoca, pellizca, zarandea } from './tormentos.js';
 
 const al = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.floor(Math.random() * l.length)], lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), PI = Math.PI;
 export const EN_MANO = new Set(['tenazas', 'lupa', 'vudu']); // tools with a model of their own at the cursor
@@ -59,7 +59,7 @@ export class Tortura { // `m`: the drawing tools of the arena, the same ones eve
     if (si && this.tFlip <= 0) { this.tFlip = 0.075; zarandea(c, rat.gx, rat.gz); }
   }
   suelta() { // the button goes up: whatever the hand was doing, the rat keeps doing
-    const { campo: c, rat } = this; c.lupa = null; if (!c.presas.length) return; const t = performance.now(), l = this.hist, b = l[l.length - 1]; let a = b; for (let i = l.length - 1; i >= 0 && t - l[i][0] < 110; i--) a = l[i]; let vx = 0, vz = 0;
+    const { campo: c, rat } = this; c.lupa = null; if (!c.presas.length) return; if (this.enCelda?.()) { encierra(c); if (!c.presas.length) { this.boca = 2; return; } this.flota(T('The cells are full!', '¡No caben más!'), rat.gx, 1.4, rat.gz, 'rojo', 2, 1.2); } const t = performance.now(), l = this.hist, b = l[l.length - 1]; let a = b; for (let i = l.length - 1; i >= 0 && t - l[i][0] < 110; i--) a = l[i]; let vx = 0, vz = 0;
     if (b && b[0] - a[0] > 8) { const s = (b[0] - a[0]) / 1000, X = (b[1] - a[1]) / s, Y = (b[2] - a[2]) / s, o = this.donde(rat.gx, 0, rat.gz), p = this.donde(rat.gx + 1, 0, rat.gz), q = this.donde(rat.gx, 0, rat.gz + 1); vz = Y / Math.max(4, q[1] - o[1]) * 0.75; vx = (X * 0.75 - vz * (q[0] - o[0])) / Math.max(4, p[0] - o[0]); } arroja(c, rat.gx, rat.gz, vx, vz); this.boca = 2;
   }
 
