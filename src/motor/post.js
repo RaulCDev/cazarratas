@@ -14,12 +14,12 @@ export class PixelPost {
         cielo1: { value: new THREE.Color() }, cielo2: { value: new THREE.Color() },
         niveles: { value: 20 }, contorno: { value: 1 }, expo: { value: 1 }, sat: { value: 1 },
         ppu: { value: 20 }, lluvia: { value: 0 }, t: { value: 0 }, transparente: { value: 0 }, umbral: { value: 0.28 }, vin: { value: 0 },
-        golpe: { value: new THREE.Vector4(0.5, 0.5, 0, 0) }, tinte: { value: new THREE.Vector4(1, 1, 1, 0) }, borde: { value: 0 }, bordeC: { value: new THREE.Color(1, 0.45, 0.08) }, // shock wave (x, y, radius, strength), full-screen flash and burning edges
+        golpe: { value: new THREE.Vector4(0.5, 0.5, 0, 0) }, tinte: { value: new THREE.Vector4(1, 1, 1, 0) }, filtro: { value: new THREE.Vector3(1, 1, 1) }, borde: { value: 0 }, bordeC: { value: new THREE.Color(1, 0.45, 0.08) }, // shock wave (x, y, radius, strength), full-screen flash, coloured glass and burning edges
         cv: { value: 0 }, rayo: { value: 0 }, giroC: { value: 0 }, franja: { value: new THREE.Vector2(0.35, 1) }, luna: { value: new THREE.Vector4(0, 2, 0.1, 0) }, // sky: clouds, lightning, rotation, gradient height and moon (x, y, radius, brightness)
       },
       vertexShader: 'varying vec2 u0; void main(){ u0=uv; gl_Position=vec4(position.xy,0.,1.); }',
       fragmentShader: `
-        varying vec2 u0; vec2 u; uniform vec4 golpe,tinte; uniform float borde; uniform vec3 bordeC; uniform sampler2D tC,tN,tD; uniform vec2 res,nf; uniform float orto,niveles,contorno,expo,sat,ppu,lluvia,t,transparente,umbral,vin,cv,rayo,giroC; uniform vec2 franja; uniform vec4 luna;
+        varying vec2 u0; vec2 u; uniform vec4 golpe,tinte; uniform float borde; uniform vec3 bordeC,filtro; uniform sampler2D tC,tN,tD; uniform vec2 res,nf; uniform float orto,niveles,contorno,expo,sat,ppu,lluvia,t,transparente,umbral,vin,cv,rayo,giroC; uniform vec2 franja; uniform vec4 luna;
         uniform vec3 cielo1,cielo2;
         float ld(vec2 p){ float d=texture2D(tD,p).r; return orto>.5? nf.x+d*(nf.y-nf.x) : nf.x*nf.y/(nf.y-d*(nf.y-nf.x)); }
         vec3 nn(vec2 p){ return texture2D(tN,p).xyz*2.-1.; }
@@ -56,7 +56,7 @@ export class PixelPost {
             if(hh(vec2(col,9.))>.72 && v<.07) c+=vec3(.10,.13,.17); }
           c*=1.-vin*smoothstep(.28,.95,length((u-vec2(.5,.47))*vec2(1.25,1.15))); // vignette
           c=pow(aces(c*expo),vec3(1./2.2));
-          float y=dot(c,vec3(.299,.587,.114)); c=mix(vec3(y),c,sat);
+          float y=dot(c,vec3(.299,.587,.114)); c=mix(vec3(y),c,sat)*filtro;
           if(borde>0.){ float m=min(res.x,res.y); vec2 g=floor(u0*res/2.)*2./m, lim=res/m; // flames licking the frame: tall at the bottom, short at the top
             float f=vn(vec2(g.x*13.,g.y*8.-t*3.4))*.55+vn(vec2(g.x*28.+7.,g.y*19.-t*6.5))*.3+vn(vec2(g.x*58.,g.y*40.-t*11.))*.15, h=borde*(.012+.26*f*f);
             float q=max(1.-g.y/(h*1.35),max(1.-min(g.x,lim.x-g.x)/(h*.8),1.-(lim.y-g.y)/(h*.5))); if(q>0.){ q=floor(q*7.+.5+bayer(gl_FragCoord.xy/2.)*.7)/7.;

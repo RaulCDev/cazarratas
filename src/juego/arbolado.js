@@ -90,7 +90,7 @@ export function calc(e) {
     campana: !!A('campana'), golpeCampana: Math.min(0.9, 0.25 + A('golpe')), danoCamp: 400 * herr * X('dCamp'), cdCampana: 45 * X('cdCampana') * cd, omega: !!A('omega'), ecos: A('ecos'), aturde: A('aturde'), euforia: A('euforia'), recCamp: A('recCamp'),
     escuderos: { veneno: A('escudero.veneno'), bomba: A('escudero.bomba'), rayo: A('escudero.rayo'), hielo: A('escudero.hielo'), queso: A('escudero.queso') }, vEscudero: 0.45 * P('vEscudero'),
     campo: P('campo'), llegada: P('llegada'), especial: 0.015 + A('especial'), pagoEsp: P('pagoEsp'), camada: P('camada'), cuota: X('cuota'), pJefe: P('pJefe'),
-    paga: X('paga'), racha: A('racha'), tRacha: 2.2 + A('tRacha'), fuera: 0.2 + A('fuera'), horas: 4 + A('horas'), pagoMano: P('pagoMano'), pagoMaq: P('pagoMaq'), interes: A('interes'), sellos: A('sellos'),
+    paga: X('paga'), racha: A('racha'), tRacha: 2.2 + A('tRacha'), fuera: 0.2 + A('fuera'), horas: 4 + A('horas'), pagoMano: P('pagoMano'), pagoMaq: P('pagoMaq'), interes: A('interes'), sellos: A('sellos'), vEvento: P('vEvento'), dEvento: P('dEvento'), pEvento: P('pEvento'),
   };
 }
 const RAIZ = { nGato: 'gato', nTrampa: 'ratonera', nAuto: 'automata', nCuervo: 'cuervo', nTorre: 'torre', nIncen: 'incensario' };

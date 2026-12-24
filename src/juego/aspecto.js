@@ -31,6 +31,7 @@ export const ASPECTO = {
   diamante: { lomo: 0x7ce0ff, vientre: 0xd8f8ff, piel: 0xa8ecff, ojo: 0x1030a0, facetas: true, pelo: 0, contraste: 1.35, nariz: 0xffffff },
   cofre: { lomo: 0x94683c, vientre: 0xdcb884, piel: PIEL, gordo: 1.1, pesada: true, a: ['cofre'] },
   obispa: { lomo: 0xb89cd8, vientre: 0xf0e4ff, piel: 0xe8b0c8, a: ['mitra'] },
+  minera: { lomo: 0x8a7462, vientre: 0xc8b094, piel: PIEL, gordo: 1.08, oreja: 1.12, cabeza: 1.2, a: ['minero'] },
   papa: { lomo: 0xa88468, vientre: 0xf0dcc4, piel: PIEL, gordo: 1.16, nariz: 0xff2030, a: ['navidad', 'regalos'] },
 };
 export const JEFES = { // in a bigger cell
@@ -40,6 +41,7 @@ export const JEFES = { // in a bigger cell
   abadesa: { lomo: 0x7c9440, vientre: 0xc8d878, piel: 0xb0b860, gordo: 1.2, pelo: 0.34, pesada: true, a: ['abadesa'] },
   verdugo: { lomo: 0x54404c, vientre: 0x8c7078, piel: 0xb07c84, gordo: 1.25, pesada: true, a: ['verdugo'] },
   nudo: { modelo: nudo, lomo: 0x8a4a34, vientre: 0xd8a078, piel: PIEL, ceja: true },
+  pinata: { lomo: 0xff4f9a, vientre: 0xff80b8, piel: 0x38c0f0, ojo: 0x201028, gordo: 1.3, pelo: 0, pata: 0.85, pestana: true, nariz: 0xffe040, a: ['flecos'] }, // not a boss, but it needs the big cell
 };
 export function crea(d) {
   if (d.modelo) return d.modelo(d); const q = { ...d }; if (d.metal) { q.cuerpoM = metal(d.lomo, { vientre: d.vientre, corte: 0.12 }); q.pielM = metal(d.piel); } if (typeof d.orejaM === 'number') q.orejaM = tono(d.orejaM); return rata(q);

@@ -38,6 +38,8 @@ export const es = () => ({
     acero: ['Rata Acorazada','La armadura para tres cuartas partes del daño hasta que se raja. Lo que mejor la raja es el mazo.'],
     obispa: ['Rata Obispa','Bendice a las que tiene alrededor: reciben la mitad de daño mientras viva.'],
     diamante: ['Rata Diamante','Con la que sueña todo el mundo. Solo la mella tu mazo: veinte golpes antes de que se escape.'],
+    minera: ['Rata Minera', 'Casco, linterna y pico. Se entierra y sale de un salto por otro lado: dale en el aire.'],
+    pinata: ['Rata Piñata', 'Alguien la colgó para la fiesta. Cada golpe le saca monedas, y cuando revienta hay una caja dentro.'],
     papa: ['Rata Noel','Solo se la ve por Navidad. Lleva un saco de regalos robados, y suelta uno.'],
     rey: ['Rey Rata','Corona, capa y muy mal genio. Llama a la guardia real y se esconde tras su escudo. Da Sellos del Gremio.'],
     carnicera: ['La Carnicera','Embiste de punta a punta y arrolla a las suyas. Todo lo que arrolla, lo cobras tú.'],

@@ -9,7 +9,7 @@ import { ASPECTO, JEFES } from '../src/juego/aspecto.js';
 import { Q, azar, cuadran, pon, solo } from './util.mjs';
 
 test('every rat has a body, and every special one a text and a place to appear', () => {
-  for (const k of TIPOS) { assert.ok((RATAS[k].jefe ? JEFES : ASPECTO)[k], `${k} has no body`); if (Q(k) >= COMUNES) assert.ok(RATAS[k].texto?.length > 15, k); }
+  for (const k of TIPOS) { assert.ok((RATAS[k].jefe || RATAS[k].evento ? JEFES : ASPECTO)[k], `${k} has no body`); if (Q(k) >= COMUNES) assert.ok(RATAS[k].texto?.length > 15, k); }
   for (let s = 0; s < 40; s++) { const D = sector(s); assert.ok(D.horda.length === 3 && D.horda.every((t) => t >= 0 && t < COMUNES), `sector ${s}`); assert.ok(RATAS[D.jefe]?.jefe, `sector ${s}: ${D.jefe}`); }
   assert.ok(fiesta(new Date(2026, 11, 24)) && fiesta(new Date(2027, 0, 5)) && !fiesta(new Date(2026, 6, 1)));
 });

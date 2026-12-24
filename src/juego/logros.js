@@ -9,7 +9,7 @@ const VALOR = {
   muertes: (e) => e.muertes, combo: (e) => e.mejorCombo || 0, sector: (e) => e.sector, oro: (e) => e.ganado, tiempo: (e) => Math.floor(e.tiempo / 60), habs: (e) => suma(e.arbol) - 1, armas: (e) => ['frasco', 'fuego', 'ballesta', 'vara', 'barril', 'hielo', 'queso', 'campana'].filter((k) => e.arbol?.[k]).length,
   raras: (e) => RARAS.filter((k) => e.vistas?.[k]).length, jefes: (e) => JEFES.reduce((s, k) => s + (e.vistas?.[k] || 0), 0), jefesD: (e) => JEFES.filter((k) => e.vistas?.[k]).length, diamante: V('diamante'), hucha: V('hucha'), hueso: V('hueso'), globo: V('globo'), ladrona: V('ladrona'), papa: V('papa'), cria: V('cria'), rey: V('rey'),
   abiertas: (e) => e.abiertas || 0, piezas: cuantasTengo, legend: (e) => COLECCION.filter((id) => e.cosas?.[id] && TESOROS[id].r === 3).length, tope: (e) => COLECCION.filter((id) => e.cosas?.[id] >= TOPE).length, gato: (e) => (e.arbol?.gato ? e.gato?.nivel || 1 : 0), galas: (e) => DEL_GATO.filter((k) => e.gato?.[k] && !['callejero', 'ambar', 'hierro'].includes(e.gato[k])).length,
-  mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), escudos: C('escudos'), forjas: C('forjas'), racha: (e) => e.diario?.racha || 0,
+  mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), forjas: C('forjas'), racha: (e) => e.diario?.racha || 0,
 };
 const TEXTO = `
 m1 | madera | 100 | muertes | First Blood | Primera sangre | Kill # rats | Mata # ratas
@@ -75,6 +75,8 @@ o2 | hierro | 1e12 | oro | Dirty Money | Dinero sucio | Earn # coins | Gana # mo
 o3 | oro | 1e18 | oro | Richer Than the King | Más rico que el Rey | Earn # coins | Gana # monedas
 e1 | madera | 3 | eventos | Lively Neighbourhood | Un barrio animado | Live through # events | Vive # sucesos
 e2 | hierro | 30 | eventos | Never a Dull Moment | Ni un momento de paz | Live through # events | Vive # sucesos
+e3 | hierro | 3 | perfectos | Flawless | Impecable | Finish # events without missing anything | Termina # sucesos sin que se te escape nada
+e4 | oro | 25 | perfectos | Nothing Gets Past You | No se te escapa una | Finish # events without missing anything | Termina # sucesos sin que se te escape nada
 d1 | hierro | 3 | racha | Old Friend | Un viejo conocido | Collect # daily gifts | Recoge # regalos diarios
 d2 | oro | 14 | racha | Part of the Furniture | Como de la casa | Collect # daily gifts | Recoge # regalos diarios
 t1 | hierro | 120 | tiempo | Just One More | Una más y lo dejo | Play for two hours | Juega dos horas`;

@@ -97,6 +97,12 @@ const S = {
   premio: [0.05, (r = 0) => { const L = [[7, 9], [7, 9, 12, 14], [7, 9, 10, 12, 14, 17], [5, 7, 9, 10, 12, 14, 15, 17, 19, 22]][r]; L.forEach((n, i) => { campanilla(grado(n), 0.4 + r * 0.2, 0.12, i * (0.06 - r * 0.004)); if (r > 1) tono(grado(n) / 2, grado(n) / 2, 0.3, 0.05, 'square', i * 0.055, 0.004); }); if (r > 1) { tono(raiz / 2, raiz / 4, 0.9, 0.7, 'sine'); soplo(600, 1, 0.35, 'bandpass', 0, 7000, 1.2, 0.35); } if (r > 2) for (const m of [1, 1.26, 1.498, 2, 2.52]) { tono(raiz * m, raiz * m, 2.4, 0.07, 'sawtooth', 0.5, 0.03); tono(raiz * m * 1.007, raiz * m, 2.4, 0.05, 'sawtooth', 0.5, 0.03); } }],
   logro: [0.3, () => { [5, 9, 12, 14, 17].forEach((n, i) => campanilla(grado(n), 0.7, 0.12, i * 0.09)); [1, 1.26, 1.5].forEach((m) => tono(raiz * m, raiz * m, 0.9, 0.06, 'triangle', 0.1, 0.05)); }],
   evento: [0.8, () => { [0, 0.13, 0.26].forEach((d) => tono(raiz * 2, raiz * 2, 0.1, 0.16, 'square', d, 0.004)); tono(raiz * 3, raiz * 3, 0.5, 0.16, 'square', 0.39, 0.004); soplo(700, 0.9, 0.3, 'bandpass', 0, 5200, 1.5, 0.3); }],
+  eventoFin: [0.6, (k = 0) => { const L = [[7, 5], [5, 7, 9, 12], [5, 7, 9, 10, 12, 14, 17, 19]][k], d = L.length * 0.075; L.forEach((n, i) => { campanilla(grado(n), 0.5 + k * 0.15, 0.13, i * 0.075); tono(grado(n) / 2, grado(n) / 2, 0.12, 0.06, 'square', i * 0.075, 0.004); }); if (!k) return; for (const m of [1, 1.26, 1.498, 2]) tono(raiz * m, raiz * m, 0.7 + k * 0.5, 0.07, 'sawtooth', d, 0.02); tono(raiz / 2, raiz / 4, 0.5, 0.5, 'sine', d); }],
+  acierto: [0.03, (n = 1) => { const q = 5 + (n < 15 ? n : 10 + n % 5); campanilla(grado(q), 0.4, 0.17); campanilla(grado(q + 2), 0.3, 0.1, 0.055); tono(grado(q) / 2, grado(q) / 2, 0.1, 0.06, 'square', 0, 0.004); }], // every one you get in a test climbs a note
+  pinata: [0.04, (f = 1) => { const n = 6 + Math.round((1 - f) * 14); tono(az(170, 210), 90, 0.07, 0.45, 'triangle'); soplo(1100, 0.06, 0.45, 'bandpass', 0, 500, 2); campanilla(grado(n), 0.22, 0.12, 0.01); tono(grado(n + 3), grado(n + 3), 0.06, 0.03, 'square', 0.05, 0.004); }], // cardboard full of sweets
+  confeti: [0.3, () => { tono(420, 70, 0.1, 0.8, 'sine'); soplo(5200, 0.16, 0.9, 'highpass'); for (let i = 0; i < 16; i++) campanilla(grado(10 + Math.floor(az(0, 10))), 0.25, 0.05, 0.05 + i * 0.045); tono(310, 440, 0.55, 0.08, 'sawtooth', 0.1, 0.06); tono(313, 446, 0.55, 0.05, 'square', 0.1, 0.06); }], // a cannon, glitter and a party blower
+  cava: [0.07, () => { soplo(420, 0.2, 0.5, 'lowpass', 0, 140); crujido(5, 0.22); tono(120, 70, 0.1, 0.2, 'triangle'); }],
+  mazazo: [0.09, () => { peso(0.55, 1); tono(62, 20, 0.4, 0.9, 'sine'); soplo(1100, 0.22, 0.7, 'lowpass', 0, 90); crujido(5, 0.45, 0.01); }],
   equipa: [0.05, () => { soplo(2600, 0.08, 0.5, 'bandpass', 0, 900, 2); tono(210, 150, 0.08, 0.3, 'triangle'); [9, 12, 14].forEach((n, i) => campanilla(grado(n), 0.3, 0.09, 0.03 + i * 0.05)); }],
   forja: [0.1, () => { for (const [m, v] of [[1, 0.14], [2.76, 0.08], [5.4, 0.04]]) tono(760 * m, 750 * m, 0.7 / m ** 0.3, v, 'sine'); peso(1.2, 0.5); soplo(5000, 0.1, 0.3, 'highpass'); }],
   victoria: [1, () => [262, 330, 392, 523, 659, 784].forEach((f, i) => tono(f, f, 0.5, 0.14, 'square', i * 0.11, 0.01))],
@@ -133,7 +139,14 @@ export function latido(dt, densidad) { // every frame: scurrying according to ho
   if ((tSuc -= dt) < 0) { tSuc = az(2.2, 6.5); const p = ac.createStereoPanner?.(); if (p) { p.pan.value = az(-0.8, 0.8); p.connect(sal); bus = p; } SUCESO[amb.suc[Math.floor(Math.random() * amb.suc.length)]](); bus = sal; }
 }
 // ---- war drums: they come in with the combo, one layer per grade, and go wild with the fury ----
-let tPaso = 0, nPaso = 0;
+let tPaso = 0, nPaso = 0, disco = false, tDisco = null;
+const BAJO = [0, 0, 12, 0, 0, 12, 0, 10, 0, 0, 12, 0, 7, 10, 12, 15], ACORDES = [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-2, 2, 5]], SILBO = [14, 14, 0, 12, 0, 10, 12, 0, 14, 0, 15, 0, 14, 12, 10, 0];
+function discoteca(p, n, d) { // four on the floor, a slap bass that jumps octaves and brass on the off-beats
+  bus = sal; const q = p % 16, a = ACORDES[p >> 4 & 3]; if (q % 4 === 0) { tono(125, 42, 0.17, 0.5, 'sine', d); soplo(300, 0.03, 0.14, 'lowpass', d); } if (q % 8 === 4) soplo(1900, 0.12, 0.24, 'bandpass', d, 1300, 0.9); soplo(q % 4 === 2 ? 8200 : 9500, q % 4 === 2 ? 0.07 : 0.02, q % 4 === 2 ? 0.085 : 0.03, 'highpass', d);
+  if (q % 4 !== 3) { const f = raiz / 4 * 2 ** ((a[0] + BAJO[q]) / 12); tono(f, f, 0.1, 0.17, 'sawtooth', d, 0.006); tono(f, f, 0.11, 0.2, 'triangle', d, 0.006); } if ([2, 6, 10, 13, 14].includes(q)) for (const s of a) { const f = raiz * 2 ** (s / 12); tono(f, f, 0.09, 0.05, 'square', d, 0.004); tono(f * 2.01, f * 2, 0.09, 0.025, 'sawtooth', d, 0.004); }
+  if (p & 32 && SILBO[q]) { const f = grado(SILBO[q] - 5) * 2; tono(f, f, 0.11, 0.045, 'square', d, 0.004); }
+}
+export const compas = (t) => (tDisco !== null && ac ? (ac.currentTime - tDisco) * 2 : t * 2); // beats danced so far, at 120 a minute: the horde follows the music
 function redoble(p, n, d) {
   bus = sal; const q = p % 16; if ([0, 6, 8, 14].includes(q)) { tono(q ? 92 : 78, 38, 0.2, 0.34 + n * 0.02, 'sine', d); soplo(260, 0.05, 0.12, 'lowpass', d); }
   if (n > 1 && (q === 4 || q === 12)) { soplo(1700, 0.09, 0.16, 'bandpass', d, 900, 1.2); tono(190, 120, 0.07, 0.12, 'triangle', d); }
@@ -142,9 +155,9 @@ function redoble(p, n, d) {
   if (n > 4 && [3, 10, 11, 15].includes(q)) tono(130, 62, 0.12, 0.22, 'sine', d);
   if (n > 6) { const f = grado([5, 7, 9, 10, 9, 7, 8, 6][p % 8] + (p >= 16 ? 1 : 0)); tono(f, f, 0.09, 0.05, 'square', d, 0.004); }
 }
-export function tambores(n) {
-  if (!ac || ac.state !== 'running' || !son.si || !son.musica || n < 1) { tPaso = 0; nPaso = 0; return; } const t = ac.currentTime, paso = 15 / (108 + n * 6); if (tPaso < t) tPaso = t + 0.04;
-  while (tPaso < t + 0.13) { redoble(nPaso, n, tPaso - t); tPaso += paso; nPaso = (nPaso + 1) % 32; }
+export function tambores(n, baile = false) {
+  if (!ac || ac.state !== 'running' || !son.si || !son.musica || n < 1) { tPaso = 0; nPaso = 0; tDisco = null; return; } const t = ac.currentTime, paso = baile ? 0.125 : 15 / (108 + n * 6); if (tPaso < t) tPaso = t + 0.04; if (disco !== baile) { disco = baile; nPaso = 0; } tDisco = baile ? tPaso - nPaso * paso : null;
+  while (tPaso < t + 0.13) { (baile ? discoteca : redoble)(nPaso, n, tPaso - t); tPaso += paso; nPaso = (nPaso + 1) % (baile ? 1e6 : 32); }
 }
 export function lanza(si) { // continuous roar of the flamethrower
   if (!ac) return; if (!soplete) { const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = marron; s.loop = true; q.type = 'bandpass'; q.frequency.value = 620; q.Q.value = 0.6; g.gain.value = 0; s.connect(q).connect(g).connect(sal); s.start(); soplete = { g, q }; }

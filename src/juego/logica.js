@@ -69,6 +69,7 @@ export const RATAS = {
   acero: { nombre: 'Armoured Rat', pago: 32, hp: 14, peso: 2, desde: 5, vel: 0.9, texto: 'The armour stops three quarters of the damage until it cracks. Blows of your mallet crack it best.' },
   obispa: { nombre: 'Bishop Rat', pago: 40, hp: 9, peso: 1.8, desde: 5, vel: 0.8, texto: 'Blesses the rats around her: they take half the damage while she lives.' },
   diamante: { nombre: 'Diamond Rat', pago: 400, hp: 20, peso: 0.3, desde: 2, vel: 1.4, solo: true, texto: 'The one everybody dreams of. Only your mallet can chip it: twenty blows before it escapes.' },
+  minera: { nombre: 'Miner Rat', pago: 10, hp: 2, peso: 2.4, desde: 2, texto: 'Helmet, lamp and pickaxe. Burrows underground and comes up somewhere else with a leap: hit it in mid-air.' },
   papa: { nombre: 'Santa Rat', pago: 60, hp: 10, peso: 1, desde: 0, vel: 1.2, fiesta: true, texto: 'Only seen around Christmas. Carries a sack of stolen presents, and drops one.' },
   rey: { nombre: 'Rat King', pago: 150, hp: 1, jefe: true, tam: 2.6, texto: 'Crown, cape and a very bad temper. Calls the royal guard and hides behind his shield. Drops Guild Seals.' },
   carnicera: { nombre: 'The Butcher', pago: 150, hp: 1, jefe: true, tam: 2.6, texto: 'Charges across the arena and tramples her own. Whatever she tramples, you get paid for.' },
@@ -76,6 +77,7 @@ export const RATAS = {
   abadesa: { nombre: 'The Plague Abbess', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Summons her bishops. While one of them lives, she barely feels a thing.' },
   verdugo: { nombre: 'The Executioner', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Leaps across the arena and crushes whatever is under him. He is not very careful about who.' },
   nudo: { nombre: 'The Knot', pago: 150, hp: 1, jefe: true, tam: 2.6, texto: 'Many rats tied by the tail. Every blow throws a few into the air, and rats in the air pay double.' },
+  pinata: { nombre: 'Piñata Rat', pago: 40, hp: 1, tam: 2.6, evento: true, texto: 'Somebody hung it up for the party. Every blow shakes out coins, and when it bursts there is a crate inside.' },
 };
 export const TIPOS = Object.keys(RATAS), COMUNES = 6; // types below COMUNES are the horde
 // Santa only comes from mid December to Epiphany
