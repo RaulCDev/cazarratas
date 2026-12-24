@@ -4405,7 +4405,7 @@ void main() {
             if(hh(vec2(col,9.))>.72 && v<.07) c+=vec3(.10,.13,.17); }
           c*=1.-vin*smoothstep(.28,.95,length((u-vec2(.5,.47))*vec2(1.25,1.15))); // vignette
           c=pow(aces(c*expo),vec3(1./2.2));
-          float y=dot(c,vec3(.299,.587,.114)); c=mix(vec3(y),c,sat)*filtro;
+          float y=dot(c,vec3(.299,.587,.114)); if(fondo||c4.a<.2||c4.a>.4) c=mix(vec3(y),c,sat)*filtro; // an alpha of .3 marks what is not seen through the coloured glass
           if(borde>0.){ float m=min(res.x,res.y); vec2 g=floor(u0*res/2.)*2./m, lim=res/m; // flames licking the frame: tall at the bottom, short at the top
             float f=vn(vec2(g.x*13.,g.y*8.-t*3.4))*.55+vn(vec2(g.x*28.+7.,g.y*19.-t*6.5))*.3+vn(vec2(g.x*58.,g.y*40.-t*11.))*.15, h=borde*(.012+.26*f*f);
             float q=max(1.-g.y/(h*1.35),max(1.-min(g.x,lim.x-g.x)/(h*.8),1.-(lim.y-g.y)/(h*.5))); if(q>0.){ q=floor(q*7.+.5+bayer(gl_FragCoord.xy/2.)*.7)/7.;

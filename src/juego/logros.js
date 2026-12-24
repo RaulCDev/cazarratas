@@ -10,7 +10,7 @@ const VALOR = {
   raras: (e) => RARAS.filter((k) => e.vistas?.[k]).length, jefes: (e) => JEFES.reduce((s, k) => s + (e.vistas?.[k] || 0), 0), jefesD: (e) => JEFES.filter((k) => e.vistas?.[k]).length, diamante: V('diamante'), hucha: V('hucha'), hueso: V('hueso'), globo: V('globo'), ladrona: V('ladrona'), papa: V('papa'), cria: V('cria'), rey: V('rey'),
   abiertas: (e) => e.abiertas || 0, piezas: cuantasTengo, legend: (e) => COLECCION.filter((id) => e.cosas?.[id] && TESOROS[id].r === 3).length, tope: (e) => COLECCION.filter((id) => e.cosas?.[id] >= TOPE).length, gato: (e) => (e.arbol?.gato ? e.gato?.nivel || 1 : 0), galas: (e) => DEL_GATO.filter((k) => e.gato?.[k] && !['callejero', 'ambar', 'hierro'].includes(e.gato[k])).length,
   rotos: (e) => e.rotos || 0, confesiones: (e) => Object.keys(e.confes || {}).length, sobres: (e) => C('rango4')(e) + C('rango5')(e), obras: C('rango5'), gatazos: C('gatazos'), trampillas: C('trampillas'), cosquillas: C('cosquillas'), compas: C('compas'), quesos: C('quesos'), fusibles: C('fusibles'), jefesC: (e) => JEFES.filter((k) => e.interrogadas?.[k]).length,
-  tramoyas: C('tramoyas'), escenarios: C('escenarios'), mayorTram: C('mayorTram'), mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), forjas: C('forjas'), sacudidas: C('sacudidas'), lanzadas: C('lanzadas'), tragadas: C('tragadas'), agujas: C('agujas'), barridos: C('barridos'), chorizos: C('chorizos'), cabezas: C('cabezas'), palomitas: C('palomitas'), pared: C('pared'), cristal: C('cristal'), botes: C('botes'), mejorBote: C('mejorBote'), racha: (e) => e.diario?.racha || 0,
+  tramoyas: C('tramoyas'), escenarios: C('escenarios'), mayorTram: C('mayorTram'), mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), estropeados: C('estropeados'), devueltas: C('devueltas'), pelucas: C('pelucas'), forjas: C('forjas'), sacudidas: C('sacudidas'), lanzadas: C('lanzadas'), tragadas: C('tragadas'), agujas: C('agujas'), barridos: C('barridos'), chorizos: C('chorizos'), cabezas: C('cabezas'), palomitas: C('palomitas'), pared: C('pared'), cristal: C('cristal'), botes: C('botes'), mejorBote: C('mejorBote'), racha: (e) => e.diario?.racha || 0,
 };
 const TEXTO = `
 m1 | madera | 100 | muertes | First Blood | Primera sangre | Kill # rats | Mata # ratas
@@ -30,9 +30,14 @@ s3 | hierro | 10 | sector | Halfway Up | A media altura | Clean # sectors | Limp
 s4 | oro | 16 | sector | Top of the World | En la cima del mundo | Clean a whole Spire | Limpia una Aguja entera
 s5 | oro | 32 | sector | Only 9,997 to Go | Solo quedan 9.997 | Clean two Spires | Limpia dos Agujas
 j1 | hierro | 1 | jefes | Regicide, More or Less | Regicidio, más o menos | Defeat a boss | Derrota a un jefe
-j2 | oro | 6 | jefesD | Royal Flush | Escalera real | Defeat the six different bosses | Derrota a los seis jefes distintos
+j2 | oro | 6 | jefesD | Royal Flush | Escalera real | Defeat # different bosses | Derrota a # jefes distintos
 j3 | oro | 25 | jefes | Headhunter | Cazador de cabezas | Defeat # bosses | Derrota a # jefes
 j4 | hierro | 10 | escudos | Shield? What Shield? | ¿Qué escudo? | Break # boss shields | Rompe # escudos de jefe
+j5 | maldita | 16 | jefesD | The Whole Court | La corte al completo | Defeat all # bosses, one per district | Derrota a los # jefes, uno por distrito
+j6 | hierro | 10 | estropeados | Party Pooper | Aguafiestas | Spoil # tricks before a boss gets away with them | Estropéales # trucos a los jefes antes de que les salgan bien
+j7 | oro | 100 | estropeados | Not Today | Hoy no | Spoil # tricks before a boss gets away with them | Estropéales # trucos a los jefes antes de que les salgan bien
+j8 | hierro | 30 | devueltas | Return to Sender | Devolver al remitente | Send # cannonballs back to Captain Bilge | Devuélvele # balas de cañón a la Capitana Sentina
+j9 | hierro | 20 | pelucas | Wig Snatcher | Cazapelucas | Knock # wigs off the Marchioness | Quítale # pelucas a la Marquesa
 r1 | madera | 5 | raras | Collector's Eye | Ojo de coleccionista | Discover # kinds of special rat | Descubre # tipos de rata especial
 r2 | hierro | 14 | raras | Ratologist | Ratólogo | Discover # kinds of special rat | Descubre # tipos de rata especial
 r3 | oro | 23 | raras | Complete Bestiary | Bestiario completo | Discover every kind of special rat | Descubre todos los tipos de rata especial
@@ -93,7 +98,8 @@ p4 | hierro | 10 | confesiones | Juicy Gossip | Cotilleo jugoso | Hear # differe
 p5 | maldita | 30 | confesiones | Everybody Sings | Aquí canta todo el mundo | Hear all # confessions | Oye las # confesiones
 p6 | hierro | 1 | sobres | Artist at Work | Artista trabajando | Finish an interrogation with an S | Termina un interrogatorio con una S
 p7 | oro | 5 | obras | Masterpiece | Obra maestra | Finish # interrogations with an SS | Termina # interrogatorios con una SS
-p8 | oro | 6 | jefesC | The Whole Gang | Toda la banda | Make the six different bosses talk | Haz hablar a los seis jefes distintos
+p8 | oro | 6 | jefesC | The Whole Gang | Toda la banda | Make # different bosses talk | Haz hablar a # jefes distintos
+p15 | maldita | 16 | jefesC | They All Sang | Cantaron todos | Make all # bosses talk | Haz hablar a los # jefes
 p9 | madera | 10 | gatazos | Bad Cat | El gato malo | Send the cat in # times | Haz pasar al gato # veces
 p10 | hierro | 40 | trampillas | Mind the Gap | Cuidado con el escalón | Open the trapdoor # times | Abre la trampilla # veces
 p11 | hierro | 150 | cosquillas | Tickle Monster | Monstruo de las cosquillas | Burst # ticklish spots | Revienta # puntos de cosquillas

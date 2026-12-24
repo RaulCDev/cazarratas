@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { EVENTOS } from './eventos.js';
 import { CAJA } from './tesoros.js';
-import { num } from './logica.js';
+import { num, tallaJ } from './logica.js';
 import { T } from './idioma.js';
 import { compas, suena } from './sonido.js';
 
@@ -42,7 +42,7 @@ export class Espectaculo { // `m`: the drawing tools of the arena
   confeti(x, y, z, n, v = 7, l = CONFETI) { y += this.campo.altura(x, z); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = Math.random() * v; this.part.suelta(x, y, z, Math.cos(a) * s, al(1, v * 1.3), Math.sin(a) * s * 0.8, al(0.13, 0.3) * this.g, l[i % l.length], al(1, 2.2), 6); } }
 
   paso(t, dt) {
-    const c = this.campo, q = c.suceso; if (q) this.de = q.k; this.k = Math.max(0, Math.min(1, this.k + (q ? dt * 2.4 : -dt * 1.6))); const L = LOOK[this.de], k = this.k * L[2]; this.g = c.E ** 0.35; this.tr = 1 + (c.E - 1) * 0.14; this.trJ = 1 + (c.E - 1) * 0.45;
+    const c = this.campo, q = c.suceso; if (q) this.de = q.k; this.k = Math.max(0, Math.min(1, this.k + (q ? dt * 2.4 : -dt * 1.6))); const L = LOOK[this.de], k = this.k * L[2]; this.g = c.E ** 0.35; this.tr = 1 + (c.E - 1) * 0.14; this.trJ = tallaJ(c.E);
     const b = this.base, luz = this.c2.set(L[1]); this.sol.color.copy(b.sol).lerp(luz, k * 0.8); this.sol.intensity = b.iSol * (1 + (L[3] - 1) * this.k); this.cielo.color.copy(b.cielo).lerp(luz, k * 0.7); for (const s of this.hojas3) s.u.uLuz.value.copy(b.luz).lerp(luz, k * 0.45);
     this.maza += ((q && c.mod.radio ? 2.5 : 1) - this.maza) * Math.min(1, dt * 10); if (q && c.ojos !== false) CLIMA[q.k](this, q, t, dt); if (this.resumen && (this.resumen.t -= dt) <= 0) this.resumen = null;
   }

@@ -14,6 +14,20 @@ const MUCHO = { brazo: 10, ancho: 5, hierro: 6, mano: 3, certero: 3, gato: 6, ga
 const avanzada = (H, s = 3) => H.E(([a, s]) => { const { e, campo } = cazarratas; e.oro = 3e9; e.sellos = 12; Object.assign(e.arbol, a); e.sector = s; e.quedan = 1e7; campo.refresca(); campo.empieza(); cazarratas.monta(); }, [MUCHO, s]);
 const enPantalla = (H, x, y, z) => H.E((q) => cazarratas.donde(...q), [x, y, z]);
 
+// the trick of each new boss, answered with the mouse the way a person would: [its trick, where to click, when it counts as answered, what that means]
+const DUELOS = {
+  posadera: ["J.m === 'trago'", 'jefe()', "cu('estropeados') > 0", 'spills the drink of the Landlady'], buzo: ["J.m === 'hondo'", 'jefe()', "cu('estropeados') > 0", 'brings the Diver up by hitting the bubbles'], alquimista: ["J.m === 'sorbe'", 'jefe()', "cu('estropeados') > 0", 'breaks the flask of the Alchemist'],
+  capitana: ['J.balas.length', '(() => { const q = J.balas.find((q) => !q.v && q.t > q.dur - 0.75); return q && donde(q.x, 0.1, q.z); })()', "cu('devueltas') > 2", 'sends three cannonballs back to Captain Bilge'], coloso: ['J.craneo', 'J.craneo && donde(J.craneo.x, 0.6, J.craneo.z)', 'J.craneo?.n > 1', 'plays ball with the skull of the Giant'],
+  marquesa: ['J.esc > 0', 'jefe()', "cu('pelucas') > 0", 'takes a wig off the Marchioness'], quesona: ["J.m === 'rueda'", 'jefe()', 'J.n > 1', 'sends the Big Cheese somewhere else'], relojera: ["J.m === 'parado'", 'jefe()', 'J.saco > 0.01', 'the blows wait while the clock is stopped'], bibliotecaria: ["J.m === 'silencio'", 'jefe()', 'c.hp[c.jefe] < __hp', 'the mallet is heard in the silence'],
+  fantasma: ["J.m === 'telon'", "J.copias.length > 3 ? donde(c.x[J.copias[0]], c.y[J.copias[0]] + 1.1, c.z[J.copias[0]]) : jefe()", "cu('estropeados') > 0 && J.copias.length === 0", 'tells the real Understudy from her copies'],
+};
+async function duelos({ p, ok, E, T, foto, hasta }, l) {
+  await avanzada({ E }); await E(() => { window.__d = (k) => { const { campo: c, donde, e } = cazarratas, J = c.jf, cu = (q) => (e.cuenta?.[q] || 0) - (window.__c?.[q] || 0), jefe = () => donde(c.x[c.jefe], c.y[c.jefe] + 1.1, c.z[c.jefe]); return c.jefe >= 0 && J ? eval(k) : null; }; });
+  for (const k of l) {
+    const [si, sitio, ya, dice] = DUELOS[k]; await E((k) => { const { e, campo, monta } = cazarratas; e.sector = 3; e.quedan = 1e30; campo.refresca(); campo.empieza(); monta(); campo.D.jefe = k; campo.D.vidaJefe = 1e7; e.quedan = 0; }, k); await hasta(() => cazarratas.campo.jefe >= 0, null, 5000); await hasta(() => cazarratas.duelo.carta, null, 3000); await T(500); await foto(`duelo-${k}`); await hasta(() => !cazarratas.duelo.carta && cazarratas.campo.t[cazarratas.campo.jefe] > 1.5, null, 6000);
+    await E(() => { const c = cazarratas.campo; c.jf.cd = 0; window.__c = { ...cazarratas.e.cuenta }; }); const viene = await hasta((q) => __d(q), si, 4000); await E(() => { const c = cazarratas.campo; window.__hp = c.hp[c.jefe]; }); let bien = false; for (let n = 0; n < 130 && !(bien = !!(await E((q) => __d(q), ya))); n++) { const q = await E((q) => __d(q), sitio); if (q) await p.mouse.click(...q); else await T(12); } await T(60); await foto(`duelo-${k}-2`); ok(viene && bien, dice);
+  }
+}
 const PARTES = {
   async caza(H) {
     const { p, ok, E, T, foto } = H, apunta = () => E(() => { const { campo: c, donde } = cazarratas; for (let i = 0; i < 4600; i++) if (c.est[i] === 1) { const [x, y] = donde(c.x[i], 0.3, c.z[i]); if (Math.abs(x - 800) < 560 && y > 400 && y < 740) return [x, y]; } });
@@ -61,6 +75,8 @@ const PARTES = {
     const { p, ok, E, T, foto, hasta } = H; await avanzada(H); await E(() => { cazarratas.e.quedan = 0; }); ok(await hasta(() => cazarratas.campo.jefe >= 0, null, 4000), 'the boss appears'); await T(1500); await foto('jefe'); const sel = await E(() => cazarratas.e.sellos);
     const f = await E(() => { const c = cazarratas.campo, i = c.jefe; c.dana(i, 1e99); return c.hp[i] / c.hpM[i]; }); ok(f > 0.9, 'no single blow takes it down'); await E(() => { const c = cazarratas.campo; for (let k = 0; k < 60 && c.jefe >= 0; k++) { c.jf.esc = 0; c.jf.bolsa = 1; c.dana(c.jefe, 1e99); } }); await T(600); await foto('limpio'); ok(await E((s) => cazarratas.e.sellos > s, sel), 'and pays seals'); await p.click('#bsig'); await T(500); ok(await E(() => cazarratas.e.sector === 4 && !document.getElementById('mapa').hidden), 'next sector and map'); await foto('mapa2'); await p.click('#mcerrar');
   },
+  async duelos1(H) { await duelos(H, ['posadera', 'buzo', 'capitana', 'fantasma', 'relojera']); },
+  async duelos2(H) { await duelos(H, ['alquimista', 'coloso', 'marquesa', 'quesona', 'bibliotecaria']); },
   async eventos(H) {
     const { p, ok, E, T, foto, hasta } = H, ve = (id) => E((id) => { const o = document.getElementById(id); return !o.hidden && o.offsetHeight > 0; }, id); await avanzada(H, 2); await T(500); await E(() => { cazarratas.e.tEvento = 0.1; cazarratas.campo.activo = 9; }); ok(await hasta(() => !!cazarratas.campo.suceso, null, 3000), 'an event starts by itself while you hunt'); await T(300); ok(await ve('evento') && await E(() => document.getElementById('enombre').textContent.length > 3), 'and there is a sign with its name'); await foto('evento');
     await p.keyboard.press('a'); await T(150); const t = await E(() => cazarratas.campo.suceso.t); await T(500); ok(await E((t) => cazarratas.campo.suceso.t === t && cazarratas.campo.mod.paga === 1, t), 'it waits while you look at the tree'); await p.keyboard.press('a'); await E(() => { cazarratas.campo.suceso.t = 999; }); ok(await hasta(() => !cazarratas.campo.suceso, null, 2000) && await ve('evento'), 'when it ends the sign says what you got'); await T(350); await foto('evento-fin'); ok(await hasta(() => document.getElementById('evento').hidden, null, 6000), 'and goes away');

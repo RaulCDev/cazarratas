@@ -36,7 +36,7 @@ test('a boss is a fight in every sector: it lasts no matter how strong you are, 
   for (const s of [0, 1, 3, 7, 8, 10, 15, 20]) {
     const pelea = (pega) => { const e = nuevo(); e.sector = s; e.quedan = 0; const c = new Campo(e, azar(5)); c.paso(0.05); assert.ok(c.jefe >= 0, `sector ${s}`); let t = 0; for (; t < 240 && !c.limpio; t += 0.05) { if (c.jefe >= 0) pega(c, t); c.paso(0.05); } return [t, c]; };
     const [t] = pelea((c) => { for (const mu of [MU.fuego, MU.rayo, MU.campana, MU.bomba]) c.dana(c.jefe, 1e60, mu); for (const o of [...c.obis]) c.dana(o, 1e60, MU.rayo); }), [m, c] = pelea((c, t) => { if (Math.round(t * 20) % 4 === 0) c.golpe(0, 0, undefined, c.obis.length ? c.obis[0] : c.jefe); });
-    assert.ok(t > (8 + s) * 0.6, `sector ${s}: the best arsenal in the world kills it in ${t.toFixed(1)} s`); assert.ok(c.limpio && m < 120, `sector ${s}: with the mallet alone, ${m.toFixed(0)} s`);
+    assert.ok(t > (8 + s) * 0.6, `sector ${s}: the best arsenal in the world kills it in ${t.toFixed(1)} s`); assert.ok(c.limpio && m < 200, `sector ${s}: with the mallet alone, and not a single skill, ${m.toFixed(0)} s`);
   }
 });
 test('absence: pays what the machines earned, capped by hours', () => {

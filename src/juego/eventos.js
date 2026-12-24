@@ -1,7 +1,7 @@
 // Random events. Every couple of minutes of hunting something happens for a few seconds, and it is always good news.
 // No drawing here: the arena reads `mod` (what changes while it lasts) and `marca` (rats that belong to the event).
 import { MU } from './campo.js';
-import { TIPOS } from './logica.js';
+import { TIPOS, tallaJ } from './logica.js';
 import { T } from './idioma.js';
 
 // marca: 1 counts for the event. 2 hangs from a rope. 3 runs straight across (the sign of `lad` says which way). 4 jumps out of the ground and digs back in
@@ -24,7 +24,7 @@ export const EVENTOS = {
   gigante: { n: T('Giant Mallet', 'Mazo gigante'), d: T('Hold the button and make the ground shake!', '¡Mantén pulsado y haz temblar el suelo!'), c: '#ff9040', ico: 'mazo', desde: 0, peso: 3, dur: 12, mod: { mazo: 4, radio: 3.2, cad: 6 } },
   pinata: {
     n: T('Piñata Rat', 'Rata piñata'), d: T('Hit it until it bursts!', '¡Dale hasta que reviente!'), c: '#ff70b0', ico: 'lazo', desde: 0, peso: 2.5, dur: 18, cuenta: true,
-    inicia(c, q) { const i = q.i = c.nace(tipo('pinata'), true); if (i < 0) { q.hecho = true; return; } c.marca[i] = 2; c.hp[i] = c.hpM[i] = q.total = Math.round(30 + 5 * c.S.auto); c.x[i] = 0; c.z[i] = medio(c) + 1; c.a[i] = 0; c.y[i] = 14; c.tam[i] = (1 + (c.E - 1) * 0.45) / (1 + (c.E - 1) * 0.14); q.tira = 0; }, // drawn as big as a boss
+    inicia(c, q) { const i = q.i = c.nace(tipo('pinata'), true); if (i < 0) { q.hecho = true; return; } c.marca[i] = 2; c.hp[i] = c.hpM[i] = q.total = Math.round(30 + 5 * c.S.auto); c.x[i] = 0; c.z[i] = medio(c) + 1; c.a[i] = 0; c.y[i] = 14; c.tam[i] = tallaJ(c.E) / (1 + (c.E - 1) * 0.14); q.tira = 0; }, // drawn as big as a boss
     paso(c, q, dt) { const i = q.i; if (c.est[i] !== 1 || c.marca[i] !== 2) return; const n = Math.round(c.hpM[i] - c.hp[i]); if (n > q.n) { q.n = n; q.tira = 1; } q.tira = Math.max(0, q.tira - dt * 2.6); const baja = Math.min(1, q.t * 1.5), sube = Math.max(0, q.t - q.dur + 0.7) / 0.7; c.y[i] = c.altura(0, c.z[i]) + 1.15 * crece(c) + 13 * ((1 - baja) ** 2 + sube ** 2) + Math.abs(Math.sin(q.tira * 9)) * q.tira * 0.5; const va = Math.sin(q.t * 2.3) * 0.13; c.gi[i] = va + Math.sin(q.t * 34) * 0.3 * q.tira; c.x[i] = va * 5 * crece(c); },
     fin(c, q) { if (c.est[q.i] === 1 && c.marca[q.i] === 2) c.quita(q.i); },
     cae(c, q, x, z) { q.n = q.total; q.hecho = true; q.caja = c.R() < 0.2 ? 'oro' : 'hierro'; c.emite('pinataRota', x, z, { oro: cobra(c, bote(c, 18)) }); for (let k = 0; k < 5; k++) c.brota(tipo('lazo'), x, z, 8, 6 + c.R() * 4); },

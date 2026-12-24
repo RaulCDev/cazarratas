@@ -1,6 +1,7 @@
 // Set pieces: every district hides one giant trap of its own. It charges while you hunt and, when you pull the lever, it sweeps the arena.
 // Only rules here: what they look like is in tramas.js.
 import { MU } from './campo.js';
+import { castiga } from './jefes.js';
 import { TIPOS } from './logica.js';
 import { T } from './idioma.js';
 
@@ -11,7 +12,7 @@ export const VUELCO = 0.4; // how far the ship heels over, in radians
 // ---- one rat falls. Bosses, piñatas and diamonds only feel each set piece once ----
 function hiere(c, i) {
   const J = c.jf; if (J?.esc > 0) { for (let n = Math.ceil(J.escM / 2); n > 0 && J.esc > 0; n--) c.dana(i, 1, 0); return; } // half of the shield
-  const d = c.hpM[i] * c.S.jefeTram * (J?.roto > 0 ? 2 : 1); c.hp[i] -= d; c.flash[i] = 0.12; c.her[i] = 1.6; c.emite('toque', c.x[i], c.z[i], { y: c.y[i], i, d, crit: true, oro: 0, f: Math.max(0, c.hp[i] / c.hpM[i]) }); if (c.hp[i] <= 0) c.mata(i, 0);
+  castiga(c, i, Math.min(0.4, c.S.jefeTram * (J?.roto > 0 ? 2 : 1)));
 }
 function tumba(c, q, i, mu) {
   if (c.est[i] !== 1 || c.inv[i] > 0) return false; const k = c.tipo[i];

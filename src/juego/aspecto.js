@@ -1,8 +1,9 @@
 // What each kind of rat looks like: colours, fur pattern, proportions and accessories. The models are in motor/fauna.js.
-import { esqueleto, gelatina, nudo, rata } from '../motor/fauna.js';
+import { COSAS, esqueleto, gelatina, nudo, rata } from '../motor/fauna.js';
+import { GALAS, balaC, calavera, coloso, peluca, rueda, tomo } from '../motor/galas.js';
 import { metal, tono } from '../motor/tono.js';
 
-const PIEL = 0xe89a94;
+Object.assign(COSAS, GALAS); const PIEL = 0xe89a94;
 export const ASPECTO = {
   // the horde
   comun: { lomo: 0x8a6846, vientre: 0xcdb48e, piel: PIEL },
@@ -44,8 +45,23 @@ export const JEFES = { // in a bigger cell
   abadesa: { lomo: 0x7c9440, vientre: 0xc8d878, piel: 0xb0b860, gordo: 1.2, pelo: 0.34, pesada: true, a: ['abadesa'] },
   verdugo: { lomo: 0x54404c, vientre: 0x8c7078, piel: 0xb07c84, gordo: 1.25, pesada: true, a: ['verdugo'] },
   nudo: { modelo: nudo, lomo: 0x8a4a34, vientre: 0xd8a078, piel: PIEL, ceja: true },
+  posadera: { lomo: 0xc48c5c, vientre: 0xf4d4ac, piel: PIEL, gordo: 1.3, ceja: true, pesada: true, a: ['posadera'] },
+  quesona: { lomo: 0xa89484, vientre: 0xe0d0bc, piel: PIEL, gordo: 1.06, cabeza: 1.3, oreja: 1.1, ceja: true, pesada: true, a: ['quesona'] },
+  buzo: { lomo: 0xd4b070, vientre: 0xb89458, piel: 0x5c5468, gordo: 1.24, pelo: 0.06, pesada: true, a: ['buzo'] },
+  bibliotecaria: { lomo: 0xa898b0, vientre: 0xe8dce4, piel: PIEL, gordo: 1.2, oreja: 0.78, ceja: true, pesada: true, a: ['bibliotecaria'] },
+  coloso: { modelo: coloso },
+  capitana: { lomo: 0x9a6c44, vientre: 0xe0bc90, piel: PIEL, gordo: 1.3, ceja: true, pesada: true, a: ['capitana'] },
+  alquimista: { lomo: 0xb8a48c, vientre: 0xf0e0c8, piel: 0xf0c840, gordo: 1.16, oreja: 0.8, pesada: true, a: ['alquimista'] },
+  marquesa: { lomo: 0xf4dcd8, vientre: 0xfff4f0, piel: 0xffb4b4, gordo: 1.24, pelo: 0.08, pestana: true, pesada: true, a: ['marquesa'] },
+  relojera: { lomo: 0x948a98, vientre: 0xd8d0d4, piel: PIEL, gordo: 1.18, oreja: 0.85, ceja: true, pesada: true, a: ['relojera'] },
+  fantasma: { lomo: 0x54486a, vientre: 0x8c7ca0, piel: 0xc89aa8, gordo: 1.22, pesada: true, a: ['fantasma'] },
   pinata: { lomo: 0xff4f9a, vientre: 0xff80b8, piel: 0x38c0f0, ojo: 0x201028, gordo: 1.3, pelo: 0, pata: 0.85, pestana: true, nariz: 0xffe040, a: ['flecos'] }, // not a boss, but it needs the big cell
 };
+// the same ones in the middle of a trick, and the things that fly across the arena. After the bosses: their row in the sheet is the number of their kind
+const pose = (k, d) => ({ ...JEFES[k], ...d }); Object.assign(JEFES, {
+  posadera_bebe: pose('posadera', { pose: 'bebe', alza: 0.42 }), quesona_rueda: { modelo: rueda }, bibliotecaria_calla: pose('bibliotecaria', { pose: 'calla' }), coloso_roto: { modelo: coloso, sinCabeza: true }, alquimista_bebe: pose('alquimista', { pose: 'bebe', alza: 0.42 }),
+  marquesa_3: pose('marquesa', { pelucas: 3 }), marquesa_2: pose('marquesa', { pelucas: 2 }), marquesa_1: pose('marquesa', { pelucas: 1 }), marquesa_0: pose('marquesa', { pelucas: 0 }), calavera: { modelo: calavera }, bala: { modelo: balaC }, tomo: { modelo: tomo }, peluca: { modelo: peluca },
+});
 export function crea(d) {
   if (d.modelo) return d.modelo(d); const q = { ...d }; if (d.metal) { q.cuerpoM = metal(d.lomo, { vientre: d.vientre, corte: 0.12 }); q.pielM = metal(d.piel); } if (typeof d.orejaM === 'number') q.orejaM = tono(d.orejaM); return rata(q);
 }

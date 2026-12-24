@@ -39,7 +39,7 @@ export function flota(txt, x, y, z, est = 'oro', k = 2, dura = 0.9, vibra = 0) {
   if (flot.length > 26) flot.shift(); const v = (Math.random() - 0.5) * 2; k = fija(k); flot.push({ txt, x, y, z, est, k, dura, vibra, t: 0, n: 1, y0: 0, w: ancho(txt, est, k), h: 19 * k * ESC, oy: 0, vx: v * 34, vy: -(118 + Math.random() * 36) }); }
 export const nFlot = () => flot.length, limpiaFlot = () => { flot.length = 0; vuelan.length = 0; };
 export function pintaFlot(g, dt, donde) { // donde(x, y, z) => [x, y] on screen
-  for (let i = flot.length - 1; i >= 0; i--) { const f = flot[i]; if ((f.t += dt) > f.dura) { flot.splice(i, 1); continue; } const [X, Y] = donde(f.x, f.y, f.z), t = f.t; f.X = X + f.vx * t; f.Y = Y + f.vy * t * (1 - 0.42 * Math.min(1, t)) + Math.max(-90, f.y0); }
+  for (let i = flot.length - 1; i >= 0; i--) { const f = flot[i]; if ((f.t += dt) > f.dura) { flot.splice(i, 1); continue; } const [X, Y] = donde(f.x, f.y, f.z), t = f.t; f.X = Math.max(f.w / 2 + 5, Math.min(innerWidth - f.w / 2 - 5, X + f.vx * t)); f.Y = Y + f.vy * t * (1 - 0.42 * Math.min(1, t)) + Math.max(-90, f.y0); }
   const puestos = []; for (let i = flot.length - 1; i >= 0; i--) { const f = flot[i]; let y = f.Y, sube = 1; for (let v = 0; sube && v < 12; v++) { sube = 0; for (const p of puestos) if (Math.abs(p.X - f.X) < (p.w + f.w) / 2 && Math.abs(p.y - y) < (p.h + f.h) / 2 - 1) { y = p.y - (p.h + f.h) / 2; sube = 1; } } f.oy += (y - f.Y - f.oy) * Math.min(1, dt * 16); puestos.push({ X: f.X, y, w: f.w, h: f.h }); }
   for (const f of flot) {
     const t = f.t, q = 1 - t / f.dura, s = t < 0.07 ? 0.5 + t / 0.07 * 0.95 : t < 0.18 ? 1.45 - (t - 0.07) / 0.11 * 0.45 : q < 0.25 ? 0.55 + q * 1.8 : 1, b = f.vibra && t < 0.4 ? f.vibra * (1 - t / 0.4) : 0;

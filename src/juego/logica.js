@@ -9,20 +9,20 @@ export { ARBOL, GRUPOS, RAMAS, calc };
 
 export const SECTORES = [
   { nombre: 'Haystead, Outer Slums', tema: 'extramuros', escena: 'muralla', horda: 'comun parda raton', jefe: 'nudo', nota: 'Shacks in the shadow of the wall. Your contract starts here.' },
-  { nombre: 'The Lame Rat Tavern', tema: 'taberna', escena: 'taberna', horda: 'comun parda tinosa', jefe: 'carnicera', nota: 'The patrons fled. The beer is still here, and so are the rats.' },
-  { nombre: 'Royal Cheese Cellars', tema: 'quesos', escena: 'queseria', horda: 'raton comun manchada', jefe: 'nudo', nota: 'Forty thousand wheels of cheese. Every one of them has a tenant.' },
+  { nombre: 'The Lame Rat Tavern', tema: 'taberna', escena: 'taberna', horda: 'comun parda tinosa', jefe: 'posadera', nota: 'The patrons fled. The beer is still here, and so are the rats.' },
+  { nombre: 'Royal Cheese Cellars', tema: 'quesos', escena: 'queseria', horda: 'raton comun manchada', jefe: 'quesona', nota: 'Forty thousand wheels of cheese. Every one of them has a tenant.' },
   { nombre: 'The Great Foundry', tema: 'fundicion', escena: 'forja', horda: 'negra parda tinosa', jefe: 'caldera', nota: 'The rats here sleep beside the furnaces.' },
   { nombre: 'The Shambles', tema: 'matadero', escena: 'matadero', horda: 'parda tinosa comun', jefe: 'carnicera', nota: 'Nobody asks what goes into the sausages.' },
-  { nombre: 'Black Cisterns', tema: 'cisternas', escena: 'cloaca', horda: 'negra tinosa comun', jefe: 'nudo', nota: 'The water the city drinks. Best not to think about it.' },
-  { nombre: 'Archive of the Scribes', tema: 'archivo', escena: 'biblioteca', horda: 'raton comun manchada', jefe: 'abadesa', nota: 'A thousand years of gnawed paper.' },
+  { nombre: 'Black Cisterns', tema: 'cisternas', escena: 'cloaca', horda: 'negra tinosa comun', jefe: 'buzo', nota: 'The water the city drinks. Best not to think about it.' },
+  { nombre: 'Archive of the Scribes', tema: 'archivo', escena: 'biblioteca', horda: 'raton comun manchada', jefe: 'bibliotecaria', nota: 'A thousand years of gnawed paper.' },
   { nombre: 'The Forgotten Gaol', tema: 'carcel', escena: 'carcel', horda: 'negra tinosa parda', jefe: 'verdugo', nota: 'The gaolers left with the keys. The rats never needed any.' },
   { nombre: 'Cathedral of the Holy Broom', tema: 'catedral', escena: 'nave', horda: 'negra comun manchada', jefe: 'abadesa', nota: 'The bells have been silent for a century: there are nests inside.' },
-  { nombre: 'Ossuary of the Nameless', tema: 'osario', escena: 'osario', horda: 'negra tinosa manchada', jefe: 'nudo', nota: 'Eleven million skulls. In some of them, something still moves.' },
-  { nombre: 'Deck of The Stowaway', tema: 'puerto', escena: 'cubierta', horda: 'parda negra raton', jefe: 'carnicera', nota: 'A cargo airship in mid-flight. Every hold you open brings another plague.' },
-  { nombre: 'The Alchemists\' Laboratory', tema: 'laboratorio', escena: 'laboratorio', horda: 'raton manchada tinosa', jefe: 'caldera', nota: 'They were looking for a cure for rats. They found something else.' },
-  { nombre: 'High Gardens', tema: 'jardines', escena: 'jardin', horda: 'manchada raton parda', jefe: 'nudo', nota: 'The nobles pay well not to see them.' },
-  { nombre: 'The Heart of the Clock', tema: 'relojeria', escena: 'relojeria', horda: 'comun negra raton', jefe: 'caldera', nota: 'The whole Spire runs on this clock. It has been five to midnight for ninety years.' },
-  { nombre: 'The Grand Opera', tema: 'opera', escena: 'opera', horda: 'manchada negra parda', jefe: 'abadesa', nota: 'Sold out tonight. The audience has tails.' },
+  { nombre: 'Ossuary of the Nameless', tema: 'osario', escena: 'osario', horda: 'negra tinosa manchada', jefe: 'coloso', nota: 'Eleven million skulls. In some of them, something still moves.' },
+  { nombre: 'Deck of The Stowaway', tema: 'puerto', escena: 'cubierta', horda: 'parda negra raton', jefe: 'capitana', nota: 'A cargo airship in mid-flight. Every hold you open brings another plague.' },
+  { nombre: 'The Alchemists\' Laboratory', tema: 'laboratorio', escena: 'laboratorio', horda: 'raton manchada tinosa', jefe: 'alquimista', nota: 'They were looking for a cure for rats. They found something else.' },
+  { nombre: 'High Gardens', tema: 'jardines', escena: 'jardin', horda: 'manchada raton parda', jefe: 'marquesa', nota: 'The nobles pay well not to see them.' },
+  { nombre: 'The Heart of the Clock', tema: 'relojeria', escena: 'relojeria', horda: 'comun negra raton', jefe: 'relojera', nota: 'The whole Spire runs on this clock. It has been five to midnight for ninety years.' },
+  { nombre: 'The Grand Opera', tema: 'opera', escena: 'opera', horda: 'manchada negra parda', jefe: 'fantasma', nota: 'Sold out tonight. The audience has tails.' },
   { nombre: 'The King\'s Banquet Hall', tema: 'banquete', escena: 'banquete', horda: 'manchada comun negra', jefe: 'rey', nota: 'The top of the Spire. The Rat King is at dinner, and you were not invited.' },
 ];
 // on even Spires, two sectors change scene
@@ -40,7 +40,7 @@ export function sector(i) {
   const k = Math.min(i, POR_AGUJA - 1), n = i - k, s = lugar(i), camada = CAMADA[k] * 2 ** n;
   const cuota = Math.round(sigue(CUOTA, i, 1.08));
   return {
-    i, escena: 'plaza', ...s, horda: (s.horda || 'comun parda negra').split(' ').map((q) => TIPOS.indexOf(q)), aguja: Math.floor(i / POR_AGUJA) + 1, hp: sigue(HP, i, 8), camada, tarifa: TARIFA[k] * 1.1 ** n,
+    i, escena: 'plaza', ...s, horda: (s.horda || 'comun parda negra').split(' ').map((q) => TIPOS.indexOf(q)), aguja: Math.floor(i / POR_AGUJA) + 1, hp: sigue(HP, i, 4), camada, tarifa: TARIFA[k] * 1.1 ** n,
     cuota, total: cuota * camada, campo: Math.min(3000, CAMPO[k] + 60 * n), vidaJefe: JEFE[Math.min(i, JEFE.length - 1)],
   };
 }
@@ -81,15 +81,26 @@ export const RATAS = {
   diva: { nombre: 'Diva Rat', pago: 45, hp: 9, peso: 1.6, desde: 14, vel: 0.6, tam: 1.12, texto: 'Star of the Grand Opera. When she sings, all the rats around stop to listen. When she falls, the audience throws coins.' },
   papa: { nombre: 'Santa Rat', pago: 60, hp: 10, peso: 1, desde: 0, vel: 1.2, fiesta: true, texto: 'Only seen around Christmas. Carries a sack of stolen presents, and drops one.' },
   rey: { nombre: 'Rat King', pago: 150, hp: 1, jefe: true, tam: 2.6, texto: 'Crown, cape and a very bad temper. Calls the royal guard and hides behind his shield. Drops Guild Seals.' },
-  carnicera: { nombre: 'The Butcher', pago: 150, hp: 1, jefe: true, tam: 2.6, texto: 'Charges across the arena and tramples her own. Whatever she tramples, you get paid for.' },
+  carnicera: { nombre: 'The Butcher', pago: 150, hp: 1, jefe: true, tam: 2.6, texto: 'Charges across the arena and tramples her own. Whatever she tramples, you get paid for. Then she hits the wall and sees stars: hit her while she counts them.' },
   caldera: { nombre: 'The Boiler', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Hides behind a steam shield. Break it with quick blows and it blows up on everyone around.' },
-  abadesa: { nombre: 'The Plague Abbess', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Summons her bishops. While one of them lives, she barely feels a thing.' },
-  verdugo: { nombre: 'The Executioner', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Leaps across the arena and crushes whatever is under him. He is not very careful about who.' },
-  nudo: { nombre: 'The Knot', pago: 150, hp: 1, jefe: true, tam: 2.6, texto: 'Many rats tied by the tail. Every blow throws a few into the air, and rats in the air pay double.' },
+  abadesa: { nombre: 'The Plague Abbess', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Summons her bishops. While one of them lives, she barely feels a thing. When the last one falls she loses her faith, and everything hurts twice as much.' },
+  verdugo: { nombre: 'The Executioner', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Leaps across the arena and crushes whatever is under him. He is not very careful about who. Then he has to pull his axe out of the floor, and he cannot watch his back.' },
+  nudo: { nombre: 'The Knot', pago: 150, hp: 1, jefe: true, tam: 2.6, texto: 'Many rats tied by the tail. Every blow throws a few into the air, and rats in the air pay double. Hit it hard enough and it comes loose for a moment.' },
+  posadera: { nombre: 'The Landlady', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Every now and then she stops for a drink. Hit her fast and it all goes over the floor, and she goes after it. Leave her in peace and she feels better, and burps.' },
+  quesona: { nombre: 'The Big Cheese', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Rolls all over the place, flattening her own. Hit her while she rolls and off she goes, straight at the next lot.' },
+  buzo: { nombre: 'The Diver', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Dives, and comes up on a jet of water right under his own. Follow the bubbles and hit them: he comes up early, half drowned.' },
+  bibliotecaria: { nombre: 'The Head Librarian', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'When she hushes, nobody moves and your machines do nothing to her. Your mallet has never known how to be quiet: it hurts her twice as much.' },
+  coloso: { nombre: 'The Charnel Giant', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Goes bowling with his own head. Without it he is wide open: keep hitting the skull and it will take longer to come back.' },
+  capitana: { nombre: 'Captain Bilge', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Shells her own deck. Hit a mark just before the ball lands and you send it back to her. Three of them and she is wide open.' },
+  alquimista: { nombre: 'The Alchemist', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Drinks whatever is at hand: she may grow, shrink, vanish or turn to gold. Break the flask before she drinks, and see what it does to the rest.' },
+  marquesa: { nombre: 'The Marchioness', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Hides under her wig. Knock it off and there is another wig underneath. And in every one of them there is somebody living.' },
+  relojera: { nombre: 'The Clockmaker', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Stops time. Keep hitting: when the clock starts again everything lands at once, and on her it lands twice as hard.' },
+  fantasma: { nombre: 'The Understudy', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Vanishes, and comes back among false copies of herself. Only the real one casts a shadow.' },
   pinata: { nombre: 'Piñata Rat', pago: 40, hp: 1, tam: 2.6, evento: true, texto: 'Somebody hung it up for the party. Every blow shakes out coins, and when it bursts there is a crate inside.' },
 };
 export const TIPOS = Object.keys(RATAS), COMUNES = 6; // types below COMUNES are the horde
 // Santa only comes from mid December to Epiphany
+export const tallaJ = (E) => 1.2 + (E - 1) * 0.6; // how big a boss is drawn: they grow with the arena much more than the rats do
 export const fiesta = (d = new Date()) => (d.getMonth() === 11 && d.getDate() >= 15) || (d.getMonth() === 0 && d.getDate() <= 6);
 
 if (IDIOMA === 'es') {

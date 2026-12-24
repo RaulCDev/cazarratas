@@ -5,7 +5,7 @@ import { T } from './idioma.js';
 
 export const UTILES = ['pluma', 'mazo', 'tenazas', 'rayos', 'queso'];
 // what each species cannot bear, and what it barely notices. You find out by trying; the book remembers
-const FLACO = { comun: 'pluma', parda: 'queso', negra: 'rayos', raton: 'tenazas', tinosa: 'pluma mazo', manchada: 'queso tenazas', lazo: 'tenazas queso', dorada: 'queso rayos', albina: 'rayos mazo', bomba: 'rayos pluma', peste: 'pluma rayos', ladrona: 'tenazas pluma', sargento: 'pluma mazo', hucha: 'mazo queso', clueca: 'queso mazo', cria: 'pluma tenazas', cofre: 'tenazas mazo', hueso: 'mazo pluma', globo: 'rayos tenazas', maga: 'tenazas rayos', moco: 'tenazas mazo', reloj: 'rayos queso', acero: 'rayos mazo', obispa: 'pluma queso', diamante: 'pluma mazo', minera: 'queso rayos', papa: 'queso pluma', presidiaria: 'queso rayos', mutante: 'pluma rayos', diva: 'mazo pluma', rey: 'pluma queso', carnicera: 'mazo queso', caldera: 'queso rayos', abadesa: 'pluma mazo', verdugo: 'rayos tenazas', nudo: 'tenazas rayos', pinata: 'mazo pluma' };
+const FLACO = { comun: 'pluma', parda: 'queso', negra: 'rayos', raton: 'tenazas', tinosa: 'pluma mazo', manchada: 'queso tenazas', lazo: 'tenazas queso', dorada: 'queso rayos', albina: 'rayos mazo', bomba: 'rayos pluma', peste: 'pluma rayos', ladrona: 'tenazas pluma', sargento: 'pluma mazo', hucha: 'mazo queso', clueca: 'queso mazo', cria: 'pluma tenazas', cofre: 'tenazas mazo', hueso: 'mazo pluma', globo: 'rayos tenazas', maga: 'tenazas rayos', moco: 'tenazas mazo', reloj: 'rayos queso', acero: 'rayos mazo', obispa: 'pluma queso', diamante: 'pluma mazo', minera: 'queso rayos', papa: 'queso pluma', presidiaria: 'queso rayos', mutante: 'pluma rayos', diva: 'mazo pluma', rey: 'pluma queso', carnicera: 'mazo queso', caldera: 'queso rayos', abadesa: 'pluma mazo', verdugo: 'rayos tenazas', nudo: 'tenazas rayos', posadera: 'pluma mazo', quesona: 'rayos queso', buzo: 'rayos pluma', bibliotecaria: 'mazo tenazas', coloso: 'mazo pluma', capitana: 'pluma tenazas', alquimista: 'queso rayos', marquesa: 'tenazas mazo', relojera: 'queso tenazas', fantasma: 'tenazas pluma', pinata: 'mazo pluma' };
 export const DEBIL = 2, DURO = 0.6;
 export function trato(t, k) { const [a, b] = (FLACO[t] || '').split(' '); return k === a ? DEBIL : k === b ? DURO : 1; }
 export const probado = (e, t, k) => !!((e.probado?.[t] || 0) & 1 << UTILES.indexOf(k));
@@ -48,6 +48,24 @@ export function cobra(e, S, p, rango, R = Math.random, base = 0) { // the prison
 }
 
 // ---- what they have to say before that ----
+export const PROPIO = { // what only that one would say
+  rey: [T('I had a chair like this one. Mine was gold.', 'Yo tenía una silla como esta. La mía era de oro.'), T('My guards will hear about this. The ones you left me.', 'Mi guardia se va a enterar. La que me has dejado.')],
+  carnicera: [T('You are holding that all wrong, darling.', 'Eso se coge por el otro lado, cielo.'), T('I have seen better cuts in a cheap stew.', 'He visto mejores cortes en un guiso barato.')],
+  caldera: [T('Careful. I have blown up for less.', 'Cuidado. Por menos he reventado.'), T('Is it hot in here, or is it me?', '¿Hace calor o soy yo?')],
+  abadesa: [T('I will pray for you. You are not going to like it.', 'Rezaré por ti. No te va a gustar.'), T('In the convent we did this on Tuesdays.', 'En el convento hacíamos esto los martes.')],
+  verdugo: [T('Between colleagues: who sharpens your things?', 'Entre colegas: ¿quién te afila las cosas?'), T('I usually stand on that side.', 'Yo suelo estar en ese lado.')],
+  nudo: [T('Ask the one on the left. That one knows everything.', 'Pregúntale a la de la izquierda. Lo sabe todo.'), T('We have voted not to talk. Four against three.', 'Hemos votado no hablar. Cuatro contra tres.')],
+  posadera: [T('This place needs a bar.', 'A este sitio le hace falta una barra.'), T('Last orders, love?', '¿La última, cariño?')],
+  quesona: [T('Do you know what this belly has cost me?', '¿Tú sabes lo que me ha costado esta barriga?'), T('I have bought bigger people than you. By the slice.', 'He comprado a gente más grande que tú. En lonchas.')],
+  buzo: [T('Glub.', 'Glub.'), T('I cannot hear you. There is water in here.', 'No te oigo. Aquí dentro hay agua.')],
+  bibliotecaria: [T('Lower your voice. This is a dungeon, not a market.', 'Baja la voz. Esto es una mazmorra, no un mercado.'), T('You have had a book of ours since 1642.', 'Tienes un libro nuestro desde 1642.')],
+  coloso: [T('Somebody in here would like to leave.', 'Aquí dentro hay alguien que quiere irse.'), T('Go on, break something. I have spares.', 'Rompe, rompe. Tengo repuestos.')],
+  capitana: [T('I have been marooned in better places.', 'Me han abandonado en sitios mejores.'), T('The map? I ate the map.', '¿El mapa? Me comí el mapa.')],
+  alquimista: [T('Fascinating. Again, but slower?', 'Fascinante. ¿Otra vez, más despacio?'), T('Whatever you do, do not drink the green one.', 'Hagas lo que hagas, no te bebas la verde.')],
+  marquesa: [T('Mind the wig! There are people living in it!', '¡Cuidado con la peluca! ¡Que ahí vive gente!'), T('Do you have any idea who dresses me?', '¿Tú sabes quién me viste a mí?')],
+  relojera: [T('You are four minutes late.', 'Llegas cuatro minutos tarde.'), T('I could stop time. I just do not feel like it.', 'Podría parar el tiempo. Es que no me apetece.')],
+  fantasma: [T('I have died better than this. Twice on Saturdays.', 'He tenido muertes mejores. Los sábados, dos.'), T('Is there anybody in the audience?', '¿Hay alguien entre el público?')],
+};
 export const DICE = {
   chula: [T('Is that all you have?', '¿Eso es todo?'), T('My gran hits harder.', 'Mi abuela pega más fuerte.'), T('I will never talk.', 'No pienso hablar.'), T('Lovely place. Who does your chains?', 'Bonito sitio. ¿Quién te hace las cadenas?'), T('I know my rights. I ate them.', 'Conozco mis derechos. Me los comí.'), T('Is this going to take long?', '¿Va para largo?'), T('Nice cat. Shame about you.', 'Bonito gato. Lástima de ti.'), T('I have had worse Mondays.', 'He tenido lunes peores.')],
   nerviosa: [T('We could talk about this.', 'Podemos hablarlo.'), T('I have a family. About four hundred.', 'Tengo familia. Unas cuatrocientas.'), T('What is that one for?', '¿Eso para qué es?'), T('Not the feet. Anything but the feet.', 'Los pies no. Todo menos los pies.'), T('Tell the cat to stop staring.', 'Dile al gato que no me mire así.'), T('It was my cousin.', 'Fue mi prima.'), T('Do you take bribes?', '¿Aceptas sobornos?'), T('I need the toilet.', 'Tengo que ir al baño.')],

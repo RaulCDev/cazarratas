@@ -28,8 +28,8 @@ test('special rats do what their description says', () => {
   { const [, c] = nuevoC(), i = pon(c, 'diamante'); solo(c, i); c.dana(i, 1e99, MU.veneno); assert.equal(c.est[i], 1); let n = 0; while (c.est[i] === 1 && n < 60) { c.golpe(c.x[i], c.z[i], 0, i); n++; } assert.ok(n >= 19 && n <= 21, `${n} blows`); }
 });
 test('every boss can be beaten with the mallet, does its thing and leaves no loose ends', () => {
-  const hace = { rey: ['llama', 'escuda'], carnicera: ['amaga', 'embiste'], caldera: ['escuda', 'rompeEscudo'], abadesa: ['llama'], verdugo: ['brincaJefe', 'pisoton'], nudo: ['desata'] };
-  for (const k of Object.keys(hace)) {
+  const hace = { rey: ['llama', 'escuda'], carnicera: ['amaga', 'embiste'], caldera: ['escuda', 'rompeEscudo'], abadesa: ['llama'], verdugo: ['brincaJefe', 'pisoton'], nudo: ['desata'], posadera: ['brinda', 'sorbo', 'derrama'], quesona: ['rodando'], buzo: ['zambulle', 'burbujas', 'geiser'], bibliotecaria: ['chist', 'rumor'], coloso: ['lanzaCraneo', 'encaja'], capitana: ['andanada', 'explota'], alquimista: ['pocima', 'frascoRoto'], marquesa: ['escuda', 'peluca'], relojera: ['detiene', 'reanuda'], fantasma: ['telon', 'descubierta'] };
+  assert.deepEqual(Object.keys(hace).sort(), TIPOS.filter((k) => RATAS[k].jefe).sort(), 'all of them'); for (const k of Object.keys(hace)) {
     const e = nuevo(); e.sector = 8; Object.assign(e.arbol, { brazo: 9, ancho: 4, mano: 3 }); const c = new Campo(e, azar(17)); c.D.jefe = k; c.D.vidaJefe = 60; e.quedan = 0; c.S.mazo = c.D.hp; c.S.crit = 0; const vio = new Set(); let t = 0; c.paso(0.05); assert.equal(TIPOS[c.tipo[c.jefe]], k);
     while (c.jefe >= 0 && t < 90) { const j = c.jefe; c.golpe(c.x[j], c.z[j], 0, j); for (let q = 0; q < 3 && c.jefe >= 0; q++) c.paso(0.05); t += 0.15; for (const q of c.ev) vio.add(q.k); c.ev.length = 0; }
     assert.ok(c.jefe < 0, `${k} is still alive after ${t.toFixed(0)} s`); for (const q of hace[k]) assert.ok(vio.has(q), `${k} never did ${q}`); assert.ok(e.sellos > 0); for (let q = 0; q < 200; q++) c.paso(0.05); assert.ok(cuadran(c), k);
