@@ -8,15 +8,22 @@
 // Effects: "stat*f" multiplies by f per level, "stat+v" adds v per level. Costs left out grow with the depth in the branch.
 
 // key: [icon, English, Spanish, log10 of the first cost, sector where it appears, "weapon" gives a new weapon]
-export const RAMAS = {
+export const RAMAS = { // every district brings the weapon that suits it: the bell in the cathedral, the pendulum inside the clock…
   fuerza: ['brazo', 'Strength', 'Fuerza', 0.9, 0], pulso: ['mano', 'Precision', 'Pulso', 2.2, 0], gremio: ['moneda', 'Guild', 'Gremio', 1.48, 0], gatos: ['gato', 'Cat', 'Gato', 1.78, 0, 1], cebo: ['tunel', 'Bait', 'Cebo', 1.78, 0],
-  veneno: ['frasco', 'Poison', 'Veneno', 2.95, 1, 1], ballesta: ['ballesta', 'Crossbow', 'Ballesta', 3.5, 1, 1], cepos: ['trampa', 'Traps', 'Cepos', 3.4, 1, 1], tenazas: ['tenazas', 'Tongs', 'Tenazas', 3.2, 1, 1],
-  doctrina: ['libro', 'Doctrine', 'Doctrina', 3.8, 2], cuervos: ['cuervo', 'Crows', 'Cuervos', 5, 2, 1], barril: ['barril', 'Powder', 'Pólvora', 5.6, 2, 1], furia: ['furia', 'Holy Fury', 'Furia santa', 4.4, 2],
-  incienso: ['incensario', 'Censers', 'Incensarios', 6.6, 3, 1], tormenta: ['centella', 'Storm', 'Tormenta', 7.6, 3, 1], lupa: ['lupa', 'Sun Lens', 'Lupa solar', 6.2, 3, 1], tormento: ['mascara', 'Torment', 'Tormento', 7, 3],
-  fuego: ['fuego', 'Fire', 'Fuego', 8.6, 4, 1], automatas: ['engranaje', 'Automatons', 'Autómatas', 9.2, 4, 1], choricera: ['choricera', 'Sausages', 'Chorizos', 8.9, 4, 1], fortuna: ['dado', 'Fortune', 'Fortuna', 8.2, 4],
-  escarcha: ['copo', 'Frost', 'Escarcha', 10.2, 5, 1], campanas: ['campana', 'Bell', 'Campana', 10.8, 5, 1], desague: ['desague', 'Drain', 'Desagüe', 10.5, 5, 1],
-  festin: ['queso', 'Cursed Cheese', 'Queso maldito', 11.4, 6, 1], guillotina: ['guillotina', 'Guillotine', 'Guillotina', 11.7, 6, 1], vudu: ['vudu', 'Voodoo', 'Vudú', 12, 6, 1],
-  torres: ['torre', 'Turrets', 'Torretas', 12.4, 7, 1], sierra: ['sierra', 'Circular Saw', 'Sierra circular', 12.7, 7, 1], pendulo: ['pendulo', 'Pendulum', 'Péndulo', 13, 7, 1], escoba: ['escoba', 'Holy Broom', 'Santa Escoba', 13.6, 8, 1],
+  tenazas: ['tenazas', 'Tongs', 'Tenazas', 2.9, 1, 1], cepos: ['trampa', 'Traps', 'Cepos', 3.2, 1, 1], ballesta: ['ballesta', 'Crossbow', 'Ballesta', 3.5, 1, 1],
+  veneno: ['frasco', 'Poison', 'Veneno', 4.1, 2, 1], festin: ['queso', 'Cursed Cheese', 'Queso maldito', 4.6, 2, 1], furia: ['furia', 'Holy Fury', 'Furia santa', 4.4, 2],
+  barril: ['barril', 'Powder', 'Pólvora', 5.4, 3, 1], lupa: ['lupa', 'Sun Lens', 'Lupa solar', 5.8, 3, 1],
+  choricera: ['choricera', 'Sausages', 'Chorizos', 6.7, 4, 1], doctrina: ['libro', 'Doctrine', 'Doctrina', 6.4, 4],
+  desague: ['desague', 'Drain', 'Desagüe', 8.2, 5, 1], cuervos: ['cuervo', 'Crows', 'Cuervos', 7.8, 5, 1],
+  fuego: ['fuego', 'Fire', 'Fuego', 9.4, 6, 1], fortuna: ['dado', 'Fortune', 'Fortuna', 9, 6],
+  guillotina: ['guillotina', 'Guillotine', 'Guillotina', 10.3, 7, 1], tormento: ['mascara', 'Torment', 'Tormento', 10, 7],
+  campanas: ['campana', 'Bell', 'Campana', 11.2, 8, 1], incienso: ['incensario', 'Censers', 'Incensarios', 10.9, 8, 1],
+  vudu: ['vudu', 'Voodoo', 'Vudú', 12, 9, 1],
+  torres: ['torre', 'Turrets', 'Torretas', 12.7, 10, 1],
+  tormenta: ['centella', 'Storm', 'Tormenta', 13.5, 11, 1], escarcha: ['copo', 'Frost', 'Escarcha', 13.2, 11, 1],
+  sierra: ['sierra', 'Circular Saw', 'Sierra circular', 14, 12, 1],
+  automatas: ['engranaje', 'Automatons', 'Autómatas', 14.6, 13, 1], pendulo: ['pendulo', 'Pendulum', 'Péndulo', 14.9, 13, 1],
+  escoba: ['escoba', 'Holy Broom', 'Santa Escoba', 15.7, 14, 1],
 };
 
 export const TEXTO = {
@@ -152,12 +159,12 @@ ce15 | ce10 | 2 | especial+0.015 | The Queen's Own Nose | La nariz de la reina |
 ?ceE | ce12 | 2 | s2 | cuota*0.8 ; Get It Over With ; Acabar cuanto antes | paga*1.6 cuota*1.25 ; Stretch It Out ; Alargar el encargo
 ?ceF | ce13 | 2 | | peso.sargento*2.5 ; Bugle Call ; Toque de corneta | esp+0.6 ; Marked Targets ; Blancos marcados`,
   veneno: `
-frasco | mazo | 1 | veneno+1 | Poison Flask | Frasco de veneno | 900
-dosis | frasco | 200 | dVen*1.08 | Lethal Dose | Dosis mortal | 900^2.5
-nube | frasco | 8 | rNube+0.12 | Dense Cloud | Nube densa | 4000^3.8
-dura | nube | 8 | tNube+0.8 | Lingering Fumes | Persistencia | 12000^3.6
-destila | frasco | 8 | cdNube*0.9 | Distillery | Destilería | 8000^3.8
-contagio | dosis | 6 | contagio+0.04 | Contagion | Contagio | 800000^8
+frasco | mazo | 1 | veneno+1 | Poison Flask | Frasco de veneno
+dosis | frasco | 200 | dVen*1.08 | Lethal Dose | Dosis mortal | ^2.5
+nube | frasco | 8 | rNube+0.12 | Dense Cloud | Nube densa | ^3.8
+dura | nube | 8 | tNube+0.8 | Lingering Fumes | Persistencia | ^3.6
+destila | frasco | 8 | cdNube*0.9 | Distillery | Destilería | ^3.8
+contagio | dosis | 6 | contagio+0.04 | Contagion | Contagio | ^8
 niebla | contagio | 3 | niebla+0.12 | Perpetual Fog | Niebla perpetua | s3
 ve1 | dosis | 5 | dVen*1.15 | Arsenic | Arsénico
 ve2 | ve1 | 5 | dVen*1.2 | Hemlock | Cicuta
@@ -202,7 +209,7 @@ ba16 | ba3 | 3 | dBal*1.5 | Saint Nail | Santo Clavo | s2
 ?baE | ba13 | 2 | s2 | revienta.flecha+0.08 ; Powder Tips ; Puntas de pólvora | vBal+0.5 ; Mad Crank ; Manivela loca
 ?baF | ba14 | 2 | | jefe.flecha+1 ; Royal Hunt ; Caza real | oro.flecha+0.45 ; Poacher ; Furtivo`,
   cepos: `
-ratonera | mazo | 8 | nTrampa+3 | Rat Traps | Ratoneras | 2500^3.6
+ratonera | mazo | 8 | nTrampa+3 | Rat Traps | Ratoneras | ^3.6
 tr1 | ratonera | 5 | dTrampa*1.15 | Stiffer Springs | Muelles duros
 tr2 | tr1 | 5 | dTrampa*1.15 | Serrated Jaws | Mandíbulas de sierra
 tr3 | tr2 | 5 | dTrampa*1.2 | Bear Traps | Cepos de oso
@@ -226,7 +233,7 @@ tr16 | tr14 | 3 | dTrampa*1.5 | The Iron Maw | Las fauces de hierro | s2
 ?trE | tr11 | 2 | s2 | vTrampa+0.6 ; Perpetual Motion ; Movimiento perpetuo | rTrampa+0.4 ; Pit Traps ; Fosos
 ?trF | tr15 | 3 | | oro.cepo+0.4 ; Fur Trade ; Comercio de pieles | esp.cepo+0.8 ; Gilded Bait ; Cebo dorado`,
   doctrina: `
-doctrina | mazo | 200 | dano*1.2 | Purge Doctrine | Doctrina de purga | 6000^2.9
+doctrina | mazo | 200 | dano*1.2 | Purge Doctrine | Doctrina de purga | ^2.9
 do1 | doctrina | 5 | maq*1.1 | Rite of Oil | Rito del aceite
 do2 | do1 | 5 | maq*1.12 | Rite of Rust | Rito del óxido
 do3 | doctrina | 5 | herr*1.1 | Rite of Smoke | Rito del humo
@@ -328,9 +335,9 @@ to1 | vara | 5 | dRayo*1.15 | Copper Tip | Punta de cobre
 to2 | to1 | 5 | dRayo*1.15 | Silver Tip | Punta de plata
 to3 | to2 | 5 | dRayo*1.2 | Bottled Thunder | Trueno embotellado
 to4 | to1 | 200 | dRayo*1.08 | Storm Mastery | Maestría de la tormenta
-to5 | vara | 6 | nRayo+3 | Forked Path | Camino ramificado
-to6 | to5 | 6 | nRayo+4 | Wet Fur | Pelo mojado
-to7 | to6 | 5 | nRayo+6 | Flooded Floor | Suelo inundado
+to5 | vara | 6 | nRayo+7 | Forked Path | Camino ramificado
+to6 | to5 | 6 | nRayo+9 | Wet Fur | Pelo mojado
+to7 | to6 | 5 | nRayo+13 | Flooded Floor | Suelo inundado
 to8 | vara | 5 | cdRayo*0.92 | Restless Sky | Cielo inquieto
 to9 | to8 | 5 | cdRayo*0.92 | Kite Strings | Hilos de cometa
 to10 | to5 | 5 | rRayo+0.12 | Long Arc | Arco largo
@@ -340,7 +347,7 @@ to13 | to2 | 5 | jefe.rayo+0.5 | Crown of Copper | Corona de cobre
 to14 | to11 | 4 | cielo+1 | Clouds Overhead | Nubarrones
 to15 | to7 | 4 | oro.rayo+0.12 | Melted Coins | Monedas fundidas
 to16 | to3 | 3 | dRayo*1.5 | Wrath of the Spire | Ira de la Aguja | s2
-?toA | to1 | 3 | | dRayo*1.2 ; High Voltage ; Alta tensión | nRayo+8 ; High Current ; Alta corriente
+?toA | to1 | 3 | | dRayo*1.2 ; High Voltage ; Alta tensión | nRayo+18 ; High Current ; Alta corriente
 ?toB | to8 | 3 | | cdRayo*0.82 ; Static ; Electricidad estática | rRayo+0.25 ; Conductors ; Conductores
 ?toC | to12 | 2 | | quema.rayo+0.35 ; Wildfire ; Fuego salvaje | para.rayo+0.4 ; Paralysis ; Parálisis | debil.rayo+0.3 ; Burnt Nerves ; Nervios quemados
 ?toD | to14 | 2 | | cielo+4 ; Endless Storm ; Tormenta sin fin | dRayo*1.35 ; Eye of the Storm ; Ojo de la tormenta
@@ -455,8 +462,8 @@ qu7 | qu1 | 5 | dQueso+0.3 | Blue Veins | Vetas azules
 qu8 | qu7 | 5 | dQueso+0.5 | Rat Poison Rind | Corteza de matarratas
 qu9 | qu3 | 5 | oroQueso+0.1 | Last Supper | Última cena
 qu10 | qu9 | 5 | oroQueso+0.15 | Fattened Rats | Ratas cebadas
-qu11 | qu4 | 5 | finQueso+500 | Stuffed with Powder | Relleno de pólvora
-qu12 | qu11 | 5 | finQueso+800 | Fondue | Fondue
+qu11 | qu4 | 5 | finQueso+0.08 | Stuffed with Powder | Relleno de pólvora
+qu12 | qu11 | 5 | finQueso+0.06 | Fondue | Fondue
 qu13 | qu6 | 2 | quesos+1 | Cheese Board | Tabla de quesos
 qu14 | qu8 | 200 | dFestin*1.08 | Cheesemaker's Art | Arte del quesero
 qu15 | qu2 | 4 | gula+0.1 | Gluttony | Gula
@@ -464,7 +471,7 @@ qu16 | qu12 | 3 | dFestin*1.5 | The Wheel of Doom | La rueda fatal | s2
 ?quA | qu1 | 3 | | rQueso+0.25 ; Fresh Air ; Aire fresco | tQueso+1.5 ; Aged in Caves ; Curado en cueva
 ?quB | qu7 | 3 | | dQueso+0.8 ; Toxic Mould ; Moho tóxico | gula+0.15 ; Heavy Meal ; Comida pesada
 ?quC | qu10 | 2 | | oroQueso+0.4 ; Rich Banquet ; Banquete rico | cdQueso*0.82 ; Fast Food ; Comida rápida
-?quD | qu12 | 2 | | finQueso+3000 ; Explosive Dessert ; Postre explosivo | finHielo+1.5 ; Ice Cream ; Helado | finQuema+3 ; Raclette ; Raclette
+?quD | qu12 | 2 | | finQueso+0.15 ; Explosive Dessert ; Postre explosivo | finHielo+1.5 ; Ice Cream ; Helado | finQuema+3 ; Raclette ; Raclette
 ?quE | qu13 | 2 | s2 | quesos+2 ; Buffet ; Bufé libre | dFestin*1.8 ; Chef's Special ; Especialidad de la casa
 ?quF | qu15 | 2 | | gula+0.25 ; Food Coma ; Modorra | rQueso+0.35 ; Irresistible ; Irresistible`,
   torres: `
@@ -477,7 +484,7 @@ tu5 | torre | 5 | vTorre+0.12 | Faster Loaders | Cargadores rápidos
 tu6 | tu5 | 5 | vTorre+0.15 | Steam Loaders | Cargadores de vapor
 tu7 | torre | 5 | aTorre+0.12 | Raised Platforms | Plataformas elevadas
 tu8 | tu7 | 5 | aTorre+0.12 | Spyglasses | Catalejos
-tu9 | tu1 | 5 | perfora+2 | Piercing Bolts | Pernos perforantes
+tu9 | tu1 | 5 | perfora+4 | Piercing Bolts | Pernos perforantes
 tu10 | tu6 | 3 | nTorre+1 | Battlements | Almenas
 tu11 | tu10 | 3 | nTorre+2 | Fortress | Fortaleza
 tu12 | tu2 | 5 | jefe.perno+0.4 | Royal Welcome | Bienvenida real
@@ -486,7 +493,7 @@ tu14 | tu13 | 4 | oro.perno+0.15 | Toll Towers | Torres de peaje
 tu15 | tu3 | 3 | dTorre*1.5 | Guardian Saints | Santos guardianes | s2
 ?tuA | tu5 | 3 | | vTorre+0.25 ; Repeaters ; Repetidoras | dTorre*1.2 ; Ballistae ; Balistas
 ?tuB | tu2 | 3 | | quema.perno+0.2 ; Fire Bolts ; Pernos de fuego | hiela.perno+0.12 ; Frost Bolts ; Pernos de escarcha | debil.perno+0.2 ; Venom Bolts ; Pernos de ponzoña
-?tuC | tu9 | 2 | | perfora+8 ; Skewers ; Espetones | revienta.perno+0.08 ; Bursting Bolts ; Pernos explosivos
+?tuC | tu9 | 2 | | perfora+15 ; Skewers ; Espetones | revienta.perno+0.08 ; Bursting Bolts ; Pernos explosivos
 ?tuD | tu11 | 2 | s2 | nTorre+4 ; Crossfire ; Fuego cruzado | dTorre*1.5 ; Lone Bastion ; Bastión solitario
 ?tuE | tu14 | 2 | | oro.perno+0.5 ; Customs House ; Aduana | aTorre+0.35 ; Lighthouse ; Faro
 ?tuF | tu12 | 2 | | jefe.perno+1.2 ; Tyrant Traps ; Atrapatiranos | para.perno+0.2 ; Suppressing Fire ; Fuego de supresión`,
@@ -690,8 +697,8 @@ vu3 | vu2 | 5 | dVudu*1.2 | Lock of Fur | Mechón de pelo
 vu4 | vu1 | 200 | dVudu*1.08 | Voodoo Mastery | Maestría vudú
 vu5 | vudu | 5 | vVudu+0.12 | Pincushion | Acerico
 vu6 | vu5 | 5 | vVudu+0.15 | Nimble Fingers | Dedos ágiles
-vu7 | vudu | 5 | nVudu+15 | Family Resemblance | Aire de familia
-vu8 | vu7 | 5 | nVudu+25 | Distant Cousins | Primas lejanas
+vu7 | vudu | 5 | nVudu+25 | Family Resemblance | Aire de familia
+vu8 | vu7 | 5 | nVudu+40 | Distant Cousins | Primas lejanas
 vu9 | vu5 | 5 | critVudu+0.04 | Right in the Heart | En todo el corazón
 vu10 | vu9 | 5 | critVudu+0.05 | Where It Hurts Most | Donde más duele
 vu11 | vu8 | 5 | ecoVudu+0.03 | Thirteenth Pin | El alfiler número trece
@@ -701,7 +708,7 @@ vu14 | vu7 | 5 | oro.vudu+0.12 | Cursed Purse | Bolsa maldita
 vu15 | vu10 | 4 | para.vudu+0.1 | Stitched Mouth | Boca cosida
 vu16 | vu3 | 3 | dVudu*1.5 | Blessing of the Baron | Bendición del Barón | s2
 ?vuA | vu1 | 3 | | dVudu*1.2 ; Knitting Needles ; Agujas de punto | vVudu+0.25 ; Tacks ; Tachuelas
-?vuB | vu8 | 3 | | nVudu+80 ; Whole Species ; La especie entera | critVudu+0.12 ; Perfect Likeness ; Vivo retrato
+?vuB | vu8 | 3 | | nVudu+130 ; Whole Species ; La especie entera | critVudu+0.12 ; Perfect Likeness ; Vivo retrato
 ?vuC | vu2 | 2 | | quema.vudu+0.3 ; Over a Candle ; Sobre una vela | hiela.vudu+0.2 ; In the Icebox ; En la fresquera | debil.vudu+0.3 ; Unstitched ; Descosido
 ?vuD | vu12 | 2 | | ecoVudu+0.1 ; Mass Hysteria ; Histeria colectiva | dVudu*1.35 ; Personal Matter ; Asunto personal
 ?vuE | vu13 | 2 | s2 | jefeVudu+3 ; King's Effigy ; Efigie del rey | vVudu+0.5 ; Acupuncture ; Acupuntura
@@ -808,10 +815,10 @@ export const DATO = { // [English, Spanish, type, icon]
   dFuego: ['Fire damage', 'Daño del fuego', 'x', 'fuego'], rFuego: ['Jet width', 'Anchura del chorro', 'p', 'onda'], gas: ['Continuous fire', 'Fuego seguido', 's', 'tanque'], recGas: ['Tank refill speed', 'Velocidad de recarga del depósito', 'p', 'tanque'], dQuema: ['Damage of burning fur', 'Daño del pelo en llamas', 'x', 'fuego'], propaga: ['Fire spreads from rat to rat', 'El fuego salta de rata en rata', 'p', 'contagio'], tBrasa: ['The ground burns for longer', 'El suelo arde más tiempo', 's', 'reloj'],
   dBal: ['Crossbow damage', 'Daño de la ballesta', 'x', 'ballesta'], vBal: ['Crossbow fire rate', 'Cadencia de la ballesta', 'p', 'reloj'], aBal: ['Bolt width', 'Anchura de la saeta', 'p', 'onda'], nBal: ['Bolts per shot', 'Saetas por disparo', 'n', 'ballesta'], critBal: ['Crossbow critical chance (x4)', 'Crítico de la ballesta (x4)', 'p', 'ojo'],
   dRayo: ['Lightning damage', 'Daño del rayo', 'x', 'centella'], nRayo: ['Rats each bolt jumps to', 'Ratas a las que salta cada rayo', 'n', 'cadena'], rRayo: ['Jump distance', 'Distancia de salto', 'p', 'onda'], cdRayo: ['Storm Rod recharge', 'Recarga de la vara', 'x', 'reloj'], rayos: ['Bolts per use', 'Rayos por uso', 'n', 'centella'], cielo: ['Bolts per minute that fall on their own', 'Rayos por minuto que caen solos', 'n', 'nube'],
-  dBar: ['Keg damage', 'Daño del barril', 'x', 'explosion'], dBomba: ['Dynamite Rat explosion damage', 'Daño al explotar una dinamitera', 'x', 'explosion'], rBar: ['Keg blast size', 'Tamaño de la explosión', 'p', 'onda'], cdBar: ['Powder Keg recharge', 'Recarga del barril', 'x', 'reloj'], metralla: ['Small blasts around the keg', 'Explosiones pequeñas alrededor', 'n', 'eco'], barriles: ['Kegs per throw', 'Barriles por lanzamiento', 'n', 'barril'],
+  dBar: ['Keg damage', 'Daño del barril', 'x', 'explosion'], dBomba: ['Rats each Dynamite Rat takes with it', 'Ratas que se lleva cada dinamitera', 'x', 'explosion'], rBar: ['Keg blast size', 'Tamaño de la explosión', 'p', 'onda'], cdBar: ['Powder Keg recharge', 'Recarga del barril', 'x', 'reloj'], metralla: ['Small blasts around the keg', 'Explosiones pequeñas alrededor', 'n', 'eco'], barriles: ['Kegs per throw', 'Barriles por lanzamiento', 'n', 'barril'],
   dHielo: ['Frost damage', 'Daño de la escarcha', 'x', 'copo'], rHielo: ['Freezing area', 'Zona congelada', 'p', 'onda'], tHielo: ['Rats stay frozen for longer', 'Siguen congeladas más tiempo', 's', 'reloj'], cdHielo: ['Frost Flask recharge', 'Recarga del frasco de escarcha', 'x', 'reloj'], fragil: ['Damage taken by frozen rats', 'Daño que reciben las congeladas', 'p', 'corazon'], quiebra: ['Chance that a frozen rat shatters and hurts the rest', 'Probabilidad de que una congelada estalle en esquirlas', 'c', 'explosion'], helor: ['All rats are slower', 'Todas las ratas son más lentas', 'c', 'copo'],
-  rQueso: ['Cheese attraction range', 'Alcance del olor del queso', 'p', 'onda'], tQueso: ['Cheese duration', 'Duración del queso', 's', 'reloj'], cdQueso: ['Cursed Cheese recharge', 'Recarga del queso', 'x', 'reloj'], dQueso: ['Rats eating the cheese are poisoned: share of poison damage', 'Las que comen se envenenan: parte del daño del veneno', 'p', 'gota'], oroQueso: ['Pay for rats killed around the cheese', 'Paga por las que mueran junto al queso', 'p', 'moneda'], finQueso: ['Times your damage when the cheese explodes', 'Veces tu daño al explotar el queso', 'n', 'explosion'], finHielo: ['Seconds the cheese freezes rats when it runs out', 'Segundos que congela el queso al acabarse', 's', 'copo'], finQuema: ['Seconds of burning ground when the cheese runs out', 'Segundos de suelo ardiendo al acabarse el queso', 's', 'fuego'], quesos: ['Cheeses per throw', 'Quesos por lanzamiento', 'n', 'queso'], dFestin: ['Cheese damage', 'Daño del queso', 'x', 'queso'], gula: ['Rats by the cheese take more damage', 'Las que comen reciben más daño', 'p', 'corazon'],
-  golpe: ['Health removed by the bell', 'Vida que quita la campana', 'p', 'campana'], dCamp: ['Bell damage', 'Daño de la campana', 'x', 'campana'], cdCampana: ['Bell recharge', 'Recarga de la campana', 'x', 'reloj'], ecos: ['Extra tolls', 'Tañidos extra', 'n', 'eco'], aturde: ['The bell stuns', 'La campana aturde', 's', 'estrella'], euforia: ['Rats pay double after the bell', 'Tras la campana pagan el doble', 's', 'moneda'], recCamp: ['The bell recharges your other tools', 'La campana recarga las demás herramientas', 's', 'reloj'],
+  rQueso: ['Cheese attraction range', 'Alcance del olor del queso', 'p', 'onda'], tQueso: ['Cheese duration', 'Duración del queso', 's', 'reloj'], cdQueso: ['Cursed Cheese recharge', 'Recarga del queso', 'x', 'reloj'], dQueso: ['Rats eating the cheese are poisoned: share of poison damage', 'Las que comen se envenenan: parte del daño del veneno', 'p', 'gota'], oroQueso: ['Pay for rats killed around the cheese', 'Paga por las que mueran junto al queso', 'p', 'moneda'], finQueso: ['The cheese explodes when it runs out: share of the health of every rat nearby', 'El queso explota al acabarse: parte de la vida de cada rata cercana', 'p', 'explosion'], finHielo: ['Seconds the cheese freezes rats when it runs out', 'Segundos que congela el queso al acabarse', 's', 'copo'], finQuema: ['Seconds of burning ground when the cheese runs out', 'Segundos de suelo ardiendo al acabarse el queso', 's', 'fuego'], quesos: ['Cheeses per throw', 'Quesos por lanzamiento', 'n', 'queso'], dFestin: ['Cheese damage', 'Daño del queso', 'x', 'queso'], gula: ['Rats by the cheese take more damage', 'Las que comen reciben más daño', 'p', 'corazon'],
+  golpe: ['Health removed by the bell', 'Vida que quita la campana', 'p', 'campana'], dCamp: ['Bell damage', 'Daño de la campana', 'x', 'campana'], cdCampana: ['Bell recharge', 'Recarga de la campana', 'x', 'reloj'], ecos: ['Extra tolls, half as strong', 'Tañidos extra, la mitad de fuertes', 'n', 'eco'], aturde: ['The bell stuns', 'La campana aturde', 's', 'estrella'], euforia: ['Rats pay double after the bell', 'Tras la campana pagan el doble', 's', 'moneda'], recCamp: ['The bell recharges your other tools', 'La campana recarga las demás herramientas', 's', 'reloj'],
   dTen: ['Tongs damage', 'Daño de las tenazas', 'x', 'tenazas'], presas: ['Rats you can hold at once', 'Ratas que puedes sujetar a la vez', 'n', 'rabo'], sacudidas: ['Shakes that drop coins', 'Sacudidas que sueltan monedas', 'n', 'sacudida'], oroSac: ['Coins per shake', 'Monedas por sacudida', 'p', 'moneda'], fTen: ['Throwing strength', 'Fuerza del lanzamiento', 'p', 'brazo'], rTen: ['Reach of the rats you throw', 'Alcance de las ratas que lanzas', 'p', 'onda'], oroPared: ['Pay multiplier for splattering them on a wall or on the screen', 'Multiplicador de paga por estamparlas en la pared o en la pantalla', 'n', 'moneda'], bolos: ['Chance that a thrown rat bowls over the ones it meets', 'Probabilidad de que la rata lanzada derribe a las que se cruza', 'c', 'bolos'],
   dLupa: ['Lens damage', 'Daño de la lupa', 'x', 'lupa'], rLupa: ['Size of the hot spot', 'Tamaño del punto de luz', 'p', 'onda'], tFoco: ['Time to focus', 'Tiempo de enfoque', 'x', 'reloj'], prisma: ['Extra beams that look for rats on their own', 'Rayos extra que buscan ratas por su cuenta', 'n', 'estrella'], palomita: ['Chance that a roasted rat pops and hurts the rest', 'Probabilidad de que la tostada reviente como una palomita', 'c', 'palomita'],
   dSierra: ['Saw damage', 'Daño de la sierra', 'x', 'sierra'], rSierra: ['Saw size', 'Tamaño de la sierra', 'p', 'onda'], vSierra: ['Saw speed', 'Velocidad de la sierra', 'p', 'bota'], tSierra: ['The saw spins for longer', 'La sierra gira más tiempo', 's', 'reloj'], cdSierra: ['Saw recharge', 'Recarga de la sierra', 'x', 'reloj'], sierras: ['Saws per throw', 'Sierras por lanzamiento', 'n', 'sierra'], afila: ['Saw damage per bounce', 'Daño de la sierra por cada rebote', 'p', 'eco'], iman: ['Chance to bounce towards the thickest of the crowd', 'Probabilidad de rebotar hacia donde más ratas hay', 'c', 'diana'],

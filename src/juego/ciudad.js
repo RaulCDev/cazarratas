@@ -1,5 +1,6 @@
 // The megacity: the arena where you play, the abyss of towers around it and the Spire map.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { matGrano, rng } from '../motor/mat.js';
 import { boca, huella } from './bocas.js';
 import { levanta } from './escenas.js';
@@ -21,6 +22,13 @@ export const TEMAS = {
   jardines: { c1: 0x1c2028, c2: 0xa88858, niebla: 0x7a7054, abismo: 0x2c3228, torre: [0x5a5a50, 0x6a6656], vent: 0xffc870, sol: 0xf8dcb0, iSol: 2.7, cieloL: 0x8a98a0, sueloL: 0x4a4a30, h: 1.5, suelo: 0x86806a, pared: 0x7e7862, metal: 0xa88438, tela: 0x3a4a28, punto: 0xffc078, rata: 0xfff6ea },
   taberna: { c1: 0x140c0c, c2: 0x4a2a18, niebla: 0x4a2a18, abismo: 0x201010, torre: [0x5c4a44, 0x6e5a4c], vent: 0xffc060, sol: 0xffc888, iSol: 1.7, cieloL: 0xa08878, sueloL: 0x6a4426, h: 1.5, suelo: 0x8a6440, pared: 0x7a5232, metal: 0x9a7038, tela: 0x2c5a38, punto: 0xffa040, rata: 0xfff2e2 },
   banquete: { c1: 0x100814, c2: 0x5a2a28, niebla: 0x4a2028, abismo: 0x201018, torre: [0x807060, 0xa08c6c], vent: 0xfff0b0, sol: 0xffe0b0, iSol: 2, cieloL: 0xa090a0, sueloL: 0x704838, h: 1.6, suelo: 0xa89880, pared: 0xb0a084, metal: 0xe0a830, tela: 0xa01828, punto: 0xffc060, rata: 0xfffaf0 },
+  quesos: { c1: 0x120e10, c2: 0x5a4a2c, niebla: 0x4a4434, abismo: 0x1a1612, torre: [0x5c5a54, 0x6e6a5c], vent: 0xffd870, sol: 0xffe8c0, iSol: 1.8, cieloL: 0x9098a8, sueloL: 0x6a5c3c, h: 1.5, suelo: 0x86826e, pared: 0x5c666e, metal: 0xc08040, tela: 0xb02a20, punto: 0xffb850, rata: 0xfff4e2 },
+  matadero: { c1: 0x10080a, c2: 0x5a3030, niebla: 0x5a4444, abismo: 0x200c0e, torre: [0x5c5250, 0x6e6462], vent: 0xfff0c8, sol: 0xf0f4ff, iSol: 1.8, cieloL: 0x98a4a8, sueloL: 0x6a4444, h: 1.5, suelo: 0x8a867c, pared: 0xb0ac9a, metal: 0x8a9298, tela: 0x8a1a1c, punto: 0xffe0b0, rata: 0xfff2ee },
+  carcel: { c1: 0x070a12, c2: 0x2c3a52, niebla: 0x26303e, abismo: 0x0a0e16, torre: [0x3c4250, 0x4a5262], vent: 0xffa048, sol: 0xb8ccf0, iSol: 1.7, cieloL: 0x6878a0, sueloL: 0x33323c, h: 1.7, suelo: 0x5a5c64, pared: 0x4c505c, metal: 0x6a6e7a, tela: 0x5a2020, punto: 0xff8a38, rata: 0xf8f4ff },
+  osario: { c1: 0x0a0a10, c2: 0x3a4a3a, niebla: 0x39413a, abismo: 0x101410, torre: [0x5a5648, 0x6a6452], vent: 0xa0ffb8, sol: 0xe8e4c8, iSol: 1.7, cieloL: 0x708478, sueloL: 0x403a30, h: 1.6, suelo: 0x5c564c, pared: 0x6a6252, metal: 0x9a8450, tela: 0x3a2a4a, punto: 0xffdca8, rata: 0xfffaf0 },
+  laboratorio: { c1: 0x060a14, c2: 0x2a5a6a, niebla: 0x2a4a56, abismo: 0x0a161c, torre: [0x3a4a58, 0x4a5c6a], vent: 0x80ffe0, sol: 0xc8e8ff, iSol: 1.8, cieloL: 0x6a90b0, sueloL: 0x34404c, h: 1.6, suelo: 0x5a6874, pared: 0x46505e, metal: 0xb88a40, tela: 0x3a2a6a, punto: 0x50f0d0, rata: 0xf4ffff },
+  relojeria: { c1: 0x140e0a, c2: 0xa87030, niebla: 0x7a5428, abismo: 0x24160a, torre: [0x5a4634, 0x6e5640], vent: 0xffd880, sol: 0xffe0a8, iSol: 2, cieloL: 0x9a8a78, sueloL: 0x6a4a28, h: 1.5, suelo: 0x7a6650, pared: 0x5e4a38, metal: 0xc89040, tela: 0x6a2a20, punto: 0xffb850, rata: 0xfff6e6 },
+  opera: { c1: 0x12060e, c2: 0x5a2030, niebla: 0x4a1c28, abismo: 0x1c0a12, torre: [0x807060, 0xa08c6c], vent: 0xffe0a0, sol: 0xffe4c0, iSol: 1.9, cieloL: 0xa08898, sueloL: 0x6a3034, h: 1.5, suelo: 0x7a5c48, pared: 0x6a2630, metal: 0xe0b048, tela: 0xa81828, punto: 0xffc870, rata: 0xfff8f0 },
   aguja: { c1: 0x0a0818, c2: 0xe0a040, niebla: 0xa87838, abismo: 0xf0d090, torre: [0x807060, 0xa08c6c], vent: 0xfff0b0, sol: 0xffe0a0, iSol: 2.8, cieloL: 0x9090c0, sueloL: 0x806040, h: 1.6, suelo: 0xa09480, pared: 0x988a78, metal: 0xf0b830, tela: 0x9a1828, punto: 0xffd870, rata: 0xfffaf0 },
 };
 
@@ -54,7 +62,7 @@ export function matTorre(ventanas = 1) {
 export class Lote { // collects pieces and dumps them into instanced meshes
   constructor(R) { this.R = R; this.l = {}; this.M = new THREE.Matrix4(); }
   pon(k, x, y, z, sx, sy, sz, color, { ry = 0, rx = 0, rz = 0, v = 0.14, luz = 1, g } = {}) {
-    if (k === 'cilz' || k === 'luzCilz') [sy, sz] = [sz, sy]; // lying down: length also comes second, as in the upright one
+    if (k === 'cilz' || k === 'luzCilz' || k === 'disco' || k === 'luzDisco' || k === 'fdisco' || k === 'queso') [sy, sz] = [sz, sy]; // lying down: length also comes second, as in the upright one
     const m = new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), V(sx, sy, sz)).premultiply(this.M);
     (this.l[k] = this.l[k] || []).push({ m, c: new THREE.Color(color).multiplyScalar(1 + (this.R() - 0.5) * v), luz, g });
   }
@@ -67,6 +75,11 @@ export class Lote { // collects pieces and dumps them into instanced meshes
 const cono4 = () => new THREE.ConeGeometry(0.7071, 1, 4).rotateY(Math.PI / 4).toNonIndexed();
 const tri = () => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(1, 0); s.lineTo(0, 1); return new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5); };
 const ojiva = () => { const s = new THREE.Shape(); s.moveTo(-0.5, 0); s.lineTo(0.5, 0); s.lineTo(0.5, 0.55); s.quadraticCurveTo(0.46, 0.85, 0, 1); s.quadraticCurveTo(-0.46, 0.85, -0.5, 0.55); return new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 5 }).translate(0, 0, -0.5); };
+
+// a gear seen from the front, and a wheel of cheese with a slice missing
+const engr = () => { const s = new THREE.Shape(), n = 14; for (let i = 0; i < n; i++) for (const [d, r] of [[0, 0.83], [0.24, 1], [0.52, 1], [0.76, 0.83]]) { const a = (i + d) / n * 6.2832; s[i || d ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } for (let k = 0; k < 5; k++) { const h = new THREE.Path(), a = k / 5 * 6.2832; h.absarc(Math.cos(a) * 0.47, Math.sin(a) * 0.47, 0.17, 0, 6.2832, true); s.holes.push(h); } return new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 5 }).translate(0, 0, -0.5); };
+export const TAJO = [2.9, 5.283]; // where the cheese starts and how much of it is left, from the bottom and turning right
+const queso = () => { const cara = (a, da) => { const g = new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0); if (da) g.rotateX(Math.PI); return g.rotateY(a - Math.PI / 2); }; return mergeGeometries([new THREE.CylinderGeometry(1, 1, 1, 40, 1, false, ...TAJO), cara(TAJO[0], false), cara(TAJO[0] + TAJO[1], true)]).rotateX(Math.PI / 2); };
 
 // gothic tower with setbacks, buttresses, pinnacles and varied tops
 export const REMATES = { aguja: 0, cupula: 1, chimenea: 2, gemela: 3, almenas: 4 };
@@ -88,8 +101,8 @@ export function torre(L, x, z, w, y0, y1, color, luz = 1, rico = true, remate = 
   else if (remate === 4) { for (const i of [-1, 0, 1]) for (const j of [-1, 1]) L.pon('caja', x + i * a * 0.4, y + a * 0.1, z + j * a * 0.42, a * 0.2, a * 0.24, a * 0.16, cla, fina); if (rico) { L.pon('cil', x + a * 0.1, y + a * 0.25, z, a * 0.2, a * 0.5, a * 0.2, osc, fina); L.pon('caja', x - a * 0.2, y + a * 0.7, z, a * 0.04, a * 1.4, a * 0.04, osc, fina); } }
   else { const h = w * (0.9 + R() * 0.9); L.pon('cono', x, y + h / 2, z, a * 1.02, h, a * 1.02, osc); if (rico) { L.pon('caja', x, y + h, z, a * 0.05, a * 0.5, a * 0.05, cla, fina); L.pon('caja', x, y + h + a * 0.08, z, a * 0.22, a * 0.05, a * 0.05, cla, fina); for (const i of [-1, 1]) L.pon('cono', x + i * a * 0.3, y + a * 0.28, z + a * 0.4, a * 0.24, a * 0.55, a * 0.24, color); } }
 }
-const GEO = { caja: () => new THREE.BoxGeometry(1, 1, 1), cono: cono4, cil: () => new THREE.CylinderGeometry(0.92, 1, 1, 9), esf: () => new THREE.SphereGeometry(1, 10, 7), rosa: () => new THREE.CircleGeometry(0.5, 14), tambor: () => new THREE.CylinderGeometry(0.95, 1, 1, 48) };
-for (const k of ['caja', 'cono', 'cil', 'esf']) GEO['f' + k] = GEO[k]; // those starting with f glow on their own
+const GEO = { caja: () => new THREE.BoxGeometry(1, 1, 1), cono: cono4, cil: () => new THREE.CylinderGeometry(0.92, 1, 1, 9), esf: () => new THREE.SphereGeometry(1, 10, 7), rosa: () => new THREE.CircleGeometry(0.5, 14), tambor: () => new THREE.CylinderGeometry(0.95, 1, 1, 48), lisa: () => new THREE.BoxGeometry(1, 1, 1), bola: () => new THREE.SphereGeometry(1, 20, 14), disco: () => new THREE.CylinderGeometry(1, 1, 1, 40).rotateX(Math.PI / 2), aro: () => new THREE.TorusGeometry(1, 0.09, 6, 36), ojiva, tri, engr, queso };
+for (const k of ['caja', 'cono', 'cil', 'esf', 'bola', 'disco', 'ojiva', 'aro']) GEO['f' + k] = GEO[k]; // those starting with f glow on their own
 export function vuelca(L, raiz, ajusta) { // all tower pieces into meshes, with their material
   const m = {}; for (const k of Object.keys(L.l)) { const t = matTorre(k === 'caja' ? 1 : k === 'rosa' ? 2 : k === 'tambor' ? 3 : k[0] === 'f' ? 4 : 0); ajusta(t.uniforms); m[k] = L.malla(k, GEO[k](), t); raiz.add(m[k]); } return m;
 }
@@ -139,7 +152,7 @@ export function crearPlaza(D) {
 
   const mp = matGrano({ color: 0xffffff }); mp.userData.uEsc.value = 0.6;
   const brillo = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.5, 1.5) }), cil = (n = 14) => new THREE.CylinderGeometry(1, 1, 1, n), caja = () => new THREE.BoxGeometry(1, 1, 1), esf = () => new THREE.SphereGeometry(1, 10, 8);
-  const PIEZAS = { caja, muro: caja, luz: caja, cono: cono4, cil, negro: cil, luzCil: cil, cilz: () => cil().rotateX(Math.PI / 2), luzCilz: () => cil().rotateX(Math.PI / 2), esf, luzEsf: esf, aro: () => new THREE.TorusGeometry(1, 0.14, 6, 18), aroH: () => new THREE.TorusGeometry(1, 0.09, 6, 24).rotateX(Math.PI / 2), ojiva, luzOjiva: ojiva, luzTri: tri };
+  const PIEZAS = { caja, muro: caja, luz: caja, cono: cono4, cil, negro: cil, luzCil: cil, cilz: () => cil().rotateX(Math.PI / 2), luzCilz: () => cil().rotateX(Math.PI / 2), disco: () => cil(48).rotateX(Math.PI / 2), luzDisco: () => cil(48).rotateX(Math.PI / 2), esf, luzEsf: esf, aro: () => new THREE.TorusGeometry(1, 0.14, 6, 18), aroH: () => new THREE.TorusGeometry(1, 0.09, 6, 24).rotateX(Math.PI / 2), ojiva, luzOjiva: ojiva, luzTri: tri };
   const vierte = (l, g) => { for (const k of Object.keys(l.l)) { const lz = k.startsWith('luz') || k === 'negro', o = l.malla(k, PIEZAS[k](), lz ? brillo : mp, !lz && k !== 'muro'); if (k === 'muro') o.receiveShadow = true; g.add(o); } return g; };
   const grupo = (fn) => { const l = new Lote(R), g = new THREE.Group(); fn((t, x, y, z, a, b, c, col, o = {}) => l.pon(t, x, y, z, a, b, c, col, { g: PG, ...o })); raiz.add(vierte(l, g)); return g; }, rayos = [], nubes = [];
   // ---- ground: slabs, avenues, mosaic, drains, puddles and rubble ----
@@ -216,11 +229,12 @@ export function crearPlaza(D) {
   for (let c = 0; c < Math.round(1 + E); c++) { const z = zb0 + 1 + c * 3.2, w = anc(z) + 2, n = Math.round(w * 1.1), y0 = 12.5 + c * 1.5 + (E - 1) * 3; for (let i = 0; i <= n; i++) { const q = i / n * 2 - 1, y = y0 - (1 - q * q) * (3 + E); F.pon('caja', q * w, y, z, 2 * w / n * 1.04, 0.06, 0.06, 0x1c181c, { rz: Math.atan(2 * q * (3 + E) / w) }); if (i % 4 === 1) colgada((...a) => F.sano(...a), q * w, y, z, ent(1.1, 1.7)); else if (i % 4 === 3 && R() < 0.6) F.pon('cono', q * w, y - 0.4, z, 0.55, -ent(0.4, 0.8), 0.08, [T.tela, T.metal, 0x8a7a5c][i % 3], { v: 0.3, rz: ent(-0.3, 0.3) }); } }
 
   }
-  let ctx = null;
+  let ctx = null; const haces = [];
   if (!PL) {
     let esp = 1; const nf = Math.ceil((zf - zb0) / 4.4) + 1, tex = {}, agua = (w, h, vx, vy, k = 5, tipo = 'moco') => { const m = (tex[tipo] ??= pix(aguaTex(LIQ[tipo]).lienzo())).clone(); m.wrapS = m.wrapT = THREE.RepeatWrapping; m.repeat.set(w / k, h / k); m.needsUpdate = true; animas.push((t) => m.offset.set((t * vx * 0.4) % 1, (t * vy * 0.4) % 1)); return new THREE.MeshBasicMaterial({ map: m, side: THREE.DoubleSide }); };
     const plana = (w, h, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); raiz.add(m); return m; };
-    ctx = { raiz, grupo, nubes, anima: (f) => animas.push(f), rayo: (...a) => rayos.push(a), plana, tex: agua, emblema: (c) => emblema(c), pix, THREE, F, E, T, P, R, V, ent, de, tono, anc, zf, zb0, HW, PG, fuegos, humos, luces, recorte, estatua,
+    ctx = { raiz, grupo, nubes, anima: (f) => animas.push(f), rayo: (...a) => rayos.push(a), plana, tex: agua, emblema: (c) => emblema(c), pix, THREE, F, E, T, P, R, V, ent, de, tono, anc, zf, zb0, HW, PG, fuegos, humos, luces, recorte, estatua, foco, haces, Y: V(0, 1, 0), v3: V(0, 0, 0),
+      charco(color) { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), matLuz(), 1), q = new THREE.Matrix4(); m.frustumCulled = false; m.setColorAt(0, tono(color, 0.7)); haces.push(m); return (x, z, a, b = a) => { m.setMatrixAt(0, q.makeScale(a, 1, b).setPosition(x, 0.15, z)); m.instanceMatrix.needsUpdate = true; }; }, // a pool of light that moves
       lados(fn) { for (const s of [-1, 1]) { esp = -s; // the right wall mirrors the left one: that way pillars do not cover the windows
         for (let k = 0; k < nf; k++) { const z = zf - 0.4 - k * 4.4; F.M.makeRotationY(-s * (Math.PI / 2 - 0.28)).setPosition(s * (anc(z) + 2.6), 0, z); const e = esp, p = (t, x, y, w, a, b, c, col, o = {}) => F.pon(t, x * e, y, w, a, b, c, col, { g: PG, ...o, rz: (o.rz || 0) * e, ry: (o.ry || 0) * e }); fn({ k, s, q: (x, y, w) => V(x * e, y, w).applyMatrix4(F.M), p, lz: p }); } } F.M.identity(); },
       agua(w, d, x, y, z, [vx, vz], tipo) { plana(w, d, agua(w, d, vx, -vz, 5, tipo), x, y, z).rotation.x = -Math.PI / 2; }, cascada(w, h, x, z, tipo) { plana(w, h + 0.4, agua(w, h, 0, 1.6, 4, tipo), x, h / 2 - 0.2, z); },
@@ -232,7 +246,7 @@ export function crearPlaza(D) {
 
   vierte(F, raiz);
   const ml = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), matLuz(), Math.max(1, luces.length)); ml.frustumCulled = false; luces.forEach(([x, z, r, c], i) => { ml.setMatrixAt(i, mb.makeScale(r, 1, r * 0.85).setPosition(x, 0.14, z)); ml.setColorAt(i, c); }); if (!luces.length) ml.count = 0;
-  const encima = new THREE.Group(); encima.add(bb, ml); raiz.add(encima);
+  const encima = new THREE.Group(); encima.add(bb, ml, ...haces); raiz.add(encima);
   if (rayos.length) { // shafts of light coming through the windows
     const g = new THREE.PlaneGeometry(1, 1).translate(0, -0.5, 0), m = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, vertexShader: 'varying vec2 q; varying vec3 c; void main(){ q=position.xy; c=instanceColor; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; varying vec3 c; void main(){ float a=(1.+q.y)*smoothstep(.5,.3,abs(q.x)); gl_FragColor=vec4(c*floor(a*6.+.5)/6.,0.); }' }), rayos.length); m.frustumCulled = false;
     rayos.forEach(([x, y, z, w, h, rz, col, k = 0.14], i) => { m.setMatrixAt(i, new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, rz)), V(w, h, 1))); m.setColorAt(i, tono(col, k)); }); encima.add(m);

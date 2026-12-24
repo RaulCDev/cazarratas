@@ -29,7 +29,7 @@ test('with more grip you hold a whole bunch, and all of them come back', () => {
   const c = nueva({ tenazas: 1, te5: 5 }); for (let i = 0, k = 0; i < MAX; i++) if (c.est[i] === 1 && k++ < 12) { c.x[i] = 0.1 * k; c.z[i] = -4; } c.indexa(); assert.equal(agarra(c, 0.2, -4), 6); pasa(c, 0.2); assert.equal(arroja(c, 0, -4, 5, 0), 6); assert.equal(c.presas.length, 0); pasa(c, 2); assert.ok(cuadran(c)); for (let i = 0; i < MAX; i++) assert.notEqual(c.est[i], 3);
 });
 test('the lens needs a steady hand: it heats up while still and cools when it moves', () => {
-  const [c, i] = sola({ lupa: 1 }); c.hp[i] = c.hpM[i] = 1e5; const x = () => { c.x[i] = 0; c.z[i] = -4; c.indexa(); }; for (let k = 0; k < 60; k++) { x(); enfoca(c, 0, -4, 1 / 60); } const media = c.lupa.f; assert.ok(media > 0.5 && media < 1, `${media}`); for (let k = 0; k < 60; k++) { x(); enfoca(c, 0, -4, 1 / 60); } assert.equal(c.lupa.f, 1); const a = c.hp[i]; x(); enfoca(c, 0, -4, 1 / 60); const caliente = a - c.hp[i]; c.lupa = null; const b = c.hp[i]; x(); enfoca(c, 0, -4, 1 / 60); assert.ok(caliente > (b - c.hp[i]) * 5, 'focused it burns far more'); enfoca(c, 12, -4, 1 / 60); assert.ok(c.lupa.f < 0.1); assert.ok(c.fue[i] > 0, 'and sets fur on fire');
+  const [c, i] = sola({ lupa: 1 }); c.hp[i] = c.hpM[i] = 1e5; const x = () => { c.x[i] = 0; c.z[i] = -4; c.hp[i] = c.hpM[i]; c.indexa(); }, dosis = () => { x(); enfoca(c, 0, -4, 1 / 60); return c.hpM[i] - c.hp[i]; }; for (let k = 0; k < 60; k++) { x(); enfoca(c, 0, -4, 1 / 60); } const media = c.lupa.f; assert.ok(media > 0.5 && media < 1, `${media}`); for (let k = 0; k < 60; k++) { x(); enfoca(c, 0, -4, 1 / 60); } assert.equal(c.lupa.f, 1); const caliente = dosis(); c.lupa = null; assert.ok(caliente > dosis() * 5, 'focused it burns far more'); enfoca(c, 12, -4, 1 / 60); assert.ok(c.lupa.f < 0.1); assert.ok(c.fue[i] > 0, 'and sets fur on fire');
 });
 test('roasted rats pop, and the extra beams of the prism hunt on their own', () => {
   const c = nueva({ lupa: 1, lu9: 5, lu10: 5, lu11: 3 }), v = c.vivas; pasa(c, 3, () => enfoca(c, 0, -4, 1 / 60)); assert.equal(c.lupa.hilos.length, 3); assert.ok(c.vivas < v || c.e.muertes > 20, `${c.e.muertes}`); assert.ok(hay(c, 'palomita').length > 2);
@@ -38,7 +38,7 @@ test('the saw bounces off everything, never leaves the arena and stops in the en
   const c = nueva({ sierra: 1 }); assert.ok(lanzaSierra(c, 4, -10)); assert.equal(lanzaSierra(c, 4, -10), false, 'recharging'); for (let k = 0; k < 280; k++) { c.paso(1 / 60); for (const q of c.sierras) { assert.ok(q.z >= c.zb - 0.1 && q.z <= c.zf + 0.1, `z ${q.z}`); assert.ok(Math.abs(q.x) <= c.ancho(q.z, Math.sign(q.x)) + 0.1, `x ${q.x}`); } } assert.ok(hay(c, 'rebote').length > 3, `${hay(c, 'rebote').length} bounces`); assert.ok(c.e.muertes > 15, `${c.e.muertes}`); pasa(c, 1); assert.equal(c.sierras.length, 0); assert.ok(cuadran(c));
 });
 test('the drain drags them in, swallows them and spits out the ones that are left', () => {
-  const c = nueva({ desague: 1 }); duras(c); const cerca = () => c.en(0, -5, 1.6, () => {}), antes = cerca(); assert.ok(destapa(c, 0, -5)); assert.equal(destapa(c, 0, -5), false); pasa(c, 2.6); assert.ok(cerca() > antes + 4, `${antes} -> ${cerca()}`); pasa(c, 1); const e = hay(c, 'eructo')[0]; assert.ok(e && e.n > 0, 'spat out'); assert.equal(c.pilas.length, 0);
+  const c = nueva({ desague: 1 }); duras(c); const cerca = () => c.en(0, -5, 1.6, () => {}), antes = cerca(); assert.ok(destapa(c, 0, -5)); assert.equal(destapa(c, 0, -5), false); pasa(c, 1.4); assert.ok(cerca() > antes + 4, `${antes} -> ${cerca()}`); pasa(c, 2.2); const e = hay(c, 'eructo')[0]; assert.ok(e && e.n > 0, 'spat out'); assert.equal(c.pilas.length, 0);
   const d = nueva({ desague: 1 }); destapa(d, 0, -5); pasa(d, 3.6); assert.ok(d.e.muertes > 8, `${d.e.muertes}`); assert.ok(hay(d, 'muerte').some((q) => q.mu === MU.desague)); pasa(d, 2); assert.ok(cuadran(d));
 });
 test('voodoo: every rat of that kind feels the pin, and only them', () => {
@@ -54,7 +54,7 @@ test('sausage machine, guillotine and pendulum work on their own and leave their
 });
 test('fury and torment skills: kept combo, tips, second chances and a head start', () => {
   let [c, i] = sola({ fs14: 5, fs11: 1, furia: 1 }); c.cadena = 100; c.grado = 4; c.tCad = 0.01; c.paso(0.02); assert.equal(c.cadena, 50); assert.equal(c.grado, 3); for (let k = 0; k < 400; k++) c.paso(0.05); assert.equal(c.cadena, 0);
-  [c, i] = sola({ propinaX: 1, tt3: 5 }); c.hp[i] = c.hpM[i] = 1e6; c.golpe(0, -4, 0, i); assert.ok(c.e.oro > 0, 'a blow that does not kill pays'); assert.equal(c.est[i], 1);
+  [c, i] = sola({ propinaX: 1, tt3: 5 }); c.tipo[i] = Q('sargento'); c.hp[i] = c.hpM[i] = 1e6; c.golpe(0, -4, 0, i); assert.ok(c.e.oro > 0, 'a blow that does not kill pays'); assert.equal(c.est[i], 1);
   c = nueva({ tt5: 5, tt6: 5 }); c.S.segunda = 1; i = c.alguna(); c.golpe(c.x[i], c.z[i], 0, i); assert.equal(c.est[i], 1, 'comes round'); assert.equal(c.bis[i], 1); c.inv[i] = 0; c.hp[i] = 0.1; c.golpe(c.x[i], c.z[i], 0, i); assert.equal(c.est[i], 2, 'only once');
   const e = nuevo(); Object.assign(e.arbol, { furia: 1, fs1: 1, fs2: 1, fs5: 4 }); assert.ok(Math.abs(new Campo(e, azar(3)).furia - 0.4) < 1e-6); assert.ok(calc(e).furiaX > 3);
 });

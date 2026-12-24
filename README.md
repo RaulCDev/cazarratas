@@ -2,42 +2,60 @@
 
 **[▶ Play now: cazarratas.pages.dev](https://cazarratas.pages.dev)** (desktop and mobile, nothing to install)
 
-An incremental game: a gothic megacity of 9,999 Spires and 8,400 trillion rats. You start by clicking in the slums outside the walls and end up gassing entire squares. You get paid per dead rat.
+An incremental game: a gothic megacity of 9,999 Spires and 8,400 trillion rats. You start with one mallet in the slums outside the walls and end up drowning opera houses in fire, dynamite and brooms the size of a street. You get paid per dead rat.
 
-![The Spire, terrace by terrace](juego/img/aguja.png)
+![The Spire, district by district](juego/img/aguja.png)
 
 | | |
 |---|---|
-| ![The King's Banquet Hall](juego/img/horda.png) | ![The Lame Rat Tavern](juego/img/taberna.png) |
-| ![Deck of The Stowaway](juego/img/barco.png) | ![Archive of the Scribes](juego/img/archivo.png) |
-| ![The Great Foundry](juego/img/fundicion.png) | ![High Gardens](juego/img/jardines.png) |
+| ![The Grand Opera](juego/img/opera.png) | ![The Alchemists' Laboratory](juego/img/laboratorio.png) |
+| ![Royal Cheese Cellars](juego/img/queseria.png) | ![The Heart of the Clock](juego/img/relojeria.png) |
+| ![The Forgotten Gaol](juego/img/carcel.png) | ![Ossuary of the Nameless](juego/img/osario.png) |
+| ![The King's Banquet Hall](juego/img/horda.png) | ![The Shambles](juego/img/matadero.png) |
 
-![Skill tree](juego/img/arbol.png)
+## What is in it
+
+- **Sixteen districts in every Spire**, each with its own arena, furniture, horde and boss: slums, tavern, cheese cellars, foundry, slaughterhouse, cisterns, archive, gaol, cathedral, ossuary, airship deck, laboratory, gardens, clockwork, opera and the King's banquet hall. Rats come out from under the tables, through broken windows, down the rigging, out of skulls, cells and theatre boxes. Whatever is still climbing or falling can be hunted in mid-air for double pay.
+- **37 kinds of rat.** The rare ones do something of their own: they explode, split, steal, sing, bless the others, dig, float, turn their neighbours into rare ones or get up again after dying. Six bosses, and a vermin book to fill in.
+- **23 weapons and machines**, from the mallet to a flamethrower, a saw, a drain, a voodoo doll, a sausage machine, a guillotine and the Holy Broom. Each one kills in its own way.
+- **A skill tree with 940 skills in 31 branches.** 185 of them are choices: dead-end forks where only one option is active, and you can switch at any moment for free.
+- **One cat**, yours. It hunts, levels up, plugs burrows, comes when you whistle and wears whatever you put on it. The mallet can be dressed up too: head, handle and trail.
+- **Loot crates** with 133 pieces to collect and level up, relics, multipliers and jackpots; 97 feats, a daily gift and 14 random events (a gold rush, a heist, a piñata, a disco…).
+- **A dungeon.** Take prisoners with the tongs, tickle them, tug their tails, tempt them with cheese and make them talk. They know thirty secrets.
+- Combos, Holy Fury, critical hits, slot machines and numbers with far too many zeros.
+
+| | |
+|---|---|
+| ![Skill tree](juego/img/arbol.png) | ![The dungeon](juego/img/mazmorra.png) |
+| ![The workshop](juego/img/taller.png) | ![Opening a crate](juego/img/caja.png) |
 
 ## Playing
 
 Play [online](https://cazarratas.pages.dev), or locally: double-click `juego/index.html`, or run `npm install` and `npm run dev` and open http://localhost:8123 (it reloads when you save changes).
 
-- **Click** to strike. With "Tireless Hand" you can just hold the button.
-- **1 to 9, then 0**: mallet, poison, flamethrower, bell, whistle, crossbow, storm rod, powder keg, frost flask and cursed cheese. **A** skill tree, **M** map, **B** vermin.
-- **Wheel** zooms, **right button** drags the view (two fingers on mobile).
-- Each Spire has nine scenes: outer slums, tavern, foundry, cisterns, archive, cathedral, airship deck, gardens and the King's banquet hall. Rats climb onto tables and swim in the channels.
-- Rats come out from behind things: from under tables and pews, through broken windows, down the rigging, out of furnaces, bookcases and portraits. Any rat still climbing or falling can be hunted in mid-air for double pay. Each sector has more exits and a bigger arena. A cat next to a burrow plugs it; with the whistle (or a right-click on the burrow) you choose which one. When the cat leaves, everything that piled up rushes out in a stampede.
-- The **skill tree** has 583 skills in 19 branches; new weapons and branches appear as you climb. 113 of them are choices: dead-end forks where only one option is active, and you can switch at any moment for free.
-- Crows and turrets hunt on their own, next to the cats, automata, traps and censers.
-- Each weapon kills in its own way: crushed, thrown, melted, charred, sliced, burst by the bell…
-- **Settings** lets you switch between English and Spanish, and turn off blood, screen shake and sound.
+- **Click** to strike. With "Tireless Hand" you can just hold the button. A common rat always dies when you hit it head-on; the special ones take a few blows.
+- **1 to 9, 0, Q, W, E, R, Y, U**: your tools, in the order of the toolbar. **F** or **space**: Holy Fury, when the skull is full.
+- **A** skill tree, **M** map, **B** vermin book, **T** workshop, **C** open a crate, **P** dungeon.
+- **Right-click** on a burrow to send the cat there, or anywhere else to make it leap. **Wheel** zooms, and dragging with the right button moves the view (two fingers on mobile).
+- A cat on a burrow plugs it. When it leaves, everything that piled up rushes out in a stampede.
+- **Settings** lets you switch between English and Spanish, and turn off blood, screen shake, flashes, drums and sound.
 - The game saves itself in the browser, and your machines keep earning a little while you are away.
 
 ## How it is made
 
-3D with Three.js, but the creatures are flat 2D cut-outs that face the camera. Everything is drawn at low resolution and scaled up. File and variable names are in Spanish; comments are in English.
+3D with Three.js, but the creatures are flat 2D cut-outs that face the camera: they are modelled in 3D and baked into sprite sheets when the game starts. Everything is drawn at low resolution and scaled up. There are no image or sound files: models, icons, textures, music and effects are all made by the code. File and variable names are in Spanish; comments are in English.
 
-- `src/juego/logica.js`: sectors, rats, economy. `ramas.js`: the skill tree as data, one line per skill; `arbolado.js` turns it into costs and stats; `sitios.js`: where each skill is drawn (generated: run `node coloca.mjs` after touching `ramas.js`). `plano.js`: size, exits and furniture of each arena. `salidas.js`: where each rat comes from and how it gets down. `campo.js`: simulation. None of them depend on drawing.
+- **Rules, with no drawing at all**: `src/juego/logica.js` (sectors, rats, economy, saves), `ramas.js` (the skill tree as data, one line per skill), `arbolado.js` (turns it into costs and stats), `sitios.js` (where each skill is drawn; generated: run `node coloca.mjs` after touching `ramas.js`), `ajuste.js` (numbers that come out of the calibration scripts), `campo.js` (simulation), `tormentos.js` (cruel tools and machines), `jefes.js`, `eventos.js`, `tesoros.js` (crates and pieces), `logros.js`, `presos.js` and `confesiones.js` (the dungeon), `plano.js` (size, exits and furniture of each arena) and `salidas.js` (where each rat comes from and how it gets down).
+- **Scenes**: `escenas.js`, `interiores.js` and `exteriores.js`, with `ciudad.js`, `cosas.js` (furniture), `bocas.js` (burrows) and `ruina.js` (broken windows, rubble and corpses). `mapa.js` and `hitos.js`: the Spire and its landmarks.
+- **Creatures and effects**: `aspecto.js` (what each rat wears), `sprites.js`, `raster.js` (icons), `muertes.js`, `restos.js`, `numeros.js`, `sonido.js`.
+- **Screens**: `main.js` (loop and interface), `arbol.js`, `taller.js`, `apertura.js`, `mazmorra.js`, `tortura.js`, `libro.js`.
 - `src/juego/idioma.js`: language. English texts live in the code; `es.js` and the second argument of `T(en, es)` hold the Spanish ones.
-- `src/juego/sprites.js` and `raster.js`: sprites, icons and particles. `ciudad.js` and `cosas.js`: arenas, furniture and background city. `mapa.js`: the Spire. `escenas.js` (interiors) and `exteriores.js`: the scenes. `ruina.js`: broken windows, rubble and corpses in each scene. `muertes.js` and `restos.js`: death animations and blood. `bocas.js`: burrow types. `main.js`: loop and interface. `arbol.js`, `sonido.js`.
-- `src/motor/`: pixel art finish, materials and rat model.
-- `pruebas/`: `npm test` (rules), `node pruebas/bot.mjs` (pacing), `node pruebas/armas.mjs` (what each weapon contributes in each sector), `node pruebas/dureza.mjs` (how tough each sector must be to last as long as intended), `node pruebas/juego.mjs [folder]` (a real game in Chrome, with screenshots), `node pruebas/ver.mjs <folder> 0 1 2` (one screenshot per sector).
+- `src/motor/`: pixel art finish, materials and the models of rats, cat, mallet, crates and relics.
 - `concept/`: earlier sketches.
+
+### Tests and balance
+
+- `npm test`: the rules. `node pruebas/juego.mjs [folder] [part…]`: a real game in Chrome, with screenshots. `node pruebas/ver.mjs <folder> 0 1 2`: one screenshot per sector.
+- `node pruebas/dureza.mjs`: a bot plays the whole game and works out how tough each district must be to last as long as intended; it writes `ajuste.js`. `node pruebas/armas.mjs`: what each weapon contributes in each sector. `node pruebas/bot.mjs`: pacing.
 
 Before pushing changes: `npm run build`. To update the online version: `npm run publica`.

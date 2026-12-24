@@ -9,7 +9,7 @@ export const nuevoGato = (c) => ({ x: (c.R() - 0.5) * 8, z: c.zf - 2, y: 0, dir:
 function zarpazo(c, g, i, mueve = true) {
   const S = c.S, x = c.x[i], z = c.z[i]; g.dir = x < g.x ? -1 : 1;
   if (mueve) { if (Math.hypot(x - g.x, z - g.z) > 1) { g.ecos.push({ x: g.x, z: g.z, dir: g.dir, t: 0, f: g.f }); if (g.ecos.length > 9) g.ecos.shift(); } g.x = x - g.dir * 0.75; g.z = z + 0.05; }
-  const d = S.danoGato * (g.boca ? S.guardia : 1) * (g.mimo > 0 ? 1.5 : 1); c.golpea(x - g.dir * 0.8, z, 5.5); c.en(x, z, S.radioGato, (k) => c.dana(k, d, MU.zarpa)); c.emite('zarpa', x, z, { r: S.radioGato, dir: g.dir });
+  const d = S.danoGato * (g.boca ? S.guardia : 1) * (g.mimo > 0 ? 1.5 : 1); c.golpea(x - g.dir * 0.8, z, 5.5); c.en(x, z, S.radioGato, (k) => c.dana(k, d, MU.zarpa, false, 1, c.blanco(k, x, z))); c.emite('zarpa', x, z, { r: S.radioGato, dir: g.dir });
 }
 // a rat within reach that can be struck, at random so that the cat zigzags; special ones first
 function cercana(c, g, r) { let m = -1, v = 0; c.en(g.x, g.z, r, (i) => { if (c.bo[i] || c.inv[i] > 0) return; const p = c.R() + (c.especial(i) ? 1 : 0); if (p > v) { v = p; m = i; } }); return m; }
@@ -28,7 +28,7 @@ export function felino(c, dt) {
   g.tp += dt; g.cd -= dt; g.bus -= dt; g.mimo -= dt; g.orden -= dt; for (const q of g.ecos) q.t += dt; if (g.ecos.length && g.ecos[0].t > 0.22) g.ecos.shift();
   if (g.salto) { // in the air, on its way to where it was told
     const q = g.salto, k = Math.min(1, (q.t += dt / q.dur)); g.x = q.x0 + (q.x1 - q.x0) * k; g.z = q.z0 + (q.z1 - q.z0) * k; g.y = Math.sin(k * PI) * q.h; g.f = k; pose(g, 'salta'); if (k < 1) return;
-    g.salto = null; g.y = 0; g.cd = 0; if (q.b) g.boca = q.b; const R = S.radioGato * 2.6 * (q.b ? 0.7 : 1), d = S.danoGato * S.zarpas * S.fOrden; c.golpea(g.x, g.z, 9); c.manual = 1; c.en(g.x, g.z, R, (i) => c.dana(i, d, MU.zarpa)); c.manual = 0; c.emite('cae', g.x, g.z, { r: R }); return;
+    g.salto = null; g.y = 0; g.cd = 0; if (q.b) g.boca = q.b; const R = S.radioGato * 2.6 * (q.b ? 0.7 : 1), d = S.danoGato * S.zarpas * S.fOrden; c.golpea(g.x, g.z, 9); c.manual = 1; c.en(g.x, g.z, R, (i) => c.dana(i, d, MU.zarpa, false, 1, c.bajo(i, g.x, g.z, R * 0.6) ? 1 : 0)); c.manual = 0; c.emite('cae', g.x, g.z, { r: R }); return;
   }
   if (g.n > 0) { // striking: from rat to rat, one every few hundredths of a second
     g.ta += dt; g.f = Math.min(0.99, g.f + dt / 0.2); while (g.n > 0 && g.ta >= g.cada) { g.ta -= g.cada; const m = Math.min(g.n, g.junto); g.n -= m; for (let k = 0; k < m; k++) { const i = cercana(c, g, k ? 4 * r2 : 3.2 * r2); if (i < 0) { g.n = 0; break; } zarpazo(c, g, i, !k && !g.boca); if (!k) { g.f = 0.3; pose(g, 'zarpa'); } } } return;

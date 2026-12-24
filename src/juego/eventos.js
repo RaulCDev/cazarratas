@@ -37,7 +37,7 @@ export const EVENTOS = {
   robo: {
     n: T('The Heist', 'El gran robo'), d: T('Catch all the thieves before they get away!', '¡Atrapa a todas las ladronas antes de que huyan!'), c: '#b878ff', ico: 'saco', desde: 1, peso: 2.5, dur: 12.5, cuenta: true,
     inicia(c, q) { q.total = 8; const [x, z] = [0, c.zb + 3 * crece(c)]; for (let k = 0; k < 8; k++) if (mete(c, 'ladrona', x, z, 9, 7) < 0) q.total--; },
-    fin(c, q) { q.caja = porTanto(q, [[1, c.e.sector < 4 ? 'hierro' : 'oro'], [0.5, 'madera']]); if (q.n) cobra(c, bote(c, q.n * 1.5)); },
+    fin(c, q) { q.caja = porTanto(q, [[1, c.e.sector < 6 ? 'hierro' : 'oro'], [0.5, 'madera']]); if (q.n) cobra(c, bote(c, q.n * 1.5)); },
   },
   queso: {
     n: T('Cheese Rain', 'Lluvia de queso'), d: T('They come to eat, and more keeps falling!', '¡Vienen a comer y sigue cayendo más!'), c: '#ffe060', ico: 'queso', desde: 0, peso: 2, dur: 13, cola: 1, cada: 0.8,

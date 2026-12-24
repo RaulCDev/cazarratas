@@ -1,6 +1,6 @@
 // The cruel ones. Six tools (tongs, sun lens, circular saw, drain, voodoo doll and the Holy Broom) and three machines
 // (sausage machine, guillotine and pendulum). Only rules here: what they look like is in tortura.js.
-import { MU } from './campo.js';
+import { BLANCO, MU, MUERDE } from './campo.js';
 import { RATAS, TIPOS } from './logica.js';
 import { apresa, caben } from './presos.js';
 
@@ -17,7 +17,7 @@ export function agarra(c, x, z, diana = -1) {
   for (const i of l) { c.est[i] = 3; c.bo[i] = 0; c.aire[i] = c.tiro[i] = 0; c.vx[i] = c.vz[i] = 0; c.presas.push({ i, sac: 0, tipo: c.tipo[i] }); } c.indexa(); c.emite('agarra', x, z, { n: l.length, tipo: TIPOS[c.tipo[m]] }); return l.length;
 }
 // what cannot be lifted gets its nose pinched, four times a second
-export function pellizca(c, i, dt) { if (c.est[i] !== 1 || (c.pellizco -= dt) > 0) return -1; c.pellizco = 0.25; mano(c, () => { c.golpea(c.x[i], c.z[i], 2); c.dana(i, c.S.danoTen * 1.5, MU.pinza); }); c.emite('pellizco', c.x[i], c.z[i], { i }); return -1; }
+export function pellizca(c, i, dt) { if (c.est[i] !== 1 || (c.pellizco -= dt) > 0) return -1; c.pellizco = 0.25; mano(c, () => { c.golpea(c.x[i], c.z[i], 2); c.dana(i, c.S.danoTen * 1.5, MU.pinza, false, 1, MUERDE.pinza); }); c.emite('pellizco', c.x[i], c.z[i], { i }); return -1; }
 // every time the hand changes direction. Each rat has only so many coins on it
 export function zarandea(c, x, z) {
   const S = c.S; if (!c.presas.length) return 0; let oro = 0, quedan = 0; mano(c, () => { for (const p of c.presas) { if (p.sac < S.sacudidas) { p.sac++; oro += c.cobra(p.i, MU.pinza, false, false, S.oroSac); } quedan = Math.max(quedan, S.sacudidas - p.sac); c.hp[p.i] = Math.max(c.hpM[p.i] * 0.02, c.hp[p.i] - S.danoTen * 0.3); } });
@@ -30,7 +30,7 @@ export function encierra(c) { // the ones you are holding go down to the cells, 
 export const hayCelda = (c) => caben(c.e, c.S);
 export function arroja(c, x, z, vx = 0, vz = 0) {
   const l = c.presas; if (!l.length) return 0; c.presas = []; const v = Math.hypot(vx, vz), tope = 44 * Math.sqrt(c.E), k = (v > tope ? tope / v : 1) * c.S.fTen, w = c.ancho(z, x < 0 ? -1 : 1); x = lim(x, -w, w); z = lim(z, c.zb, c.zf);
-  l.forEach(({ i }, n) => { const a = n ? (c.R() - 0.5) * 0.34 : 0, f = k * (n ? 0.8 + c.R() * 0.4 : 1); c.est[i] = 1; c.x[i] = lim(x + (n ? (c.R() - 0.5) * 1.6 : 0), -w, w); c.z[i] = z; c.y[i] = c.altura(x, z) + 1.7; c.vx[i] = (vx * Math.cos(a) - vz * Math.sin(a)) * f; c.vz[i] = (vx * Math.sin(a) + vz * Math.cos(a)) * f; c.lanza(i, 3 + Math.min(6.5, v * 0.17)); c.tiro[i] = 1; });
+  l.forEach(({ i }, n) => { const a = n ? (c.R() - 0.5) * 0.34 : 0, f = k * (n ? 0.8 + c.R() * 0.4 : 1); c.est[i] = 1; c.x[i] = lim(x + (n ? (c.R() - 0.5) * 1.6 : 0), -w, w); c.z[i] = z; c.y[i] = c.altura(x, z) + 1.7; c.vx[i] = (vx * Math.cos(a) - vz * Math.sin(a)) * f; c.vz[i] = (vx * Math.sin(a) + vz * Math.cos(a)) * f; c.lanza(i, 3 + Math.min(6.5, v * 0.17)); c.tiro[i] = n ? 1 : 2; }); // 2: the one you were holding by the tail
   c.indexa(); c.emite('arroja', x, z, { n: l.length, v }); return l.length;
 }
 // flight of a thrown rat: it knocks down whatever it meets, bounces off the sides and ends up on the ground, on the wall or on the glass of your screen
@@ -38,9 +38,9 @@ export function vuelaTiro(c, i, dt) {
   const S = c.S; c.vy[i] -= 17 * dt; c.y[i] += c.vy[i] * dt; let x = c.x[i] + c.vx[i] * dt, z = c.z[i] + c.vz[i] * dt; const v = Math.hypot(c.vx[i], c.vz[i]), w = c.ancho(lim(z, c.zb, c.zf), x < 0 ? -1 : 1); c.gi[i] -= dt * (5 + v * 0.5);
   if (z < c.zb) { z = c.zb; if (c.vz[i] < -8 && estampa(c, i, x, z, MU.pared, v)) return; c.vz[i] *= -0.35; } else if (z > c.zf + 0.6) { z = c.zf; if (c.vz[i] > 8 && estampa(c, i, x, z, MU.cristal, v)) return; c.vz[i] *= -0.35; }
   if (Math.abs(x) > w) { x = Math.sign(x) * w; c.vx[i] *= -0.6; if (v > 10) c.emite('rebota', x, z, { y: c.y[i] }); }
-  c.x[i] = x; c.z[i] = z; const s = c.altura(x, z); if (v > 9 && c.y[i] < s + 1.5) mano(c, () => { c.golpea(x - c.vx[i] / v, z - c.vz[i] / v, 6); c.en(x, z, Math.sqrt(c.E), (j) => { if (j !== i && !c.tiro[j]) { c.dana(j, S.danoTen * 0.6, MU.pinza, false, 0.5); if (c.est[j] === 1 && j !== c.jefe && !c.aire[j] && S.bolos && c.R() < S.bolos) derriba(c, j, c.vx[i] / v, c.vz[i] / v); } }); });
+  c.x[i] = x; c.z[i] = z; const s = c.altura(x, z); if (v > 9 && c.y[i] < s + 1.5) mano(c, () => { c.golpea(x - c.vx[i] / v, z - c.vz[i] / v, 6); c.en(x, z, Math.sqrt(c.E), (j) => { if (j !== i && !c.tiro[j]) { c.dana(j, S.danoTen * 0.6, MU.pinza, false, 0.5, c.tiro[i] > 1 ? MUERDE.pinza : 0); if (c.est[j] === 1 && j !== c.jefe && !c.aire[j] && S.bolos && c.R() < S.bolos) derriba(c, j, c.vx[i] / v, c.vz[i] / v); } }); });
   if (c.y[i] > s || c.vy[i] >= 0) return;
-  c.y[i] = s; c.aire[i] = c.tiro[i] = 0; c.gi[i] = 0; c.a[i] = Math.atan2(c.vz[i], c.vx[i]); const f = 1 + v / 16; let n = 0; mano(c, () => { c.golpea(x, z, 5 + v * 0.12); c.en(x, z, S.radioTen * (0.8 + Math.min(0.5, v / 60)), (j) => { if (j !== i && !c.tiro[j]) { n++; c.dana(j, S.danoTen * f, MU.pinza); } }); if (v > 4) c.dana(i, c.hpM[i] * 0.6 + S.danoTen * 2 * f, MU.pinza); }); if (c.est[i] === 1) { c.vx[i] *= 0.4; c.vz[i] *= 0.4; c.par[i] = Math.max(c.par[i], 0.8); } c.emite('estrella', x, z, { v, n, r: S.radioTen });
+  const jefa = c.tiro[i] > 1; c.y[i] = s; c.aire[i] = c.tiro[i] = 0; c.gi[i] = 0; c.a[i] = Math.atan2(c.vz[i], c.vx[i]); const f = 1 + v / 16; let n = 0; mano(c, () => { c.golpea(x, z, 5 + v * 0.12); c.en(x, z, S.radioTen * (0.8 + Math.min(0.5, v / 60)), (j) => { if (j !== i && !c.tiro[j]) { n++; c.dana(j, S.danoTen * f, MU.pinza, false, 1, v > 9 && jefa && c.bajo(j, x, z) ? 1 : 0); } }); if (v > 4) c.dana(i, c.hpM[i] * 0.6 + S.danoTen * 2 * f, MU.pinza); }); if (c.est[i] === 1) { c.vx[i] *= 0.4; c.vz[i] *= 0.4; c.par[i] = Math.max(c.par[i], 0.8); } c.emite('estrella', x, z, { v, n, r: S.radioTen });
 }
 const derriba = (c, j, a, b) => { c.vx[j] = (a + (c.R() - 0.5) * 0.8) * 12; c.vz[j] = (b + (c.R() - 0.5) * 0.8) * 9; c.lanza(j, 5 + c.R() * 3); if (c.rel[j] > 0) c.rel[j] = -1; };
 function estampa(c, i, x, z, mu, v) { // against the wall at the back, or against the screen
@@ -50,7 +50,7 @@ function estampa(c, i, x, z, mu, v) { // against the wall at the back, or agains
 // ---- sun lens: hold it still. The spot gets smaller and hotter, and rats go off like popcorn ----
 export function enfoca(c, x, z, dt) {
   const S = c.S; if (!S.lupa) return false; const q = c.lupa ||= { x, z, f: 0, hilos: [], t: 0 }, k = crece(c), d = Math.hypot(x - q.x, z - q.z) / k; q.x = x; q.z = z; q.t += dt; q.f = lim(q.f + dt / S.tFoco - Math.max(0, d - dt * 1.2) * 0.2, 0, 1); q.r = S.radioLupa * (1.8 - 0.8 * q.f);
-  const quema = (a, b, f) => { c.golpea(a, b, 1); c.en(a, b, q.r, (i) => { if (q.f > 0.5 && !c.bo[i]) c.fue[i] = Math.max(c.fue[i], 1.4); c.dana(i, S.dpsLupa * (0.15 + 0.85 * q.f * q.f) * f * dt, MU.lupa, false, dt * 1.5); }); };
+  const quema = (a, b, f) => { const k = (0.15 + 0.85 * q.f * q.f) * f * dt; c.golpea(a, b, 1); c.en(a, b, q.r, (i) => { if (q.f > 0.5 && !c.bo[i]) c.fue[i] = Math.max(c.fue[i], 1.4); c.dana(i, S.dpsLupa * k, MU.lupa, false, dt * 1.5, f === 1 && c.bajo(i, a, b) ? MUERDE.lupa * k : 0); }); };
   mano(c, () => { quema(x, z, 1); while (q.hilos.length < S.prisma) q.hilos.push({ i: -1, x, z }); q.hilos.length = Math.max(0, Math.min(q.hilos.length, S.prisma)); for (const h of q.hilos) { if (h.i < 0 || c.est[h.i] !== 1) h.i = c.alguna(); if (h.i < 0) continue; const p = Math.min(1, dt * 7); h.x += (c.x[h.i] - h.x) * p; h.z += (c.z[h.i] - h.z) * p; quema(h.x, h.z, 0.5); } }); return true;
 }
 
@@ -64,7 +64,7 @@ function pasoSierras(c, dt) {
     q.t += dt; q.g += dt * 24; let choca = false; q.x += q.vx * dt; q.z += q.vz * dt; const w = c.ancho(lim(q.z, c.zb, c.zf), q.x < 0 ? -1 : 1) - 0.4; if (Math.abs(q.x) > w) { q.x = Math.sign(q.x) * w; q.vx = -Math.sign(q.x) * Math.abs(q.vx); choca = true; } if (q.z < c.zb + 0.3) { q.z = c.zb + 0.3; q.vz = Math.abs(q.vz); choca = true; } else if (q.z > c.zf - 0.2) { q.z = c.zf - 0.2; q.vz = -Math.abs(q.vz); choca = true; }
     const o = c.estorbo(q.x, q.z, 0.5); if (o) { const a = q.x - o.x, b = q.z - o.z, l = Math.hypot(a, b) || 1, nx = a / l, nz = b / l, p = q.vx * nx + q.vz * nz; q.x = o.x + nx * (o.r + 0.52); q.z = o.z + nz * (o.r + 0.52); if (p < 0) { q.vx -= 2 * p * nx; q.vz -= 2 * p * nz; choca = true; } }
     if (choca) { q.n++; c.emite('rebote', q.x, q.z, { n: q.n }); const v = Math.hypot(q.vx, q.vz), i = S.iman && c.R() < S.iman ? c.denso(r * 1.5) : -1; if (i >= 0) { const a = Math.atan2(c.z[i] - q.z, c.x[i] - q.x); q.vx = Math.cos(a) * v; q.vz = Math.sin(a) * v; } else { const a = Math.atan2(q.vz, q.vx) + (c.R() - 0.5) * 0.3; q.vx = Math.cos(a) * v; q.vz = Math.sin(a) * v; } } // on every bounce it may look for the thickest of the crowd
-    const v = Math.hypot(q.vx, q.vz) || 1, d = S.danoSierra * (1 + S.afila * Math.min(30, q.n)) * dt; mano(c, () => { c.golpea(q.x - q.vx / v * r, q.z - q.vz / v * r, 6); c.en(q.x, q.z, r, (i) => c.dana(i, d, MU.sierra, false, dt * 3)); });
+    const v = Math.hypot(q.vx, q.vz) || 1, d = S.danoSierra * (1 + S.afila * Math.min(30, q.n)) * dt; mano(c, () => { c.golpea(q.x - q.vx / v * r, q.z - q.vz / v * r, 6); c.en(q.x, q.z, r, (i) => c.dana(i, d, MU.sierra, false, dt * 3, MUERDE.sierra * dt)); });
   } if (c.sierras.length) c.sierras = c.sierras.filter((q) => q.t < q.dur || (c.emite('sierraFin', q.x, q.z, {}), false));
 }
 
@@ -75,7 +75,7 @@ export function remolino(c, x, z, dt, p) { // where the current takes something 
 }
 function pasoDesagues(c, dt) {
   const S = c.S; for (const q of c.pilas) {
-    q.t += dt; if ((q.tic += dt) >= 0.2) { const h = q.tic; q.tic = 0; mano(c, () => { c.en(q.x, q.z, q.r, (i) => { if (c.bo[i] || c.aire[i]) return; const l = Math.hypot(c.x[i] - q.x, c.z[i] - q.z); if (l < q.r * 0.26) { c.golpea(c.x[i], c.z[i], 0); if (c.dana(i, S.danoDes, MU.desague, false, 0.6)) q.n++; } else c.dana(i, S.danoDes * 0.12 * h, MU.desague, false, 0.1); }); }); }
+    q.t += dt; if ((q.tic += dt) >= 0.2) { const h = q.tic; q.tic = 0; mano(c, () => { c.en(q.x, q.z, q.r, (i) => { if (c.bo[i] || c.aire[i]) return; const l = Math.hypot(c.x[i] - q.x, c.z[i] - q.z); if (l < q.r * 0.26) { c.golpea(c.x[i], c.z[i], 0); if (c.dana(i, S.danoDes, MU.desague, false, 0.6, MUERDE.desague)) q.n++; } else c.dana(i, S.danoDes * 0.12 * h, MU.desague, false, 0.1); }); }); }
     if (q.t < q.dur) continue; let n = 0; c.en(q.x, q.z, q.r * 0.55, (i) => { if (c.bo[i] || c.aire[i] || i === c.jefe || c.marca[i] === 2) return; const a = Math.atan2(c.z[i] - q.z, c.x[i] - q.x) + (c.R() - 0.5), f = 4 + c.R() * 7; n++; c.vx[i] = Math.cos(a) * f; c.vz[i] = Math.sin(a) * f * 0.7; if (S.escupe) mano(c, () => c.dana(i, S.danoDes * S.escupe, MU.desague)); if (c.est[i] === 1) c.lanza(i, 8 + c.R() * 5); }); c.emite('eructo', q.x, q.z, { r: q.r, n, tragadas: q.n }); // it cannot take any more, and spits them out into the air, where they pay double
   } if (c.pilas.length) c.pilas = c.pilas.filter((q) => q.t < q.dur);
 }
@@ -84,7 +84,7 @@ function pasoDesagues(c, dt) {
 export function clava(c, x, z, diana = -1) {
   const S = c.S, R = c.R; if (!S.vudu || c.cdVudu > 0) return false; const m = diana >= 0 && c.est[diana] === 1 ? diana : c.cerca(x, z, 2 * Math.sqrt(c.E)); if (m >= 0) c.muneco = c.tipo[m]; if (c.muneco === null) return false;
   const t = c.muneco, l = [], tope = S.nVudu * c.holgado ** 0.5; for (let k = 0, o = Math.floor(R() * c.nl); k < c.nl && l.length < tope; k++) { const i = c.lista[(k + o) % c.nl]; if (c.est[i] === 1 && c.tipo[i] === t && i !== m) l.push(i); } if (m >= 0) l.unshift(m); if (!l.length) { c.muneco = null; return false; }
-  c.cdVudu = 1 / S.vVudu; const crit = R() < S.critVudu, d = S.danoVudu * (crit ? 4 : 1), pts = []; mano(c, () => { for (const i of l) { if (pts.length < 40) pts.push([c.x[i], c.y[i], c.z[i]]); c.golpea(c.x[i] - 0.3, c.z[i], 1); c.dana(i, i === c.jefe ? d * S.jefeVudu : d, MU.vudu, crit); } if (S.ecoVudu) for (let k = 0; k < c.nl; k++) { const i = c.lista[k]; if (c.est[i] === 1 && c.tipo[i] !== t && !c.bo[i]) c.dana(i, d * S.ecoVudu, MU.vudu, false, 0.1); } });
+  c.cdVudu = 1 / S.vVudu; const crit = R() < S.critVudu, d = S.danoVudu * (crit ? 4 : 1), pts = []; mano(c, () => { for (const i of l) { if (pts.length < 40) pts.push([c.x[i], c.y[i], c.z[i]]); c.golpea(c.x[i] - 0.3, c.z[i], 1); c.dana(i, i === c.jefe ? d * S.jefeVudu : d, MU.vudu, crit, 1, MUERDE.vudu * (crit ? 4 : 1)); } if (S.ecoVudu) for (let k = 0; k < c.nl; k++) { const i = c.lista[k]; if (c.est[i] === 1 && c.tipo[i] !== t && !c.bo[i]) c.dana(i, d * S.ecoVudu, MU.vudu, false, 0.1); } });
   c.emite('alfiler', x, z, { tipo: TIPOS[t], n: l.length, crit, pts }); return true;
 }
 
@@ -103,19 +103,19 @@ function pasoMaquinas(c, dt, dm) {
   while (c.choriceras.length < S.choriceras) { const n = c.choriceras.length, l = n % 2 ? -1 : 1, tapa = (x, z) => c.estorbo(x, z, 1.3) || c.estorbo(x, z + 2, 1.4) || c.estorbo(x, z + 4, 1.4) || c.bocas.some((b) => Math.hypot(b.x - x, b.z - z) < 3.6) || c.choriceras.some((b) => Math.hypot(b.x - x, b.z - z) < 4.5); let x, z; for (let k = 0; k < 9; k++) { z = c.zb + 3 + ((n * 0.618 + 0.3 + k * 0.111) % 1) * (c.zf - c.zb - 6); x = l * (c.ancho(z, l) - 2.6); if (!tapa(x, z)) break; } c.choriceras.push({ x, z, dir: -l, cd: 1 + R(), da: 0, n: 0 }); } // where no piece of furniture hides them
   for (const q of c.choriceras) {
     q.da = Math.max(0, q.da - dt * 1.6); if ((q.cd -= dm) > 0) continue; const l = []; c.en(q.x, q.z, S.radioCho, (i) => { if (!c.bo[i] && !c.aire[i] && i !== c.jefe && c.marca[i] !== 2 && c.marca[i] !== 4 && !(c.inv[i] > 0)) l.push([(c.x[i] - q.x) ** 2 + (c.z[i] - q.z) ** 2, i]); }); if (!l.length) { q.cd = 0.3; continue; }
-    l.sort((a, b) => a[0] - b[0]); q.cd = 2 / S.vCho; q.da = 1; let n = 0; for (const [, i] of l.slice(0, Math.ceil(S.bocado * c.holgado))) { const a = q.x + q.dir * 0.5 - c.x[i], b = q.z - c.z[i]; c.golpea(c.x[i] - a, c.z[i] - b, 0); if (c.dana(i, S.danoCho, MU.chorizo)) { n++; c.vx[i] = a / 0.45; c.vz[i] = b / 0.45; } else if (c.est[i] === 1) { const d = Math.hypot(a, b) || 1; c.vx[i] = a / d * 8; c.vz[i] = b / d * 8; } } if (n) { q.n += n; c.emite('chorizo', q.x, q.z, { n, dir: q.dir }); }
+    l.sort((a, b) => a[0] - b[0]); q.cd = 2 / S.vCho; q.da = 1; let n = 0; for (const [, i] of l.slice(0, Math.ceil(S.bocado * c.holgado))) { const a = q.x + q.dir * 0.5 - c.x[i], b = q.z - c.z[i]; c.golpea(c.x[i] - a, c.z[i] - b, 0); if (c.dana(i, S.danoCho, MU.chorizo, false, 1, MUERDE.chorizo)) { n++; c.vx[i] = a / 0.45; c.vz[i] = b / 0.45; } else if (c.est[i] === 1) { const d = Math.hypot(a, b) || 1; c.vx[i] = a / d * 8; c.vz[i] = b / d * 8; } } if (n) { q.n += n; c.emite('chorizo', q.x, q.z, { n, dir: q.dir }); }
   }
   // guillotine: always for the toughest one
   while (c.guillotinas.length < S.guillotinas) c.guillotinas.push({ i: -1, x: 0, z: -400, cd: 0.8 + R() * 2, cae: 0, queda: 0 });
   for (const q of c.guillotinas) {
-    if (q.queda > 0) q.queda -= dt; if (q.cae > 0) { q.cae -= dm / 0.6; if (q.i >= 0 && c.est[q.i] === 1) { q.x = c.x[q.i]; q.z = c.z[q.i]; if (q.i !== c.jefe) c.par[q.i] = Math.max(c.par[q.i], 0.15); } if (q.cae > 0) continue; q.cae = 0; q.queda = 0.55; q.cd = 3.2 / S.vGui; c.golpea(q.x, q.z + 0.6, 4); const J = q.i === c.jefe; let n = 0; c.en(q.x, q.z, S.radioGui, (i) => { if (!c.bo[i] && c.dana(i, i === q.i ? S.danoGui + c.hpM[i] * S.pctGui * (J ? 0.06 : 1) : S.danoGui * 0.5, MU.guillotina)) n++; }); c.emite('guillotina', q.x, q.z, { r: S.radioGui, n }); continue; }
+    if (q.queda > 0) q.queda -= dt; if (q.cae > 0) { q.cae -= dm / 0.6; if (q.i >= 0 && c.est[q.i] === 1) { q.x = c.x[q.i]; q.z = c.z[q.i]; if (q.i !== c.jefe) c.par[q.i] = Math.max(c.par[q.i], 0.15); } if (q.cae > 0) continue; q.cae = 0; q.queda = 0.55; q.cd = 2.2 / S.vGui; c.golpea(q.x, q.z + 0.6, 4); const J = q.i === c.jefe; let n = 0; c.en(q.x, q.z, S.radioGui, (i) => { if (!c.bo[i] && c.dana(i, i === q.i ? S.danoGui + c.hpM[i] * S.pctGui * (J ? 0.025 : 1) : S.danoGui * 0.5, MU.guillotina)) n++; }); c.emite('guillotina', q.x, q.z, { r: S.radioGui, n }); continue; }
     if ((q.cd -= dm) > 0) continue; let m = -1, v = 0; if (c.jefe >= 0 && c.est[c.jefe] === 1 && R() < 0.6) m = c.jefe; else for (let k = 0; k < 16; k++) { const i = c.alguna(); if (i >= 0 && !c.bo[i] && !c.aire[i] && i !== c.jefe && !c.esquiva(i) && !(c.inv[i] > 0) && c.hp[i] > v) { v = c.hp[i]; m = i; } } if (m < 0) { q.cd = 0.3; continue; } q.i = m; q.x = c.x[m]; q.z = c.z[m]; q.cae = 1; q.queda = 0; c.emite('filo', q.x, q.z, {});
   }
   // pendulum: hangs from far above, swings from side to side and walks slowly along the arena
   while (c.pendulos.length < S.pendulos) { const n = c.pendulos.length; c.pendulos.push({ f: n * 1.9, z: c.zb + 3 + ((n * 0.45 + 0.35) % 1) * (c.zf - c.zb - 5), dz: n % 2 ? -1 : 1, x: 0, y: 9, a: 0 }); }
   for (const q of c.pendulos) {
     const L = LARGO_PENDULO * c.E, x0 = q.x; q.f += dm * 1.7 * S.vPen; q.z += q.dz * dm * 0.85 * Math.sqrt(c.E); if (q.z > c.zf - 1.2) { q.z = c.zf - 1.2; q.dz = -1; } else if (q.z < c.zb + 1.2) { q.z = c.zb + 1.2; q.dz = 1; } q.a = Math.sin(q.f) * APERTURA; q.x = Math.sin(q.a) * L; q.y = L * (1 - Math.cos(q.a)); const pasa = Math.floor(q.f / Math.PI + 0.5); if (pasa !== q.pasa) { q.pasa = pasa; c.emite('vaiven', q.x, q.z, {}); }
-    if (q.y > 1.7 * crece(c)) continue; const a = Math.min(x0, q.x), b = Math.max(x0, q.x), d = q.x > x0 ? 1 : -1; for (let k = 0; k < c.nl; k++) { const i = c.lista[k], x = c.x[i]; if (c.est[i] !== 1 || x < a || x >= b || Math.abs(c.z[i] - q.z) > S.radioPen || c.bo[i]) continue; c.golpea(x - d, c.z[i], 9); c.dana(i, S.danoPen, MU.pendulo, false, 0.5); } // everything it goes over, once per swing
+    if (q.y > 1.7 * crece(c)) continue; const a = Math.min(x0, q.x), b = Math.max(x0, q.x), d = q.x > x0 ? 1 : -1; for (let k = 0; k < c.nl; k++) { const i = c.lista[k], x = c.x[i]; if (c.est[i] !== 1 || x < a || x >= b || Math.abs(c.z[i] - q.z) > S.radioPen || c.bo[i]) continue; c.golpea(x - d, c.z[i], 9); c.dana(i, S.danoPen, MU.pendulo, false, 0.5, Math.abs(c.z[i] - q.z) < BLANCO * Math.sqrt(c.E) ? 1 : 0); } // everything it goes over, once per swing
   }
 }
 export function pasoTormentos(c, dt, dm) { c.cdVudu -= dt; if (c.sierras.length) pasoSierras(c, dt); if (c.pilas.length) pasoDesagues(c, dt); pasoEscoba(c, dt); pasoMaquinas(c, dt, dm); }

@@ -32,6 +32,9 @@ export const ASPECTO = {
   cofre: { lomo: 0x94683c, vientre: 0xdcb884, piel: PIEL, gordo: 1.1, pesada: true, a: ['cofre'] },
   obispa: { lomo: 0xb89cd8, vientre: 0xf0e4ff, piel: 0xe8b0c8, a: ['mitra'] },
   minera: { lomo: 0x8a7462, vientre: 0xc8b094, piel: PIEL, gordo: 1.08, oreja: 1.12, cabeza: 1.2, a: ['minero'] },
+  presidiaria: { lomo: 0xb4a698, vientre: 0xe0d6c8, piel: PIEL, gordo: 1.04, ceja: true, pesada: true, a: ['preso'] },
+  mutante: { lomo: 0x24b8a0, vientre: 0xb8f4d4, piel: 0xe088d8, mancha: 0xb048d8, pat: 1, mp: [10, 0.32, 3], ojo: 0xffe040, pelo: 0.18, a: ['probeta'] },
+  diva: { lomo: 0xe8a884, vientre: 0xffe4cc, piel: 0xf4a4a4, gordo: 1.3, pelo: 0.12, pestana: true, pesada: true, a: ['diva'] },
   papa: { lomo: 0xa88468, vientre: 0xf0dcc4, piel: PIEL, gordo: 1.16, nariz: 0xff2030, a: ['navidad', 'regalos'] },
 };
 export const JEFES = { // in a bigger cell

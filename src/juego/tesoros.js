@@ -194,7 +194,7 @@ export const PRECIO = { madera: 30, hierro: 110, oro: 420 }, FORJA = [40, 160, 6
 const PIEDAD = [12, 50]; // you never open more than this without an epic or a legendary piece
 export const suerteDe = (s = 0) => 1 + s;
 export const probs = (tipo, suerte = 0) => { const p = PROB[tipo].map((v, r) => v * (1 + suerte) ** (r - 1 > 0 ? r - 1 : 0)), s = p.reduce((a, b) => a + b); return p.map((v) => v / s * 100); };
-export function sorteaCaja(R, suerte = 0, sector = 0) { const p = R(), f = 1 + suerte * 0.5; return p < 0.01 * f && sector > 3 ? 'maldita' : p < 0.07 * f ? 'oro' : p < 0.29 * f ? 'hierro' : 'madera'; }
+export function sorteaCaja(R, suerte = 0, sector = 0) { const p = R(), f = 1 + suerte * 0.5; return p < 0.01 * f && sector > 5 ? 'maldita' : p < 0.07 * f ? 'oro' : p < 0.29 * f ? 'hierro' : 'madera'; }
 const elige = (R, l) => { let s = l.reduce((a, [, p]) => a + p, 0) * R(); for (const [q, p] of l) if ((s -= p) < 0) return q; return l[0][0]; };
 function pieza(e, tipo, R, suerte) { // a piece of a random rarity; the ones you do not have come up more often
   const p = e.piedad ||= [0, 0]; let r = elige(R, probs(tipo, suerte).map((v, i) => [i, v])); if (p[1] + 1 >= PIEDAD[1]) r = 3; else if (p[0] + 1 >= PIEDAD[0]) r = Math.max(2, r); p[0] = r >= 2 ? 0 : p[0] + 1; p[1] = r === 3 ? 0 : p[1] + 1;

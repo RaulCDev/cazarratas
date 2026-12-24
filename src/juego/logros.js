@@ -4,7 +4,7 @@ import { T } from './idioma.js';
 import { COLECCION, DEL_GATO, TESOROS, TOPE, cuantasTengo } from './tesoros.js';
 import { RATAS, TIPOS, num } from './logica.js';
 
-const suma = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0), C = (k) => (e) => e.cuenta?.[k] || 0, V = (k) => (e) => e.vistas?.[k] || 0, JEFES = TIPOS.filter((k) => RATAS[k].jefe), RARAS = TIPOS.filter((k) => RATAS[k].pago > 1 && !RATAS[k].jefe && !RATAS[k].fiesta);
+const suma = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0), C = (k) => (e) => e.cuenta?.[k] || 0, V = (k) => (e) => e.vistas?.[k] || 0, JEFES = TIPOS.filter((k) => RATAS[k].jefe), RARAS = TIPOS.filter((k) => RATAS[k].pago > 1 && !RATAS[k].jefe && !RATAS[k].fiesta && !RATAS[k].evento);
 const VALOR = {
   muertes: (e) => e.muertes, combo: (e) => e.mejorCombo || 0, sector: (e) => e.sector, oro: (e) => e.ganado, tiempo: (e) => Math.floor(e.tiempo / 60), habs: (e) => suma(e.arbol) - 1, armas: (e) => ['frasco', 'fuego', 'ballesta', 'vara', 'barril', 'hielo', 'queso', 'campana', 'tenazas', 'lupa', 'sierra', 'desague', 'vudu', 'escoba'].filter((k) => e.arbol?.[k]).length,
   raras: (e) => RARAS.filter((k) => e.vistas?.[k]).length, jefes: (e) => JEFES.reduce((s, k) => s + (e.vistas?.[k] || 0), 0), jefesD: (e) => JEFES.filter((k) => e.vistas?.[k]).length, diamante: V('diamante'), hucha: V('hucha'), hueso: V('hueso'), globo: V('globo'), ladrona: V('ladrona'), papa: V('papa'), cria: V('cria'), rey: V('rey'),
@@ -34,8 +34,8 @@ j2 | oro | 6 | jefesD | Royal Flush | Escalera real | Defeat the six different b
 j3 | oro | 25 | jefes | Headhunter | Cazador de cabezas | Defeat # bosses | Derrota a # jefes
 j4 | hierro | 10 | escudos | Shield? What Shield? | ¿Qué escudo? | Break # boss shields | Rompe # escudos de jefe
 r1 | madera | 5 | raras | Collector's Eye | Ojo de coleccionista | Discover # kinds of special rat | Descubre # tipos de rata especial
-r2 | hierro | 12 | raras | Ratologist | Ratólogo | Discover # kinds of special rat | Descubre # tipos de rata especial
-r3 | oro | 19 | raras | Complete Bestiary | Bestiario completo | Discover every kind of special rat | Descubre todos los tipos de rata especial
+r2 | hierro | 14 | raras | Ratologist | Ratólogo | Discover # kinds of special rat | Descubre # tipos de rata especial
+r3 | oro | 23 | raras | Complete Bestiary | Bestiario completo | Discover every kind of special rat | Descubre todos los tipos de rata especial
 r4 | hierro | 1 | diamante | Diamonds Are Forever | Un diamante es para siempre | Catch a Diamond Rat | Caza una Rata de diamante
 r5 | maldita | 10 | diamante | Crown Jewels | Las joyas de la corona | Catch # Diamond Rats | Caza # Ratas de diamante
 r6 | madera | 25 | hucha | Breaking the Bank | Romper la hucha | Smash # Piggy Bank Rats | Rompe # Ratas hucha

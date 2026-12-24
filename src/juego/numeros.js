@@ -31,14 +31,19 @@ export function letras(g, txt, x, y, est = 'hueso', k = 2, al = 0.5, alfa = 1) {
   let X = x - ancho(txt, est, k) * al; k *= ESC; const Y = y - (PIE - 7.5) * k; g.imageSmoothingEnabled = false; if (alfa !== 1) g.globalAlpha = alfa; for (const ch of txt) { const q = glifo(ch, est); g.drawImage(q.c, X, Y, q.w * k, ALTO * k); X += q.a * k; } if (alfa !== 1) g.globalAlpha = 1;
 }
 
-// ---- floating numbers: they pop, fly in an arc and shrink. `vibra` makes them tremble ----
+// ---- floating numbers: they pop, fly in an arc and shrink. `vibra` makes them tremble. They never cover one another: the newest one stays put and pushes the older ones up, and
+// when the same one comes up again in the same place there is a single label that keeps count ----
 const flot = [];
-export function flota(txt, x, y, z, est = 'oro', k = 2, dura = 0.9, vibra = 0) { if (flot.length > 46) flot.shift(); const v = (Math.random() - 0.5) * 2; flot.push({ txt, x, y, z, est, k: fija(k), dura, vibra, t: 0, vx: v * 34, vy: -(118 + Math.random() * 36) }); }
+export function flota(txt, x, y, z, est = 'oro', k = 2, dura = 0.9, vibra = 0) {
+  const j = flot.findIndex((q) => q.txt === txt && q.est === est && q.t < 0.7 && Math.abs(q.x - x) < 6 && Math.abs(q.z - z) < 5); if (j >= 0) { const f = flot.splice(j, 1)[0]; f.n++; f.w = ancho(`${txt} x${f.n}`, est, f.k); if (f.t > 0.09) { f.y0 = (f.y0 || 0) + f.vy * f.t * 0.6; f.t = 0; } flot.push(f); return; }
+  if (flot.length > 26) flot.shift(); const v = (Math.random() - 0.5) * 2; k = fija(k); flot.push({ txt, x, y, z, est, k, dura, vibra, t: 0, n: 1, y0: 0, w: ancho(txt, est, k), h: 19 * k * ESC, oy: 0, vx: v * 34, vy: -(118 + Math.random() * 36) }); }
 export const nFlot = () => flot.length, limpiaFlot = () => { flot.length = 0; vuelan.length = 0; };
 export function pintaFlot(g, dt, donde) { // donde(x, y, z) => [x, y] on screen
-  for (let i = flot.length - 1; i >= 0; i--) {
-    const f = flot[i]; if ((f.t += dt) > f.dura) { flot.splice(i, 1); continue; } const [X, Y] = donde(f.x, f.y, f.z), t = f.t, q = 1 - t / f.dura, s = t < 0.07 ? 0.5 + t / 0.07 * 0.95 : t < 0.18 ? 1.45 - (t - 0.07) / 0.11 * 0.45 : q < 0.25 ? 0.55 + q * 1.8 : 1;
-    const dx = f.vx * t, dy = f.vy * t * (1 - 0.42 * Math.min(1, t)) , b = f.vibra && t < 0.4 ? f.vibra * (1 - t / 0.4) : 0; letras(g, f.txt, Math.round(X + dx + (Math.random() - 0.5) * b), Math.round(Y + dy + (Math.random() - 0.5) * b), f.est, f.k * s, 0.5, q < 0.16 ? q / 0.16 : 1);
+  for (let i = flot.length - 1; i >= 0; i--) { const f = flot[i]; if ((f.t += dt) > f.dura) { flot.splice(i, 1); continue; } const [X, Y] = donde(f.x, f.y, f.z), t = f.t; f.X = X + f.vx * t; f.Y = Y + f.vy * t * (1 - 0.42 * Math.min(1, t)) + Math.max(-90, f.y0); }
+  const puestos = []; for (let i = flot.length - 1; i >= 0; i--) { const f = flot[i]; let y = f.Y, sube = 1; for (let v = 0; sube && v < 12; v++) { sube = 0; for (const p of puestos) if (Math.abs(p.X - f.X) < (p.w + f.w) / 2 && Math.abs(p.y - y) < (p.h + f.h) / 2 - 1) { y = p.y - (p.h + f.h) / 2; sube = 1; } } f.oy += (y - f.Y - f.oy) * Math.min(1, dt * 16); puestos.push({ X: f.X, y, w: f.w, h: f.h }); }
+  for (const f of flot) {
+    const t = f.t, q = 1 - t / f.dura, s = t < 0.07 ? 0.5 + t / 0.07 * 0.95 : t < 0.18 ? 1.45 - (t - 0.07) / 0.11 * 0.45 : q < 0.25 ? 0.55 + q * 1.8 : 1, b = f.vibra && t < 0.4 ? f.vibra * (1 - t / 0.4) : 0;
+    letras(g, f.n > 1 ? `${f.txt} x${f.n}` : f.txt, Math.round(f.X + (Math.random() - 0.5) * b), Math.round(f.Y + f.oy + (Math.random() - 0.5) * b), f.est, f.k * s, 0.5, q < 0.16 ? q / 0.16 : 1);
   }
 }
 
