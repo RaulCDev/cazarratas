@@ -62,8 +62,47 @@ const S = {
   grazna: [0.4, () => { const f = az(480, 640); for (let i = 0; i < 2; i++) tono(f, f * 0.7, 0.14, 0.05, 'sawtooth', i * 0.19, 0.02); }],
   campana: [0.5, () => { [65, 131, 156, 196, 261, 349, 466, 587].forEach((f, i) => tono(f, f * 0.996, 4.6 - i * 0.45, 0.36 / (1 + i * 0.5), 'sine')); soplo(2400, 0.06, 0.5, 'bandpass'); tono(48, 30, 1.4, 0.6, 'sine'); }],
   jefe: [1, () => { [65, 98, 77].forEach((f, i) => { tono(f, f, 0.7, 0.4, 'sawtooth', i * 0.28, 0.06); tono(f * 1.01, f, 0.7, 0.3, 'sawtooth', i * 0.28, 0.06); }); grito(0.12, 0.7, 0.6); tono(38, 30, 1.6, 0.6, 'sine'); }],
+  // the cat
+  brinca: [0.1, () => { soplo(500, 0.22, 0.2, 'bandpass', 0, 2600, 2, 0.05); maulla(0.05, az(0.12, 0.2)); }],
+  cae: [0.1, () => { peso(0.7, 0.9); tono(70, 26, 0.3, 0.6, 'sine'); soplo(1400, 0.12, 0.5, 'bandpass', 0, 5200, 2); humedo(0.5, 0.03); crujido(5, 0.4); }],
+  mimo: [0.6, () => { maulla(0.07, 0.42); for (let i = 0; i < 26; i++) tono(az(26, 31), 24, 0.03, 0.4, 'triangle', 0.35 + i * 0.042); [12, 14, 16].forEach((n, i) => campanilla(grado(n), 0.3, 0.05, 0.1 + i * 0.09)); }],
+  gatoNivel: [0.4, () => { maulla(0.06, 0.3); [7, 9, 10, 12, 14].forEach((n, i) => campanilla(grado(n), 0.5, 0.1, 0.1 + i * 0.07)); }],
+  // special rats
+  calderilla: [0.04, () => { for (let i = 0; i < 4; i++) { const f = grado(14 + Math.floor(az(0, 5))); tono(f, f * 1.02, 0.07, 0.06, 'triangle', i * az(0.012, 0.03)); } tono(az(700, 900), 500, 0.05, 0.12, 'triangle'); }],
+  hucha: [0.2, () => { SF.cristal(); for (let i = 0; i < 16; i++) { const f = grado(12 + Math.floor(az(0, 8))); tono(f, f, 0.12, 0.05, 'triangle', 0.03 + i * az(0.02, 0.045)); } }],
+  esquirla: [0.03, (q = 0) => { const n = 8 + Math.round((1 - q) * 14); campanilla(grado(n), 0.35, 0.14); campanilla(grado(n + 2), 0.2, 0.06, 0.03); soplo(6500, 0.05, 0.25, 'highpass'); }], // each chip of the diamond climbs one note
+  diamante: [0.5, () => { for (let i = 0; i < 18; i++) campanilla(grado(8 + i), 0.5, 0.09, i * 0.035); soplo(7000, 1.1, 0.16, 'highpass', 0, 9500, 1, 0.2); tono(raiz, raiz * 2, 0.8, 0.12, 'triangle', 0, 0.1); }],
+  huesos: [0.1, () => { for (let i = 0; i < 9; i++) { const f = az(700, 1500); tono(f, f * 0.8, 0.035, 0.12, 'triangle', i * az(0.02, 0.045)); } crujido(5, 0.3); }],
+  coraza: [0.1, () => { for (const [m, v] of [[1, 0.12], [2.76, 0.08], [5.4, 0.05]]) tono(520 * m, 500 * m, 0.5 / m ** 0.3, v, 'sine'); soplo(3000, 0.06, 0.6, 'bandpass', 0, 1200); crujido(6, 0.3, 0.05); }],
+  esfuma: [0.08, () => { soplo(1800, 0.25, 0.22, 'bandpass', 0, 6000, 3, 0.03); for (let i = 0; i < 4; i++) tono(az(900, 1700), 2600, 0.1, 0.035, 'sine', i * 0.03); }],
+  recarga: [0.3, () => { [5, 7, 9, 12].forEach((n, i) => { tono(grado(n), grado(n), 0.16, 0.06, 'square', i * 0.05, 0.004); }); soplo(900, 0.4, 0.2, 'bandpass', 0, 6000, 2, 0.15); }],
+  cuerda: [0.3, () => { for (let i = 0; i < 14; i++) soplo(2400 + i * 160, 0.018, 0.3, 'bandpass', i * 0.026, 1800, 6); campanilla(grado(12), 0.7, 0.12, 0.38); }],
+  crias: [0.2, () => { for (let i = 0; i < 7; i++) grito(0.05, 0.07, i * 0.05); humedo(0.4); }],
+  pinchazo: [0.05, () => { soplo(5000, 0.04, 1, 'highpass'); tono(900, 180, 0.12, 0.2, 'triangle'); }],
+  // bosses
+  escudo: [0.03, (q = 0) => { const f = grado(6 + Math.round((1 - q) * 12)); for (const [m, v] of [[1, 0.16], [2.4, 0.07]]) tono(f * m, f * m * 0.98, 0.18, v, 'triangle'); soplo(3400, 0.03, 0.4, 'bandpass', 0, 1800); }],
+  rompeEscudo: [0.5, () => { SF.cristal(); tono(110, 24, 0.6, 1, 'sine'); soplo(4200, 0.5, 0.8, 'lowpass', 0, 200); for (let i = 0; i < 10; i++) campanilla(grado(8 + i), 0.3, 0.08, 0.05 + i * 0.03); }],
+  llama: [0.5, () => { [98, 131, 98].forEach((f, i) => { tono(f, f, 0.24, 0.24, 'sawtooth', i * 0.16, 0.02); tono(f * 1.5, f * 1.5, 0.24, 0.12, 'sawtooth', i * 0.16, 0.02); }); }],
+  amaga: [0.2, () => { tono(420, 640, 0.09, 0.16, 'square'); tono(420, 640, 0.09, 0.16, 'square', 0.13); }],
+  embiste: [0.3, () => { soplo(240, 0.9, 0.8, 'lowpass', 0, 700, 1, 0.1); tono(60, 90, 0.8, 0.5, 'sawtooth', 0, 0.1); }],
+  pisoton: [0.2, () => { tono(90, 20, 0.7, 1, 'sine'); soplo(900, 0.5, 0.9, 'lowpass', 0, 60); crujido(10, 0.5, 0.02); humedo(0.7, 0.03, 0.6); }],
+  // black hole
+  agujero: [0.3, () => { tono(60, 340, 1, 0.3, 'sine', 0, 0.3); soplo(200, 1.1, 0.4, 'bandpass', 0, 3200, 3, 0.8); }],
+  implota: [0.2, () => { tono(200, 18, 0.7, 1, 'sine'); soplo(5200, 0.5, 0.7, 'lowpass', 0, 80); }],
+  // loot
+  cajaCae: [0.2, () => { peso(0.8, 0.9); tono(200, 120, 0.1, 0.2, 'triangle'); crujido(3, 0.3); [10, 12, 15].forEach((n, i) => campanilla(grado(n), 0.45, 0.11, 0.12 + i * 0.07)); }],
+  tic: [0.012, (q = 0) => { const f = 900 + q * 900; tono(f, f * 0.7, 0.025, 0.16, 'square'); soplo(3000, 0.012, 0.25, 'bandpass', 0, 2000, 4); }], // the reel
+  tiembla: [0.05, (n = 1) => { soplo(400 + n * 300, 0.09, 0.3 + n * 0.1, 'bandpass', 0, 300, 2); tono(80 + n * 24, 60, 0.09, 0.3, 'triangle'); }],
+  abre: [0.2, () => { tono(130, 40, 0.3, 0.8, 'sine'); soplo(900, 0.6, 0.5, 'bandpass', 0, 6500, 1.4, 0.12); crujido(5, 0.4); }],
+  premio: [0.05, (r = 0) => { const L = [[7, 9], [7, 9, 12, 14], [7, 9, 10, 12, 14, 17], [5, 7, 9, 10, 12, 14, 15, 17, 19, 22]][r]; L.forEach((n, i) => { campanilla(grado(n), 0.4 + r * 0.2, 0.12, i * (0.06 - r * 0.004)); if (r > 1) tono(grado(n) / 2, grado(n) / 2, 0.3, 0.05, 'square', i * 0.055, 0.004); }); if (r > 1) { tono(raiz / 2, raiz / 4, 0.9, 0.7, 'sine'); soplo(600, 1, 0.35, 'bandpass', 0, 7000, 1.2, 0.35); } if (r > 2) for (const m of [1, 1.26, 1.498, 2, 2.52]) { tono(raiz * m, raiz * m, 2.4, 0.07, 'sawtooth', 0.5, 0.03); tono(raiz * m * 1.007, raiz * m, 2.4, 0.05, 'sawtooth', 0.5, 0.03); } }],
+  logro: [0.3, () => { [5, 9, 12, 14, 17].forEach((n, i) => campanilla(grado(n), 0.7, 0.12, i * 0.09)); [1, 1.26, 1.5].forEach((m) => tono(raiz * m, raiz * m, 0.9, 0.06, 'triangle', 0.1, 0.05)); }],
+  evento: [0.8, () => { [0, 0.13, 0.26].forEach((d) => tono(raiz * 2, raiz * 2, 0.1, 0.16, 'square', d, 0.004)); tono(raiz * 3, raiz * 3, 0.5, 0.16, 'square', 0.39, 0.004); soplo(700, 0.9, 0.3, 'bandpass', 0, 5200, 1.5, 0.3); }],
+  equipa: [0.05, () => { soplo(2600, 0.08, 0.5, 'bandpass', 0, 900, 2); tono(210, 150, 0.08, 0.3, 'triangle'); [9, 12, 14].forEach((n, i) => campanilla(grado(n), 0.3, 0.09, 0.03 + i * 0.05)); }],
+  forja: [0.1, () => { for (const [m, v] of [[1, 0.14], [2.76, 0.08], [5.4, 0.04]]) tono(760 * m, 750 * m, 0.7 / m ** 0.3, v, 'sine'); peso(1.2, 0.5); soplo(5000, 0.1, 0.3, 'highpass'); }],
   victoria: [1, () => [262, 330, 392, 523, 659, 784].forEach((f, i) => tono(f, f, 0.5, 0.14, 'square', i * 0.11, 0.01))],
 };
+const SF = { cristal: () => { for (let i = 0; i < 6; i++) { const f = az(2600, 5600); tono(f, f * 0.8, az(0.05, 0.16), 0.07, 'triangle', i * az(0.008, 0.03)); } soplo(4800, 0.07, 0.4, 'highpass'); } };
+function maulla(v, largo) { const t = ac.currentTime, o = ac.createOscillator(), q = ac.createBiquadFilter(), f = az(520, 680); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.8, t); o.frequency.linearRampToValueAtTime(f * 1.5, t + largo * 0.35); o.frequency.linearRampToValueAtTime(f, t + largo); q.type = 'bandpass'; q.Q.value = 3; q.frequency.setValueAtTime(900, t); q.frequency.linearRampToValueAtTime(2100, t + largo * 0.4); q.frequency.linearRampToValueAtTime(1000, t + largo); o.connect(q).connect(env(v * 3, t, largo, 0.03)); o.start(t); o.stop(t + largo + 0.02); }
 // pan: from -1 (left) to 1. dato: whatever each sound needs (how many fell, for instance)
 export function suena(k, pan = 0, dato) {
   if (!son.si || !ac || ac.state !== 'running') return; const [min, f] = S[k], t = ac.currentTime; if (t - (ult[k] ?? -9) < min) return; ult[k] = t;

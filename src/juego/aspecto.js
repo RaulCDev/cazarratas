@@ -1,0 +1,46 @@
+// What each kind of rat looks like: colours, fur pattern, proportions and accessories. The models are in motor/fauna.js.
+import { esqueleto, gelatina, nudo, rata } from '../motor/fauna.js';
+import { metal, tono } from '../motor/tono.js';
+
+const PIEL = 0xe89a94;
+export const ASPECTO = {
+  // the horde
+  comun: { lomo: 0x8a6846, vientre: 0xcdb48e, piel: PIEL },
+  parda: { lomo: 0xa4602c, vientre: 0xe0ac70, piel: PIEL, oreja: 1.15, gordo: 0.94 },
+  negra: { lomo: 0x4e4854, vientre: 0x857a84, piel: 0xc08890, ojo: 0xffc040, gordo: 0.9, largo: 1.06, cola: 1.1 },
+  raton: { lomo: 0x9a96a0, vientre: 0xe4dcdc, piel: 0xffb0b0, oreja: 1.65, cabeza: 1.25, escala: 0.8, cola: 1.15 },
+  tinosa: { lomo: 0x7a7050, vientre: 0xb4a47c, piel: 0xc88a78, mancha: 0xe0a08c, pat: 1, mp: [9, 0.36, 2], pelo: 0.36, rota: true, gordo: 0.88, ceja: true, ojo: 0xffd040 },
+  manchada: { lomo: 0xf0e8dc, vientre: 0xffffff, piel: 0xffb0a8, mancha: 0x4a3c3c, pat: 3, mp: [8, 0.02, 1], manchaH: 0x4a3c3c, mpH: [8, -9, 1], pelo: 0.14, orejaM: 0x4a3c3c },
+  // special ones
+  lazo: { lomo: 0xff86b8, vientre: 0xffd8e8, piel: 0xffb8c0, ojo: 0x4a1030, pestana: true, pelo: 0.12, oreja: 1.15, a: ['lazo'] },
+  dorada: { lomo: 0xf6b428, vientre: 0xffe898, piel: 0xffcf90, ojo: 0x3a1c08, brillo: 16, pelo: 0.05, contraste: 1.25, a: ['corona'] },
+  albina: { lomo: 0xe4ecff, vientre: 0xffffff, piel: 0xffb8c0, ojo: 0xe82038, gordo: 0.84, largo: 1.12, pelo: 0.12, a: ['bufanda'] },
+  bomba: { lomo: 0xee7020, vientre: 0xffc070, piel: 0xf0a888, ceja: true, a: ['dinamita'] },
+  peste: { lomo: 0x5a9c34, vientre: 0xb4d468, piel: 0xb8c468, mancha: 0xa8e048, pat: 1, mp: [10, 0.33, 4], pelo: 0.3, a: ['peste'] },
+  ladrona: { lomo: 0x8458c0, vientre: 0xc4a4e8, piel: 0xe0a8d0, a: ['antifaz', 'saco'] },
+  sargento: { lomo: 0xc03228, vientre: 0xf09070, piel: 0xe89484, gordo: 1.14, ceja: true, a: ['casco'] },
+  hucha: { lomo: 0xffa0b4, vientre: 0xffd0d8, piel: 0xff8ca4, gordo: 1.5, pelo: 0, brillo: 18, cola: 0.6, pata: 0.8, pesada: true, a: ['hucha'] },
+  clueca: { lomo: 0xa07858, vientre: 0xf0c8a8, piel: PIEL, gordo: 1.26, largo: 1.06, ceja: true, pesada: true, a: ['crias'] },
+  cria: { lomo: 0xf4a8a8, vientre: 0xffd0cc, piel: 0xffb8b4, escala: 0.5, cabeza: 1.5, oreja: 0.6, pelo: 0, cola: 0.8 },
+  hueso: { modelo: esqueleto },
+  globo: { lomo: 0xc09468, vientre: 0xf0dcb8, piel: PIEL, gordo: 1.05, flota: 0.12, escala: 0.8, cola: 0.8, a: ['globos'] },
+  maga: { lomo: 0x7c8cb4, vientre: 0xd4dcf0, piel: 0xe0b0c0, a: ['mago'] },
+  acero: { lomo: 0x5a5460, vientre: 0x8c8490, piel: 0xb88890, gordo: 1.08, pesada: true, a: ['armadura'] },
+  reloj: { lomo: 0xc88a3c, vientre: 0xe8b868, piel: 0xa87840, ojo: 0x60f0ff, brillo: 18, pelo: 0, contraste: 1.3, oreja: 0.95, a: ['cuerda'], metal: true },
+  moco: { modelo: gelatina, lomo: 0x5ad848 },
+  diamante: { lomo: 0x7ce0ff, vientre: 0xd8f8ff, piel: 0xa8ecff, ojo: 0x1030a0, facetas: true, pelo: 0, contraste: 1.35, nariz: 0xffffff },
+  cofre: { lomo: 0x94683c, vientre: 0xdcb884, piel: PIEL, gordo: 1.1, pesada: true, a: ['cofre'] },
+  obispa: { lomo: 0xb89cd8, vientre: 0xf0e4ff, piel: 0xe8b0c8, a: ['mitra'] },
+  papa: { lomo: 0xa88468, vientre: 0xf0dcc4, piel: PIEL, gordo: 1.16, nariz: 0xff2030, a: ['navidad', 'regalos'] },
+};
+export const JEFES = { // in a bigger cell
+  rey: { lomo: 0x6a3488, vientre: 0xb080c8, piel: 0xe098b8, ojo: 0xff4028, gordo: 1.3, ceja: true, pesada: true, a: ['capa', 'corona', 'cetro'] },
+  carnicera: { lomo: 0xb07c70, vientre: 0xf0c8b8, piel: 0xe09088, gordo: 1.42, ceja: true, pesada: true, a: ['delantal'] },
+  caldera: { lomo: 0x7a6a68, vientre: 0x988884, piel: 0xa07040, gordo: 1.15, pesada: true, a: ['caldera'], metal: true },
+  abadesa: { lomo: 0x7c9440, vientre: 0xc8d878, piel: 0xb0b860, gordo: 1.2, pelo: 0.34, pesada: true, a: ['abadesa'] },
+  verdugo: { lomo: 0x54404c, vientre: 0x8c7078, piel: 0xb07c84, gordo: 1.25, pesada: true, a: ['verdugo'] },
+  nudo: { modelo: nudo, lomo: 0x8a4a34, vientre: 0xd8a078, piel: PIEL, ceja: true },
+};
+export function crea(d) {
+  if (d.modelo) return d.modelo(d); const q = { ...d }; if (d.metal) { q.cuerpoM = metal(d.lomo, { vientre: d.vientre, corte: 0.12 }); q.pielM = metal(d.piel); } if (typeof d.orejaM === 'number') q.orejaM = tono(d.orejaM); return rata(q);
+}

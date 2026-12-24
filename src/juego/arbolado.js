@@ -2,6 +2,7 @@
 import { ARMA, DATO, EFECTO, RAMAS, TEXTO } from './ramas.js';
 import { SITIOS } from './sitios.js';
 import { IDIOMA, T } from './idioma.js';
+import { equipo } from './tesoros.js';
 
 const es = IDIOMA === 'es', idi = (l) => l[es ? 1 : 0], TOPE = 22; // the last skills of every branch cost about 10^22 coins
 const r1 = (x) => { const y = Math.abs(x) >= 20 ? Math.round(x) : Math.round(x * 100) / 100; return y.toLocaleString(es ? 'es-ES' : 'en-US', { maximumFractionDigits: 2 }); };
@@ -27,7 +28,7 @@ const APUNTES = { // texts that do not fit the pattern: (value, level) => senten
 };
 // Base damages rise with the sector where each weapon appears: a new weapon has to matter on the day you get it.
 const ESCUDO = { veneno: ['poison flasks', 'frascos de veneno'], bomba: ['powder kegs', 'barriles de pólvora'], rayo: ['lightning', 'rayos'], hielo: ['frost flasks', 'frascos de escarcha'], queso: ['cursed cheese', 'quesos malditos'] };
-const PRIMERA = { nGato: ['They hunt on their own', 'Cazan solos'], nTrampa: ['They bite every rat that steps nearby', 'Muerden a todas las que pisan cerca'], nAuto: ['They mow down everything in the way', 'Siegan todo a su paso'], nCuervo: ['They dive on the rats on their own', 'Se lanzan solos en picado sobre las ratas'], nTorre: ['They shoot on their own from the edges', 'Disparan solas desde los bordes'], nIncen: ['They release poison clouds on their own', 'Sueltan solos nubes de veneno'] };
+const PRIMERA = { nGato: ['A cat of your own: it hunts by itself, comes when you whistle and plugs burrows', 'Un gato para ti: caza solo, viene cuando silbas y tapa madrigueras'], nTrampa: ['They bite every rat that steps nearby', 'Muerden a todas las que pisan cerca'], nAuto: ['They mow down everything in the way', 'Siegan todo a su paso'], nCuervo: ['They dive on the rats on their own', 'Se lanzan solos en picado sobre las ratas'], nTorre: ['They shoot on their own from the edges', 'Disparan solas desde los bordes'], nIncen: ['They release poison clouds on their own', 'Sueltan solos nubes de veneno'] };
 // the sentence for one effect at a given level
 function frase([s, op, x], l, nombreRata) {
   const v = op === '*' ? x ** l : x * l; if (APUNTES[s]) return APUNTES[s](v, l); const [a, b] = s.split('.');
@@ -38,6 +39,7 @@ function frase([s, op, x], l, nombreRata) {
   if (t === 'x') return v >= 1 ? `${n}: x${r1(v)}` : `${n}: −${pc(1 - v)}`; if (t === 'c') return `${n}: ${pc(v)}`; if (t === 'd') return `${n}: ${mas(v)}${pc(Math.abs(v))}`;
   if (t === 's') return `${n}: ${mas(v)}${r1(Math.abs(v))} s`; if (t === 'n') return `${n}: ${mas(v)}${r1(Math.abs(v))}${fin}`; return `${n}: ${mas(v)}${pc(Math.abs(v))}`;
 }
+export const describe = (ef, nombreRata) => ef.map((f) => frase(f, 1, nombreRata)).join('. ') + (ef.length ? '.' : ''); // for the pieces of the workshop
 const efectos = (t) => t.split(/\s+/).filter(Boolean).map((q) => { const m = q.match(/^([A-Za-z.]+)([*+-])([\d.]+)$/); if (!m) throw new Error(`bad effect: ${q}`); return [m[1], m[2] === '*' ? '*' : '+', m[2] === '-' ? -m[3] : +m[3]]; });
 const icoDe = ([s], rama) => { const [a, b] = s.split('.'); return a === 'escudero' ? 'escudero' : a === 'peso' ? 'lazo' : a === 'incenso' ? DATO[s][3] : EFECTO[a] && b ? EFECTO[a][3] : DATO[s]?.[3] || { brazo: 'brazo', ancho: 'onda', mano: 'mano', sismo: 'grieta', giro: 'guadana', estela: 'gota', omega: 'calavera', queso: 'queso', veneno: 'frasco' }[a] || RAMAS[rama][0]; };
 
@@ -60,18 +62,19 @@ export function planta(nombreRata) {
 const ARMAS_NUM = Object.entries(RAMAS).filter(([, r]) => r[5]).map(([k]) => TEXTO[k].trim().split('|')[0].trim()); // the skill that gives each weapon
 export const MAQUINAS = ['zarpa', 'cepo', 'siega', 'pico', 'perno'];
 // everything the simulation needs to know, from what the player owns
-export function calc({ arbol, elige = {} }) {
-  const v = {}; for (const id in arbol) { const l = arbol[id], n = ARBOL[GRUPOS[id] ? GRUPOS[id][elige[id] || 0] : id]; if (l && n) for (const [s, op, x] of n.ef) v[s] = op === '*' ? (v[s] ?? 1) * x ** l : (v[s] ?? 0) + x * l; }
+export function calc(e) {
+  const { arbol, elige = {} } = e, v = {}; for (const id in arbol) { const l = arbol[id], n = ARBOL[GRUPOS[id] ? GRUPOS[id][elige[id] || 0] : id]; if (l && n) for (const [s, op, x] of n.ef) v[s] = op === '*' ? (v[s] ?? 1) * x ** l : (v[s] ?? 0) + x * l; }
+  for (const [s, op, x] of equipo(e)) v[s] = op === '*' ? (v[s] ?? 1) * x : (v[s] ?? 0) + x;
   const X = (k) => v[k] ?? 1, A = (k) => v[k] ?? 0, P = (k) => Math.max(0.1, 1 + (v[k] ?? 0)), n = (k) => (arbol[RAIZ[k]] ? Math.max(1, A(k)) : 0);
   const armas = 1 + ARMAS_NUM.filter((id) => arbol[id]).length, dano = (1 + A('brazo')) * X('dano') * (1 + A('porArma') * armas), maq = dano * X('maq'), herr = dano * X('herr'), ar = P('area'), cd = X('cd'); // the shared damage everything builds on
   const al = {}; for (const m of Object.keys(ARMA)) { al[m] = {}; for (const f of Object.keys(EFECTO)) al[m][f] = A(`${f}.${m}`); }
   const peso = {}; for (const k in v) if (k.startsWith('peso.')) peso[k.slice(5)] = v[k];
   return {
     dano, al, peso, jefe: 1 + A('jefe'), esp: 1 + A('esp'), armas,
-    mazo: dano * X('dMazo'), radio: radioMazo(A('ancho')) * P('rMazo') * ar, onda: A('ondaMazo'), sismo: A('sismo') ? cadaSismo(A('sismo')) : 0, remate: A('remate'), vuelo: 2 + A('vuelo'),
+    mazo: dano * X('dMazo'), radio: (radioMazo(A('ancho')) || (A('rMazo') > 0 ? 0.55 : 0)) * P('rMazo') * ar, onda: A('ondaMazo'), sismo: A('sismo') ? cadaSismo(Math.floor(A('sismo'))) : 0, remate: A('remate'), vuelo: 2 + A('vuelo'),
     directo: 3 + A('directo'), tCadena: 2 + A('tCadena'), oroGrado: 0.05 + A('oroGrado'), tFuria: 8 + A('tFuria'), furiaX: 3 * P('dFuria'), oroFuria: 2 + A('oroFuria'), vFuria: P('vFuria'),
-    auto: A('mano') ? (3.5 + A('mano')) * P('vMazo') : 0, crit: A('crit'), critX: (3 + A('critX')) * X('dCrit'), superCrit: A('superCrit'), replica: A('replica'), dReplica: P('dReplica'), oroCrit: P('oroCrit'), doble: A('doble'), combo: A('combo'), critMaq: A('critMaq'), recarga: A('recarga'),
-    gatos: n('nGato'), danoGato: 1.5 * maq * X('dGato'), radioGato: (0.7 + 0.12) * P('rGato') * ar, prisa: P('vGato'), guardia: P('guardia'),
+    auto: A('mano') ? (3.5 + A('mano')) * P('vMazo') : 0, crit: A('crit'), critX: (3 + A('critX')) * X('dCrit'), superCrit: A('superCrit'), replica: Math.floor(A('replica')), rayoMazo: A('rayoMazo'), agujero: A('agujero'), suerte: A('suerte'), dReplica: P('dReplica'), oroCrit: P('oroCrit'), doble: A('doble'), combo: A('combo'), critMaq: A('critMaq'), recarga: A('recarga'),
+    gatos: n('nGato') ? 1 : 0, zarpas: n('nGato'), cdOrden: 9 * X('cdOrden'), fOrden: 4 * P('fOrden'), danoGato: 1.5 * maq * X('dGato'), radioGato: (0.7 + 0.12) * P('rGato') * ar, prisa: P('vGato'), guardia: P('guardia'),
     trampas: n('nTrampa'), danoCepo: 6 * maq * X('dTrampa'), radioCepo: 0.9 * P('rTrampa') * ar, vCepo: P('vTrampa'),
     automatas: n('nAuto'), danoAuto: 230 * maq * X('dAuto'), radioAuto: 1.4 * P('rAuto') * ar, vAuto: P('vAuto'), giro: A('giro') ? cadaGiro(A('giro')) : 0, estelaF: A('estela.quema'), estelaV: A('estela.veneno'),
     cuervos: n('nCuervo'), danoCuervo: 42 * maq * X('dCuervo'), radioCuervo: 0.95 * P('rCuervo') * ar, vCuervo: P('vCuervo'),

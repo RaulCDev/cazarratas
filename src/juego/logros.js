@@ -1,0 +1,90 @@
+// Feats: each one adds 2 % to everything you are paid, for ever, and most of them come with a crate.
+// key | crate | goal | value it looks at | English name | Spanish name | English text | Spanish text   (# is the goal)
+import { T } from './idioma.js';
+import { COLECCION, DEL_GATO, TESOROS, TOPE, cuantasTengo } from './tesoros.js';
+import { RATAS, TIPOS, num } from './logica.js';
+
+const suma = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0), C = (k) => (e) => e.cuenta?.[k] || 0, V = (k) => (e) => e.vistas?.[k] || 0, JEFES = TIPOS.filter((k) => RATAS[k].jefe), RARAS = TIPOS.filter((k) => RATAS[k].pago > 1 && !RATAS[k].jefe && !RATAS[k].fiesta);
+const VALOR = {
+  muertes: (e) => e.muertes, combo: (e) => e.mejorCombo || 0, sector: (e) => e.sector, oro: (e) => e.ganado, tiempo: (e) => Math.floor(e.tiempo / 60), habs: (e) => suma(e.arbol) - 1, armas: (e) => ['frasco', 'fuego', 'ballesta', 'vara', 'barril', 'hielo', 'queso', 'campana'].filter((k) => e.arbol?.[k]).length,
+  raras: (e) => RARAS.filter((k) => e.vistas?.[k]).length, jefes: (e) => JEFES.reduce((s, k) => s + (e.vistas?.[k] || 0), 0), jefesD: (e) => JEFES.filter((k) => e.vistas?.[k]).length, diamante: V('diamante'), hucha: V('hucha'), hueso: V('hueso'), globo: V('globo'), ladrona: V('ladrona'), papa: V('papa'), cria: V('cria'), rey: V('rey'),
+  abiertas: (e) => e.abiertas || 0, piezas: cuantasTengo, legend: (e) => COLECCION.filter((id) => e.cosas?.[id] && TESOROS[id].r === 3).length, tope: (e) => COLECCION.filter((id) => e.cosas?.[id] >= TOPE).length, gato: (e) => (e.arbol?.gato ? e.gato?.nivel || 1 : 0), galas: (e) => DEL_GATO.filter((k) => e.gato?.[k] && !['callejero', 'ambar', 'hierro'].includes(e.gato[k])).length,
+  mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), escudos: C('escudos'), forjas: C('forjas'), racha: (e) => e.diario?.racha || 0,
+};
+const TEXTO = `
+m1 | madera | 100 | muertes | First Blood | Primera sangre | Kill # rats | Mata # ratas
+m2 | madera | 10000 | muertes | Exterminator | Exterminador | Kill # rats | Mata # ratas
+m3 | hierro | 1000000 | muertes | Plague of the Plague | La plaga de la plaga | Kill # rats | Mata # ratas
+m4 | hierro | 100000000 | muertes | Rat Apocalypse | Ratapocalipsis | Kill # rats | Mata # ratas
+m5 | oro | 1e10 | muertes | Extinction Event | Extinción masiva | Kill # rats | Mata # ratas
+m6 | oro | 1e12 | muertes | They Tell Tales About You | Las ratas cuentan historias de ti | Kill # rats | Mata # ratas
+c1 | madera | 25 | combo | Warming Up | Entrando en calor | Reach a combo of # | Llega a un combo de #
+c2 | madera | 100 | combo | Unstoppable | Imparable | Reach a combo of # | Llega a un combo de #
+c3 | hierro | 500 | combo | Butcher's Rhythm | Ritmo de carnicero | Reach a combo of # | Llega a un combo de #
+c4 | oro | 2500 | combo | Trance | En trance | Reach a combo of # | Llega a un combo de #
+c5 | oro | 12000 | combo | One With the Mallet | Uno con el mazo | Reach a combo of # | Llega a un combo de #
+s1 | madera | 1 | sector | Not My Neighbourhood | No en mi barrio | Clean your first sector | Limpia tu primer sector
+s2 | hierro | 5 | sector | Social Climber | Escalada social | Clean # sectors | Limpia # sectores
+s3 | hierro | 10 | sector | Halfway Up | A media altura | Clean # sectors | Limpia # sectores
+s4 | oro | 16 | sector | Top of the World | En la cima del mundo | Clean a whole Spire | Limpia una Aguja entera
+s5 | oro | 32 | sector | Only 9,997 to Go | Solo quedan 9.997 | Clean two Spires | Limpia dos Agujas
+j1 | hierro | 1 | jefes | Regicide, More or Less | Regicidio, más o menos | Defeat a boss | Derrota a un jefe
+j2 | oro | 6 | jefesD | Royal Flush | Escalera real | Defeat the six different bosses | Derrota a los seis jefes distintos
+j3 | oro | 25 | jefes | Headhunter | Cazador de cabezas | Defeat # bosses | Derrota a # jefes
+j4 | hierro | 10 | escudos | Shield? What Shield? | ¿Qué escudo? | Break # boss shields | Rompe # escudos de jefe
+r1 | madera | 5 | raras | Collector's Eye | Ojo de coleccionista | Discover # kinds of special rat | Descubre # tipos de rata especial
+r2 | hierro | 12 | raras | Ratologist | Ratólogo | Discover # kinds of special rat | Descubre # tipos de rata especial
+r3 | oro | 19 | raras | Complete Bestiary | Bestiario completo | Discover every kind of special rat | Descubre todos los tipos de rata especial
+r4 | hierro | 1 | diamante | Diamonds Are Forever | Un diamante es para siempre | Catch a Diamond Rat | Caza una Rata de diamante
+r5 | maldita | 10 | diamante | Crown Jewels | Las joyas de la corona | Catch # Diamond Rats | Caza # Ratas de diamante
+r6 | madera | 25 | hucha | Breaking the Bank | Romper la hucha | Smash # Piggy Bank Rats | Rompe # Ratas hucha
+r7 | madera | 50 | hueso | Rest in Pieces | Descanse en pedazos | Take apart # Skeleton Rats, twice each | Desmonta # Ratas esqueleto, dos veces cada una
+r8 | madera | 40 | globo | Pop! | ¡Plop! | Bring down # Balloon Rats | Derriba # Ratas globo
+r9 | hierro | 60 | ladrona | Thief of Thieves | Quien roba a un ladrón | Catch # Thief Rats | Atrapa # Ratas ladronas
+r10 | regalo | 3 | papa | The Rat Who Stole Christmas | La rata que robó la Navidad | Catch # Santa Rats | Caza # Ratas Noel
+r11 | hierro | 300 | cria | You Monster | Monstruo | Catch # Pups | Caza # Crías
+g1 | madera | 5 | gato | Good Kitty | Gatito bueno | Cat at level # | Gato a nivel #
+g2 | hierro | 15 | gato | Apex Predator | Superdepredador | Cat at level # | Gato a nivel #
+g3 | oro | 35 | gato | Nine Lives, All Killing | Siete vidas y todas matando | Cat at level # | Gato a nivel #
+g4 | hierro | 6 | galas | Cat Walk | Gato de pasarela | Dress the cat from head to tail | Viste al gato de la cabeza a la cola
+g5 | madera | 20 | mimos | Who's a Pretty Kitty? | ¿Quién es el más bonito? | Pet the cat # times | Acaricia al gato # veces
+x1 | madera | 1 | abiertas | What's in the Box? | ¿Qué hay en la caja? | Open a crate | Abre una caja
+x2 | hierro | 25 | abiertas | Unboxing Channel | Canal de unboxing | Open # crates | Abre # cajas
+x3 | oro | 150 | abiertas | Splinters Everywhere | Astillas por todas partes | Open # crates | Abre # cajas
+x4 | hierro | 20 | piezas | Hoarder | Acumulador | Own # different pieces | Ten # piezas distintas
+x5 | oro | 70 | piezas | Half a Museum | Medio museo | Own # different pieces | Ten # piezas distintas
+x6 | maldita | 133 | piezas | The Whole Museum | El museo entero | Own every piece | Ten todas las piezas
+x7 | hierro | 1 | legend | Legend | Leyenda | Get a legendary piece | Consigue una pieza legendaria
+x8 | maldita | 10 | legend | Living Legend | Leyenda viva | Own # legendary pieces | Ten # piezas legendarias
+x9 | oro | 1 | tope | Perfectionist | Perfeccionista | Take a piece to level 10 | Lleva una pieza al nivel 10
+x10 | hierro | 10 | forjas | Blacksmith | Herrero | Forge # times | Forja # veces
+f1 | madera | 1 | furias | Let It Out | Suéltalo todo | Unleash the Holy Fury | Desata la Furia Santa
+f2 | hierro | 30 | furias | Anger Management | Gestión de la ira | Unleash the Holy Fury # times | Desata la Furia Santa # veces
+f3 | madera | 100 | vuelos | Clay Pigeons | Tiro al plato | Kill # rats in mid-air | Mata # ratas al vuelo
+f4 | hierro | 2500 | vuelos | No-fly Zone | Zona de exclusión aérea | Kill # rats in mid-air | Mata # ratas al vuelo
+f5 | hierro | 1000 | criticos | Right on the Head | En toda la cabeza | Land # critical hits | Da # golpes críticos
+f6 | hierro | 30 | masa | Two Birds, One Mallet | Treinta de un mazazo | Kill # rats with one blow | Mata # ratas de un solo golpe
+f7 | oro | 250 | masa | Crowd Control | Control de masas | Kill # rats with one blow | Mata # ratas de un solo golpe
+a1 | hierro | 4 | armas | Well Equipped | Bien equipado | Own # tools besides the mallet | Ten # herramientas además del mazo
+a2 | oro | 8 | armas | Walking Armoury | Arsenal andante | Own # tools besides the mallet | Ten # herramientas además del mazo
+h1 | madera | 25 | habs | Apprentice | Aprendiz | Buy # skill levels | Compra # niveles de habilidad
+h2 | hierro | 150 | habs | Journeyman | Oficial | Buy # skill levels | Compra # niveles de habilidad
+h3 | oro | 600 | habs | Grand Master | Gran maestro | Buy # skill levels | Compra # niveles de habilidad
+o1 | madera | 1000000 | oro | First Million | El primer millón | Earn # coins | Gana # monedas
+o2 | hierro | 1e12 | oro | Dirty Money | Dinero sucio | Earn # coins | Gana # monedas
+o3 | oro | 1e18 | oro | Richer Than the King | Más rico que el Rey | Earn # coins | Gana # monedas
+e1 | madera | 3 | eventos | Lively Neighbourhood | Un barrio animado | Live through # events | Vive # sucesos
+e2 | hierro | 30 | eventos | Never a Dull Moment | Ni un momento de paz | Live through # events | Vive # sucesos
+d1 | hierro | 3 | racha | Old Friend | Un viejo conocido | Collect # daily gifts | Recoge # regalos diarios
+d2 | oro | 14 | racha | Part of the Furniture | Como de la casa | Collect # daily gifts | Recoge # regalos diarios
+t1 | hierro | 120 | tiempo | Just One More | Una más y lo dejo | Play for two hours | Juega dos horas`;
+export const LOGROS = Object.fromEntries(TEXTO.trim().split('\n').map((l) => { const [k, caja, meta, v, en, es, den, des] = l.split('|').map((q) => q.trim()), m = +meta; if (!VALOR[v]) throw new Error(`feat without value: ${v}`); return [k, { k, caja, meta: k === 'x6' ? COLECCION.length : k === 'r3' ? RARAS.length : m, v: VALOR[v], n: T(en, es), d: T(den, des).replace('#', num(m)) }]; }));
+export const cuenta = (e, k, n = 1) => { const c = e.cuenta ||= {}; c[k] = (c[k] || 0) + n; }, alMenos = (e, k, n) => { const c = e.cuenta ||= {}; if (n > (c[k] || 0)) c[k] = n; };
+// feats reached since the last look: marks them and hands over their crates
+export function revisa(e) { const l = []; for (const k in LOGROS) { const q = LOGROS[k]; if (e.logros?.[k] || q.v(e) < q.meta) continue; (e.logros ||= {})[k] = 1; const c = e.cajas ||= {}; c[q.caja] = (c[q.caja] || 0) + 1; l.push(q); } return l; }
+
+// ---- daily gift: a week of crates, better and better. Missing a day does not lose your place ----
+export const SEMANA = [['madera', 1], ['madera', 2], ['hierro', 1], ['madera', 3], ['hierro', 2], ['oro', 1], ['maldita', 1]];
+export const hoy = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+export const tocaRegalo = (e, d) => e.diario?.dia !== hoy(d);
+export function regaloDiario(e, d) { if (!tocaRegalo(e, d)) return null; const q = e.diario ||= { dia: '', racha: 0 }, [t, n] = SEMANA[q.racha % 7]; q.dia = hoy(d); q.racha++; const c = e.cajas ||= {}; c[t] = (c[t] || 0) + n; return [t, n]; }

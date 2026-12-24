@@ -28,11 +28,15 @@
     <div class="barra" id="barra"><i></i><span id="quedan"></span></div>
     <p id="ciudad"></p>
   </section>
+  <button id="cajas" class="marco" title="Open a crate (C)" data-es-title="Abrir una caja (C)"><i data-ico="cofre"></i><u><b></b></u><em id="ncajas" hidden></em></button>
+  <div id="impulsos"></div>
   <nav id="menu">
-    <button id="bmapa" class="marco" title="City map (M)" data-es-title="Mapa de la ciudad (M)" data-es="Mapa">Map</button>
-    <button id="bplagas" class="marco" title="Special rats (B)" data-es-title="Ratas especiales (B)" data-es="Plagas">Vermin</button>
-    <button id="bajustes" class="marco" data-es="Ajustes">Settings</button>
+    <button id="btaller" class="marco" title="Workshop (T)" data-es-title="Taller (T)"><i data-ico="taller"></i><span data-es="Taller">Workshop</span></button>
+    <button id="bmapa" class="marco" title="City map (M)" data-es-title="Mapa de la ciudad (M)"><i data-ico="torre"></i><span data-es="Mapa">Map</span></button>
+    <button id="bplagas" class="marco" title="Special rats (B)" data-es-title="Ratas especiales (B)"><i data-ico="libro"></i><span data-es="Plagas">Vermin</span></button>
+    <button id="bajustes" class="marco" title="Settings" data-es-title="Ajustes"><i data-ico="engranaje"></i><span data-es="Ajustes">Settings</span></button>
   </nav>
+  <div id="evento" class="marco" hidden><b id="enombre"></b><p id="etexto"></p><div class="barra"><i></i></div></div>
   <div id="racha" hidden></div>
   <div id="aviso" role="status"></div>
   <div id="siguiente" class="marco" hidden><div><h2 data-es="Sector limpio">Sector clean</h2><p id="premio"></p></div><button id="bsig" class="oroso" data-es="Siguiente sector">Next sector</button></div>
@@ -56,6 +60,15 @@
   <aside id="mficha" class="marco"></aside>
 </div>
 
+<div id="taller" class="capa" hidden>
+  <header><h2 data-es="Taller">Workshop</h2><div class="saldo"><i data-ico="chatarra"></i><b id="chatarra"></b></div><button class="marco cerrar" data-es="Volver a la caza">Back to the hunt</button></header>
+  <nav id="tpest" aria-label="Sections" data-es-aria="Secciones"></nav>
+  <section id="tmuestra"><canvas id="tvis"></canvas><div id="tinfo" class="marco"></div></section>
+  <section id="tlista"><nav id="tsub"></nav><div id="tgrid"></div></section>
+</div>
+
+<div id="apertura" class="capa" hidden><canvas id="tfiesta"></canvas><p id="tdice" role="status"></p><div id="tbot"></div></div>
+<div id="logro" class="marco" role="status"></div>
 <div id="modal" class="capa" hidden><div class="marco caja" id="caja" role="dialog" aria-modal="true"></div></div>
 <script src="juego.js"></script>
 </body>

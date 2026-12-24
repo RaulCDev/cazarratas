@@ -3,23 +3,23 @@
 import { es } from './es.js';
 import { ARBOL, GRUPOS, calc, planta, rebaja } from './arbolado.js';
 import { RAMAS } from './ramas.js';
-import { IDIOMA, LOCALE } from './idioma.js';
+import { IDIOMA, LOCALE, T } from './idioma.js';
 export { ARBOL, GRUPOS, RAMAS, calc };
 
 export const SECTORES = [
-  { nombre: 'Haystead, Outer Slums', tema: 'extramuros', escena: 'muralla', nota: 'Shacks in the shadow of the wall. Your contract starts here.' },
-  { nombre: 'The Lame Rat Tavern', tema: 'taberna', escena: 'taberna', nota: 'The patrons fled. The beer is still here, and so are the rats.' },
-  { nombre: 'The Great Foundry', tema: 'fundicion', escena: 'forja', nota: 'The rats here sleep beside the furnaces.' },
-  { nombre: 'Black Cisterns', tema: 'cisternas', escena: 'cloaca', nota: 'The water the city drinks. Best not to think about it.' },
-  { nombre: 'Archive of the Scribes', tema: 'archivo', escena: 'biblioteca', nota: 'A thousand years of gnawed paper.' },
-  { nombre: 'Cathedral of the Holy Broom', tema: 'catedral', escena: 'nave', nota: 'The bells have been silent for a century: there are nests inside.' },
-  { nombre: 'Deck of The Stowaway', tema: 'puerto', escena: 'cubierta', nota: 'A cargo airship in mid-flight. Every hold you open brings another plague.' },
-  { nombre: 'High Gardens', tema: 'jardines', escena: 'jardin', nota: 'The nobles pay well not to see them.' },
-  { nombre: 'The King\'s Banquet Hall', tema: 'banquete', escena: 'banquete', nota: 'The top of the Spire. The Rat King is at dinner, and you were not invited.' },
+  { nombre: 'Haystead, Outer Slums', tema: 'extramuros', escena: 'muralla', horda: 'comun parda raton', jefe: 'verdugo', nota: 'Shacks in the shadow of the wall. Your contract starts here.' },
+  { nombre: 'The Lame Rat Tavern', tema: 'taberna', escena: 'taberna', horda: 'comun parda tinosa', jefe: 'carnicera', nota: 'The patrons fled. The beer is still here, and so are the rats.' },
+  { nombre: 'The Great Foundry', tema: 'fundicion', escena: 'forja', horda: 'negra parda tinosa', jefe: 'caldera', nota: 'The rats here sleep beside the furnaces.' },
+  { nombre: 'Black Cisterns', tema: 'cisternas', escena: 'cloaca', horda: 'negra tinosa comun', jefe: 'nudo', nota: 'The water the city drinks. Best not to think about it.' },
+  { nombre: 'Archive of the Scribes', tema: 'archivo', escena: 'biblioteca', horda: 'raton comun manchada', jefe: 'abadesa', nota: 'A thousand years of gnawed paper.' },
+  { nombre: 'Cathedral of the Holy Broom', tema: 'catedral', escena: 'nave', horda: 'negra comun manchada', jefe: 'verdugo', nota: 'The bells have been silent for a century: there are nests inside.' },
+  { nombre: 'Deck of The Stowaway', tema: 'puerto', escena: 'cubierta', horda: 'parda negra raton', jefe: 'carnicera', nota: 'A cargo airship in mid-flight. Every hold you open brings another plague.' },
+  { nombre: 'High Gardens', tema: 'jardines', escena: 'jardin', horda: 'manchada raton parda', jefe: 'nudo', nota: 'The nobles pay well not to see them.' },
+  { nombre: 'The King\'s Banquet Hall', tema: 'banquete', escena: 'banquete', horda: 'manchada comun negra', jefe: 'rey', nota: 'The top of the Spire. The Rat King is at dinner, and you were not invited.' },
 ];
 // on even Spires, two sectors change scene
 const OTROS = { 1: { nombre: 'Westside Stacks', tema: 'bloques', nota: 'Four hundred floors of housing. Nobody remembers the first one.' }, 7: { nombre: 'Coronation Square', tema: 'aguja', nota: 'Gold everywhere, and rats all over the gold.' } };
-export const lugar = (i) => (Math.floor(i / SECTORES.length) % 2 && OTROS[i % SECTORES.length]) || SECTORES[i % SECTORES.length];
+export const lugar = (i) => { const k = i % SECTORES.length, s = SECTORES[k]; return Math.floor(i / SECTORES.length) % 2 && OTROS[k] ? { horda: s.horda, jefe: s.jefe, ...OTROS[k] } : s; };
 export const POR_AGUJA = SECTORES.length, AGUJAS = 9999;
 
 // values per on-screen rat; each one stands for a litter of `camada` rats
@@ -34,18 +34,22 @@ export function sector(i) {
   const k = Math.min(i, 8), n = i - k, s = lugar(i), camada = CAMADA[k] * 3 ** n;
   const cuota = Math.round(CUOTA[k] * 1.12 ** n);
   return {
-    i, escena: 'plaza', ...s, aguja: Math.floor(i / POR_AGUJA) + 1, hp: HP[Math.min(i, 17)] * 3.9 ** Math.max(0, i - 17), camada, tarifa: TARIFA[k] * 1.3 ** n,
+    i, escena: 'plaza', ...s, horda: (s.horda || 'comun parda negra').split(' ').map((q) => TIPOS.indexOf(q)), aguja: Math.floor(i / POR_AGUJA) + 1, hp: HP[Math.min(i, 17)] * 3.9 ** Math.max(0, i - 17), camada, tarifa: TARIFA[k] * 1.3 ** n,
     cuota, total: cuota * camada, campo: Math.min(3000, CAMPO[k] + 60 * n), vidaJefe: 45 + 30 * Math.min(i, 12),
   };
 }
 // rats left in the whole city (the absurd figure in the header)
 export const CIUDAD_TOTAL = 8.4e15;
 
-// ---- special rats: told apart by colour and accessory, not by size ----
+// ---- rats. The first six are the horde (each sector picks three); the rest are special: told apart by colour and accessory ----
+// peso: how often it appears; desde: sector where it starts; vel: speed; tam: size of its body compared with a common rat; solo: only by hand
 export const RATAS = {
-  comun: { nombre: 'Common Rat', pago: 1, hp: 1 },
-  parda: { nombre: 'Brown Rat', pago: 1, hp: 1 },
-  negra: { nombre: 'Black Rat', pago: 1, hp: 1 },
+  comun: { nombre: 'Common Rat', pago: 1, hp: 1, texto: 'Grey, hungry and everywhere. There are billions of them.' },
+  parda: { nombre: 'Brown Rat', pago: 1, hp: 1, texto: 'The docker of the rat world. Smells like one, too.' },
+  negra: { nombre: 'Black Rat', pago: 1, hp: 1, texto: 'Came on the ships and never left.' },
+  raton: { nombre: 'Big-eared Mouse', pago: 1, hp: 1, vel: 1.2, tam: 0.85, texto: 'All ears. It hears the mallet coming, and it does not help.' },
+  tinosa: { nombre: 'Mangy Rat', pago: 1, hp: 1, vel: 0.85, texto: 'Bald in patches. Better not to touch it with your hands.' },
+  manchada: { nombre: 'Hooded Rat', pago: 1, hp: 1, texto: 'It was somebody\'s pet, once.' },
   lazo: { nombre: 'Ribbon Rat', pago: 10, hp: 1, peso: 5, desde: 0, texto: 'Pink, with a bow on its tail. Pays 10 times more and boosts your streak.' },
   dorada: { nombre: 'Crowned Rat', pago: 25, hp: 3, peso: 2.5, desde: 0, texto: 'Golden, wearing a crown. Pays 25 times more.' },
   albina: { nombre: 'Ghost Rat', pago: 18, hp: 1, peso: 3, desde: 1, vel: 2.6, texto: 'White, with a blue scarf. Extremely fast.' },
@@ -53,9 +57,29 @@ export const RATAS = {
   peste: { nombre: 'Plague Rat', pago: 6, hp: 2, peso: 4, desde: 2, texto: 'Green and hooded. Releases a poison cloud when it dies.' },
   ladrona: { nombre: 'Thief Rat', pago: 20, hp: 3, peso: 3, desde: 3, vel: 1.7, texto: 'Purple, with a mask and a sack. If you do not catch it within 12 seconds, it escapes.' },
   sargento: { nombre: 'Sergeant Rat', pago: 15, hp: 12, peso: 3, desde: 4, texto: 'Red, with a helmet. Very tough.' },
-  rey: { nombre: 'Rat King', pago: 150, hp: 1, jefe: true, texto: 'Crown, cape and a very bad temper. Drops a Guild Seal.' },
+  hucha: { nombre: 'Piggy Bank Rat', pago: 30, hp: 10, peso: 2, desde: 0, vel: 0.8, tam: 1.1, texto: 'A pink china belly full of coins. Every blow shakes some out, and it bursts into a shower of gold.' },
+  clueca: { nombre: 'Mother Rat', pago: 8, hp: 5, peso: 2.5, desde: 1, vel: 0.8, texto: 'Carries her babies on her back. When she falls, seven of them run off, and each one pays triple.' },
+  cria: { nombre: 'Pup', pago: 3, hp: 0.5, vel: 1.9, tam: 0.6, texto: 'Tiny, pink and very fast. Falls off its mother.' },
+  cofre: { nombre: 'Chest Rat', pago: 12, hp: 8, peso: 0.7, desde: 1, vel: 1.3, texto: 'Has a loot crate strapped to its back. Kill it and the crate is yours.' },
+  hueso: { nombre: 'Skeleton Rat', pago: 14, hp: 2, peso: 3, desde: 2, texto: 'Falls to pieces, and gets up again. You have to kill it twice, and you get paid both times.' },
+  globo: { nombre: 'Balloon Rat', pago: 22, hp: 1, peso: 2.5, desde: 2, vel: 0.6, tam: 1.25, texto: 'Floats over fire, poison and traps. Bring it down by hand, or with something that flies.' },
+  maga: { nombre: 'Witch Rat', pago: 18, hp: 3, peso: 2.2, desde: 3, texto: 'Vanishes and appears somewhere else. When it dies, all your tools recharge.' },
+  moco: { nombre: 'Slime Rat', pago: 6, hp: 3, peso: 2.5, desde: 3, vel: 0.8, texto: 'Splits into two every time you squash it.' },
+  reloj: { nombre: 'Clockwork Rat', pago: 15, hp: 5, peso: 2, desde: 4, texto: 'Wound up tight. When it breaks, your machines work twice as fast for six seconds.' },
+  acero: { nombre: 'Armoured Rat', pago: 32, hp: 14, peso: 2, desde: 5, vel: 0.9, texto: 'The armour stops three quarters of the damage until it cracks. Blows of your mallet crack it best.' },
+  obispa: { nombre: 'Bishop Rat', pago: 40, hp: 9, peso: 1.8, desde: 5, vel: 0.8, texto: 'Blesses the rats around her: they take half the damage while she lives.' },
+  diamante: { nombre: 'Diamond Rat', pago: 400, hp: 20, peso: 0.3, desde: 2, vel: 1.4, solo: true, texto: 'The one everybody dreams of. Only your mallet can chip it: twenty blows before it escapes.' },
+  papa: { nombre: 'Santa Rat', pago: 60, hp: 10, peso: 1, desde: 0, vel: 1.2, fiesta: true, texto: 'Only seen around Christmas. Carries a sack of stolen presents, and drops one.' },
+  rey: { nombre: 'Rat King', pago: 150, hp: 1, jefe: true, tam: 2.6, texto: 'Crown, cape and a very bad temper. Calls the royal guard and hides behind his shield. Drops Guild Seals.' },
+  carnicera: { nombre: 'The Butcher', pago: 150, hp: 1, jefe: true, tam: 2.6, texto: 'Charges across the arena and tramples her own. Whatever she tramples, you get paid for.' },
+  caldera: { nombre: 'The Boiler', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Hides behind a steam shield. Break it with quick blows and it blows up on everyone around.' },
+  abadesa: { nombre: 'The Plague Abbess', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Summons her bishops. While one of them lives, she barely feels a thing.' },
+  verdugo: { nombre: 'The Executioner', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Leaps across the arena and crushes whatever is under him. He is not very careful about who.' },
+  nudo: { nombre: 'The Knot', pago: 150, hp: 1, jefe: true, tam: 2.6, texto: 'Many rats tied by the tail. Every blow throws a few into the air, and rats in the air pay double.' },
 };
-export const TIPOS = Object.keys(RATAS);
+export const TIPOS = Object.keys(RATAS), COMUNES = 6; // types below COMUNES are the horde
+// Santa only comes from mid December to Epiphany
+export const fiesta = (d = new Date()) => (d.getMonth() === 11 && d.getDate() >= 15) || (d.getMonth() === 0 && d.getDate() <= 6);
 
 if (IDIOMA === 'es') {
   const t = es(); t.sectores.forEach(([nombre, nota], i) => Object.assign(SECTORES[i], { nombre, nota }));
@@ -66,7 +90,8 @@ if (IDIOMA === 'es') {
 planta((k) => RATAS[k].nombre);
 
 export function nuevo() {
-  return { v: 1, oro: 0, sellos: 0, muertes: 0, ganado: 0, sector: 0, quedan: sector(0).total, arbol: { mazo: 1 }, elige: {}, vistas: {}, ritmo: 0, tiempo: 0, guardado: 0, sonido: true, musica: true, sangre: true, sacude: true, fin: false };
+  return { v: 1, oro: 0, sellos: 0, muertes: 0, ganado: 0, sector: 0, quedan: sector(0).total, arbol: { mazo: 1 }, elige: {}, vistas: {}, ritmo: 0, tiempo: 0, guardado: 0, sonido: true, musica: true, sangre: true, sacude: true, fin: false,
+    mazo: { cabeza: 'roble', mango: 'fresno', estela: 'blanca' }, gato: { nombre: T('Whiskers', 'Bigotes'), nivel: 1, xp: 0, pelaje: 'callejero', ojos: 'ambar', sombrero: '', cuello: '', lomo: '', garras: 'hierro' }, cosas: {}, cajas: {}, chatarra: 0, impulsos: [], logros: {}, piedad: [0, 0], medidor: 0, abiertas: 0, renta: 0, diario: { dia: '', racha: 0 } };
 }
 // options of a choice share one level (stored under the choice), and `elige` says which one is active
 export const clave = (id) => ARBOL[id].grupo || id;
