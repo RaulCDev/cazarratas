@@ -69,6 +69,7 @@ export function calc({ arbol, elige = {} }) {
   return {
     dano, al, peso, jefe: 1 + A('jefe'), esp: 1 + A('esp'), armas,
     mazo: dano * X('dMazo'), radio: radioMazo(A('ancho')) * P('rMazo') * ar, onda: A('ondaMazo'), sismo: A('sismo') ? cadaSismo(A('sismo')) : 0, remate: A('remate'), vuelo: 2 + A('vuelo'),
+    directo: 3 + A('directo'), tCadena: 2 + A('tCadena'), oroGrado: 0.05 + A('oroGrado'), tFuria: 8 + A('tFuria'), furiaX: 3 * P('dFuria'), oroFuria: 2 + A('oroFuria'), vFuria: P('vFuria'),
     auto: A('mano') ? (3.5 + A('mano')) * P('vMazo') : 0, crit: A('crit'), critX: (3 + A('critX')) * X('dCrit'), superCrit: A('superCrit'), replica: A('replica'), dReplica: P('dReplica'), oroCrit: P('oroCrit'), doble: A('doble'), combo: A('combo'), critMaq: A('critMaq'), recarga: A('recarga'),
     gatos: n('nGato'), danoGato: 1.5 * maq * X('dGato'), radioGato: (0.7 + 0.12) * P('rGato') * ar, prisa: P('vGato'), guardia: P('guardia'),
     trampas: n('nTrampa'), danoCepo: 6 * maq * X('dTrampa'), radioCepo: 0.9 * P('rTrampa') * ar, vCepo: P('vTrampa'),

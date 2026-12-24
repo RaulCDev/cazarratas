@@ -66,7 +66,7 @@ if (IDIOMA === 'es') {
 planta((k) => RATAS[k].nombre);
 
 export function nuevo() {
-  return { v: 1, oro: 0, sellos: 0, muertes: 0, ganado: 0, sector: 0, quedan: sector(0).total, arbol: { mazo: 1 }, elige: {}, vistas: {}, ritmo: 0, tiempo: 0, guardado: 0, sonido: true, sangre: true, sacude: true, fin: false };
+  return { v: 1, oro: 0, sellos: 0, muertes: 0, ganado: 0, sector: 0, quedan: sector(0).total, arbol: { mazo: 1 }, elige: {}, vistas: {}, ritmo: 0, tiempo: 0, guardado: 0, sonido: true, musica: true, sangre: true, sacude: true, fin: false };
 }
 // options of a choice share one level (stored under the choice), and `elige` says which one is active
 export const clave = (id) => ARBOL[id].grupo || id;

@@ -7,6 +7,9 @@ import { MU } from '../src/juego/campo.js';
 import { nBocas, plano } from '../src/juego/plano.js';
 import { trayecto } from '../src/juego/salidas.js';
 import { ARMAS, mide } from './banco.mjs';
+import { bajoCursor } from '../src/juego/punteria.js';
+import { GRADOS } from '../src/juego/campo.js';
+import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 
 const azar = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
@@ -95,4 +98,20 @@ test('the new weapons do what they say', () => {
   c = nueva({ hielo: 1 }); for (let i = 0; i < MAX; i++) if (c.est[i] === 1) c.hp[i] = c.hpM[i] = 1e9; c.escarcha(0, 0); let i = c.lista.slice(0, c.nl).find((k) => c.hie[k] > 0); assert.ok(i !== undefined); const x = c.x[i], hp = c.hp[i]; c.paso(0.05); assert.equal(c.x[i], x); c.dana(i, 100); assert.ok(Math.abs(hp - c.hp[i] - 150) < 70, 'frozen rats take 50% more');
   c = nueva({ queso: 1 }); const cerca = () => c.en(0, -2, 2.5, () => {}); const antes = cerca(); assert.ok(c.ceba(0, -2)); for (let k = 0; k < 80; k++) c.paso(0.05); assert.ok(cerca() > antes * 2 + 5, `${antes} -> ${cerca()}`);
   c = nueva({ cuervo: 6 }); for (let k = 0; k < 200; k++) c.paso(0.05); assert.ok(c.ev.some((q) => q.k === 'muerte' && q.mu === MU.pico)); c = nueva({ torre: 4 }); for (let k = 0; k < 100; k++) c.paso(0.05); assert.ok(c.ev.some((q) => q.k === 'muerte' && q.mu === MU.perno));
+});
+test('the cursor picks the rat you see: head, tail, back or feet, and nothing on empty ground', () => {
+  const c = new Campo(nuevo(), azar(5)), W = 1600, H = 900, cam = new PerspectiveCamera(41, W / H, 1, 1100); cam.position.set(0, 21, 25); cam.lookAt(0, 0, -3); cam.updateMatrixWorld(); const m = new Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements, foco = H / 2 * cam.projectionMatrix.elements[5];
+  for (let i = 0; i < MAX; i++) c.est[i] = 0; const pon = (i, x, z, tipo = 0) => { c.est[i] = 1; c.x[i] = x; c.z[i] = z; c.y[i] = 0; c.tipo[i] = tipo; }; pon(1, 0, 0); pon(2, 6, -4); c.indexa();
+  const en = (x, y, z) => { const v = new Vector3(x, y, z).project(cam); return bajoCursor(c, m, W, H, (v.x + 1) / 2 * W, (1 - v.y) / 2 * H, foco); };
+  for (const [x, y] of [[0, 0.36], [0.55, 0.4], [-0.7, 0.36], [0, 0.7], [0, 0]]) { assert.equal(en(x, y, 0), 1, `${x},${y}`); assert.equal(en(6 + x, y, -4), 2, `${x},${y}`); } assert.equal(en(3, 0.3, -2), -1);
+  pon(3, 0.3, 0, 4); c.indexa(); assert.equal(en(0.1, 0.36, 0), 3, 'the special one wins when they overlap'); c.est[3] = 2; c.indexa(); assert.equal(en(0.1, 0.36, 0), 1, 'dead ones do not count');
+});
+test('the rat under the mallet takes three times the damage, and you are told how much it has left', () => {
+  const e = nuevo(); e.arbol.brazo = 6; e.arbol.ancho = 3; const c = new Campo(e, azar(6)); c.S.crit = 0; for (let i = 0; i < MAX; i++) if (c.est[i] === 1) { c.tipo[i] = 0; c.hp[i] = c.hpM[i] = 1e6; } const i = c.alguna(), j = c.lista.slice(0, c.nl).find((k) => k !== i); c.x[j] = c.x[i] + 0.3; c.z[j] = c.z[i]; c.indexa();
+  c.golpe(0, 0, undefined, i); assert.equal(1e6 - c.hp[i], c.S.mazo * 3); assert.equal(1e6 - c.hp[j], c.S.mazo); const v = c.ev.find((q) => q.k === 'toque' && q.i === i); assert.ok(v && v.f < 1 && v.d === c.S.mazo * 3); assert.ok(c.her[i] > 0);
+});
+test('killing by hand builds the combo and the fury; machines do not', () => {
+  const e = nuevo(), c = new Campo(e, azar(9)), mata = (n, mano) => { for (let k = 0; k < n; k++) { let i = c.alguna(); if (i < 0) { c.empieza; break; } c.tipo[i] = 0; c.manual = mano; c.dana(i, 1e9); c.manual = 0; } };
+  mata(20, 0); assert.equal(c.cadena, 0); mata(GRADOS[0], 1); assert.equal(c.cadena, GRADOS[0]); assert.equal(c.grado, 1); assert.ok(c.ev.some((q) => q.k === 'grado')); const oro = c.furia; assert.ok(oro > 0.1 && oro < 1); assert.equal(c.desata(), false);
+  c.furia = 1; assert.ok(c.desata()); assert.ok(c.tFuria > 7 && c.cadencia >= 12); for (let k = 0; k < 60; k++) c.paso(0.05); assert.equal(c.cadena, 0, 'the combo is lost if you stop'); assert.ok(c.ev.some((q) => q.k === 'rompe')); for (let k = 0; k < 130; k++) c.paso(0.05); assert.equal(c.cadencia, 0); assert.ok(c.ev.some((q) => q.k === 'furiaFin'));
 });
