@@ -26,6 +26,9 @@ export function dibujaMuerta(ratas, x, y, z, fila, cuadro, dir, tam, tono, mu, q
   else if (mu === MU.escoba) { const k = lim(q / 0.85); pon(9 * k * (1 - k) * (0.5 + 0.8 * g0 * g0), q < 0.04 ? 0.7 : 0, 0, lim((q - 0.85) / 0.22), -k * PI * 7, 1, 1, k < 1 ? -1 : 0); }
   else if (mu === MU.chorizo) { const k = lim(q / 0.46); pon(Math.sin(k * PI * 0.62) * 2.6, 0, 0, 0, -k * 9, 1 - 0.7 * k, 1 - 0.7 * k, -1); } // into the hopper
   else if (mu === MU.guillotina) { const k = lim(q / 0.55), dis = lim((q - 1.2) / 0.38), c = lim((q - 0.75) / 0.14), v = q < 0.7 ? Math.sin(q * 60) * 0.06 : 0; pon(2.6 * k * (1 - k), q < 0.05 ? 0.7 : 0, 0, dis, -k * PI * 2, 1, 1, 1, (0.15 + 0.95 * k) * dir * tam); pon(0, 0, 0, dis, v + c * 1.2, 1, 1 - 0.25 * c, 2, -0.05 * dir * tam); } // the head rolls; the body takes a while to find out
+  else if (mu === MU.borda) { const s = x < 0 ? -1 : 1; pon(7 * q - 19 * q * q, q < 0.05 ? 0.6 : 0, 0, 0, -s * q * (9 + 4 * g0), 1, 1, -1, s * q * (8 + 6 * g0 * g0) * tam); } // over the rail and down to the sea
+  else if (mu === MU.gloria) { const k = lim(q / 1.6); pon(0.35 + 6.5 * k * k, 0.9 - 0.35 * k, -0.25 * k, lim((q - 1) / 0.65), Math.sin(q * 5 + g0 * 4) * 0.16, 1 - 0.12 * k, 1 + 0.22 * k, -1, Math.sin(q * 2.4 + g0 * 6) * 0.35 * k); } // straight to heaven
+  else if (mu === MU.flota) { const k = lim(q / 0.18), h = lim((q - 1.55) / 0.7); pon(0.1 + 0.14 * Math.sin(q * 6 + g0 * 5) + 0.5 * Math.sin(k * PI) - 0.8 * h, q < 0.05 ? 0.5 : 0, 0, lim((q - 1.75) / 0.5), k * PI + Math.sin(q * 3.6 + g0 * 5) * 0.28, 1, 1, -1, Math.sin(q * 1.4 + g0 * 9) * 0.7 * k); } // belly up, and quite happy about it
   else if (mu === MU.cristal) return; // it is on your screen
   else { const k = lim(q / 0.5); pon(Math.sin(lim(k * 1.6) * PI) * 0.9, 0, 0, lim((k - 0.72) / 0.28), lim(k * 2.6) * PI); }
 }

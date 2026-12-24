@@ -26,7 +26,7 @@ export function crearArbol(e, alComprar) {
     const m = IDS.filter((id) => ARBOL[id].rama === k), xs = m.map((id) => ARBOL[id].x), t = document.createElement('div'), b = document.createElement('button'); t.className = 'isla'; t.style.left = (Math.min(...xs) + Math.max(...xs)) / 2 * DX + 'px'; t.style.top = Math.min(...m.map((id) => ARBOL[id].y)) * DY - 122 + 'px'; $('islas').append(t);
     b.innerHTML = `<i data-ico style="background-image:url(${urlIcono(RAMAS[k][0])})"></i><em></em>`; b.onclick = () => { irA(k); b.blur(); }; $('indice').append(b); islas[k] = { t, b, m, raiz: m.find((id) => ARBOL[id].raiz), est: '' };
   }
-  const precio = (id) => `${num(coste(e, id))} ${ARBOL[id].sellos ? (coste(e, id) === 1 ? T('seal', 'sello') : T('seals', 'sellos')) : T('coins', 'monedas')}`;
+  const precio = (id) => `${num(coste(e, id))} ${ARBOL[id].sellos ? (coste(e, id) === 1 ? T('seal', 'sello') : T('seals', 'sellos')) : T('coins', coste(e, id) < 1e6 ? 'monedas' : '')}`.trim();
   function pulsa(id) { // buy, or switch if it is the inactive option of a choice
     if (cambia(e, id)) { suena('compra'); alComprar(id, true); pinta(); return false; }
     let n = 0; while (n < LOTES[lote] && comprar(e, id)) n++; if (!n) { suena('no'); return false; } suena('compra'); alComprar(id); pinta(); return true;

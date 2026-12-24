@@ -16,16 +16,18 @@ An incremental game: a gothic megacity of 9,999 Spires and 8,400 trillion rats. 
 ## What is in it
 
 - **Sixteen districts in every Spire**, each with its own arena, furniture, horde and boss: slums, tavern, cheese cellars, foundry, slaughterhouse, cisterns, archive, gaol, cathedral, ossuary, airship deck, laboratory, gardens, clockwork, opera and the King's banquet hall. Rats come out from under the tables, through broken windows, down the rigging, out of skulls, cells and theatre boxes. Whatever is still climbing or falling can be hunted in mid-air for double pay.
+- **Eighteen set pieces**, one per district. Fill the big lever, pull it and enjoy the show: open the sluice, tip the airship over, play the cathedral's organ, call in an air raid or drop the chandelier on the stalls (twice: the audience wants an encore). Everything pays triple, and there is a record to break in each one.
 - **37 kinds of rat.** The rare ones do something of their own: they explode, split, steal, sing, bless the others, dig, float, turn their neighbours into rare ones or get up again after dying. Six bosses, and a vermin book to fill in.
 - **23 weapons and machines**, from the mallet to a flamethrower, a saw, a drain, a voodoo doll, a sausage machine, a guillotine and the Holy Broom. Each one kills in its own way.
-- **A skill tree with 940 skills in 31 branches.** 185 of them are choices: dead-end forks where only one option is active, and you can switch at any moment for free.
+- **A skill tree with 973 skills in 32 branches.** 191 of them are choices: dead-end forks where only one option is active, and you can switch at any moment for free.
 - **One cat**, yours. It hunts, levels up, plugs burrows, comes when you whistle and wears whatever you put on it. The mallet can be dressed up too: head, handle and trail.
-- **Loot crates** with 133 pieces to collect and level up, relics, multipliers and jackpots; 97 feats, a daily gift and 14 random events (a gold rush, a heist, a piñata, a disco…).
+- **Loot crates** with 133 pieces to collect and level up, relics, multipliers and jackpots; 103 feats, a daily gift and 14 random events (a gold rush, a heist, a piñata, a disco…).
 - **A dungeon.** Take prisoners with the tongs, tickle them, tug their tails, tempt them with cheese and make them talk. They know thirty secrets.
 - Combos, Holy Fury, critical hits, slot machines and numbers with far too many zeros.
 
 | | |
 |---|---|
+| ![Drop the chandelier!](juego/img/lampara.png) | ![Open the sluice!](juego/img/remolino.png) |
 | ![Skill tree](juego/img/arbol.png) | ![The dungeon](juego/img/mazmorra.png) |
 | ![The workshop](juego/img/taller.png) | ![Opening a crate](juego/img/caja.png) |
 
@@ -34,7 +36,7 @@ An incremental game: a gothic megacity of 9,999 Spires and 8,400 trillion rats. 
 Play [online](https://cazarratas.pages.dev), or locally: double-click `juego/index.html`, or run `npm install` and `npm run dev` and open http://localhost:8123 (it reloads when you save changes).
 
 - **Click** to strike. With "Tireless Hand" you can just hold the button. A common rat always dies when you hit it head-on; the special ones take a few blows.
-- **1 to 9, 0, Q, W, E, R, Y, U**: your tools, in the order of the toolbar. **F** or **space**: Holy Fury, when the skull is full.
+- **1 to 9, 0, Q, W, E, R, Y, U**: your tools, in the order of the toolbar. **F** or **space**: Holy Fury, when the skull is full. **X**: the set piece of the district, when the lever lights up.
 - **A** skill tree, **M** map, **B** vermin book, **T** workshop, **C** open a crate, **P** dungeon.
 - **Right-click** on a burrow to send the cat there, or anywhere else to make it leap. **Wheel** zooms, and dragging with the right button moves the view (two fingers on mobile).
 - A cat on a burrow plugs it. When it leaves, everything that piled up rushes out in a stampede.
@@ -45,9 +47,9 @@ Play [online](https://cazarratas.pages.dev), or locally: double-click `juego/ind
 
 3D with Three.js, but the creatures are flat 2D cut-outs that face the camera: they are modelled in 3D and baked into sprite sheets when the game starts. Everything is drawn at low resolution and scaled up. There are no image or sound files: models, icons, textures, music and effects are all made by the code. File and variable names are in Spanish; comments are in English.
 
-- **Rules, with no drawing at all**: `src/juego/logica.js` (sectors, rats, economy, saves), `ramas.js` (the skill tree as data, one line per skill), `arbolado.js` (turns it into costs and stats), `sitios.js` (where each skill is drawn; generated: run `node coloca.mjs` after touching `ramas.js`), `ajuste.js` (numbers that come out of the calibration scripts), `campo.js` (simulation), `tormentos.js` (cruel tools and machines), `jefes.js`, `eventos.js`, `tesoros.js` (crates and pieces), `logros.js`, `presos.js` and `confesiones.js` (the dungeon), `plano.js` (size, exits and furniture of each arena) and `salidas.js` (where each rat comes from and how it gets down).
+- **Rules, with no drawing at all**: `src/juego/logica.js` (sectors, rats, economy, saves), `ramas.js` (the skill tree as data, one line per skill), `arbolado.js` (turns it into costs and stats), `sitios.js` (where each skill is drawn; generated: run `node coloca.mjs` after touching `ramas.js`), `ajuste.js` (numbers that come out of the calibration scripts), `campo.js` (simulation), `tormentos.js` (cruel tools and machines), `tramoya.js` (set pieces), `jefes.js`, `eventos.js`, `tesoros.js` (crates and pieces), `logros.js`, `presos.js` and `confesiones.js` (the dungeon), `plano.js` (size, exits and furniture of each arena) and `salidas.js` (where each rat comes from and how it gets down).
 - **Scenes**: `escenas.js`, `interiores.js` and `exteriores.js`, with `ciudad.js`, `cosas.js` (furniture), `bocas.js` (burrows) and `ruina.js` (broken windows, rubble and corpses). `mapa.js` and `hitos.js`: the Spire and its landmarks.
-- **Creatures and effects**: `aspecto.js` (what each rat wears), `sprites.js`, `raster.js` (icons), `muertes.js`, `restos.js`, `numeros.js`, `sonido.js`.
+- **Creatures and effects**: `aspecto.js` (what each rat wears), `sprites.js`, `raster.js` (icons), `muertes.js`, `restos.js`, `numeros.js`, `sonido.js`, `tramas.js` and `utileria.js` (the show and the props of the set pieces).
 - **Screens**: `main.js` (loop and interface), `arbol.js`, `taller.js`, `apertura.js`, `mazmorra.js`, `tortura.js`, `libro.js`.
 - `src/juego/idioma.js`: language. English texts live in the code; `es.js` and the second argument of `T(en, es)` hold the Spanish ones.
 - `src/motor/`: pixel art finish, materials and the models of rats, cat, mallet, crates and relics.

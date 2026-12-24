@@ -31,6 +31,7 @@ const APUNTES = { // texts that do not fit the pattern: (value, level) => senten
   sierra: () => T('New tool: throw a saw that bounces off the walls and cuts everything in its way', 'Nueva herramienta: lanza una sierra que rebota en las paredes y corta todo lo que pilla'),
   desague: () => T('New tool: opens a hole that swallows rats in a whirlpool. When it is full, it spits them out into the air', 'Nueva herramienta: abre un agujero que se traga las ratas en un remolino. Cuando se llena, las escupe por los aires'),
   vudu: () => T('New tool: stick pins in the doll. Every rat of the kind you click feels them, wherever it is', 'Nueva herramienta: clava alfileres en el muñeco. Los sienten todas las ratas de la especie que señales, estén donde estén'),
+  autoTram: () => T('Somebody pulls the lever for you as soon as the place is packed', 'Alguien tira de la palanca por ti en cuanto el sitio está lleno'),
   escoba: () => T('New tool: a broom as big as the arena sweeps it from one side to the other', 'Nueva herramienta: una escoba tan grande como la plaza la barre de lado a lado'),
 };
 const ESCUDO = { veneno: ['poison flasks', 'frascos de veneno'], bomba: ['powder kegs', 'barriles de pólvora'], rayo: ['lightning', 'rayos'], hielo: ['frost flasks', 'frascos de escarcha'], queso: ['cursed cheese', 'quesos malditos'] };
@@ -47,11 +48,11 @@ function frase([s, op, x], l, nombreRata) {
 }
 export const describe = (ef, nombreRata) => ef.map((f) => frase(f, 1, nombreRata)).join('. ') + (ef.length ? '.' : ''); // for the pieces of the workshop
 const efectos = (t) => t.split(/\s+/).filter(Boolean).map((q) => { const m = q.match(/^([A-Za-z.]+)([*+-])([\d.]+)$/); if (!m) throw new Error(`bad effect: ${q}`); return [m[1], m[2] === '*' ? '*' : '+', m[2] === '-' ? -m[3] : m[2] === '*' && EXPO[m[1]] ? Math.round(m[3] ** EXPO[m[1]] * 1000) / 1000 : +m[3]]; });
-const icoDe = ([s], rama) => { const [a, b] = s.split('.'); return a === 'escudero' ? 'escudero' : a === 'peso' ? 'lazo' : a === 'incenso' ? DATO[s][3] : EFECTO[a] && b ? EFECTO[a][3] : DATO[s]?.[3] || { brazo: 'brazo', ancho: 'onda', mano: 'mano', sismo: 'grieta', giro: 'guadana', estela: 'gota', omega: 'calavera', queso: 'queso', veneno: 'frasco', tenazas: 'tenazas', lupa: 'lupa', sierra: 'sierra', desague: 'desague', vudu: 'vudu', escoba: 'escoba' }[a] || RAMAS[rama][0]; };
+const icoDe = ([s], rama) => { const [a, b] = s.split('.'); return a === 'escudero' ? 'escudero' : a === 'peso' ? 'lazo' : a === 'incenso' ? DATO[s][3] : EFECTO[a] && b ? EFECTO[a][3] : DATO[s]?.[3] || { brazo: 'brazo', ancho: 'onda', mano: 'mano', sismo: 'grieta', giro: 'guadana', estela: 'gota', omega: 'calavera', queso: 'queso', veneno: 'frasco', tenazas: 'tenazas', lupa: 'lupa', sierra: 'sierra', desague: 'desague', vudu: 'vudu', escoba: 'escoba', autoTram: 'tramoya' }[a] || RAMAS[rama][0]; };
 
 export const ARBOL = {}, GRUPOS = {}; // a node is { n, ico, de, max, base, sube, sellos, ef, rama, x, y, d(level) }; choices also have { grupo, op }
 export function planta(nombreRata) {
-  const pon = (id, q) => { ARBOL[id] = { ...q, x: SITIOS[id]?.[0] ?? 0, y: SITIOS[id]?.[1] ?? 0, d: (l) => q.ef.map((f) => frase(f, l, nombreRata)).join('. ') + '.' }; };
+  const pon = (id, q) => { if (ARBOL[id]) throw new Error(`two skills are called ${id}`); ARBOL[id] = { ...q, x: SITIOS[id]?.[0] ?? 0, y: SITIOS[id]?.[1] ?? 0, d: (l) => q.ef.map((f) => frase(f, l, nombreRata)).join('. ') + '.' }; };
   pon('mazo', { n: T('Purge Mallet', 'Mazo de Purga'), ico: 'mazo', max: 1, base: 0, ef: [], prof: 0 }); ARBOL.mazo.d = () => T('Your first tool. One click, one rat.', 'Tu primera herramienta. Un clic, una rata.');
   for (const [rama, t] of Object.entries(TEXTO)) {
     const filas = t.trim().split('\n').map((l) => l.split('|').map((q) => q.trim())), prof = { mazo: -1 }, c0 = RAMAS[rama][3];
@@ -111,6 +112,7 @@ export function calc(e) {
     escuderos: { veneno: A('escudero.veneno'), bomba: A('escudero.bomba'), rayo: A('escudero.rayo'), hielo: A('escudero.hielo'), queso: A('escudero.queso') }, vEscudero: 0.45 * P('vEscudero'),
     campo: P('campo'), llegada: P('llegada'), especial: 0.015 + A('especial'), pagoEsp: P('pagoEsp'), camada: P('camada'), cuota: X('cuota'), pJefe: P('pJefe'),
     paga: X('paga'), racha: A('racha'), tRacha: 2.2 + A('tRacha'), fuera: 0.2 + A('fuera'), horas: 4 + A('horas'), pagoMano: P('pagoMano'), pagoMaq: P('pagoMaq'), interes: A('interes'), sellos: A('sellos'), vEvento: P('vEvento'), dEvento: P('dEvento'), pEvento: P('pEvento'),
+    vTram: P('vTram'), cargas: 1 + Math.floor(A('cargas')), oroTram: 3 + A('oroTram'), manoTram: P('manoTram'), autoTram: A('autoTram'), tamTram: P('tamTram'), jefeTram: Math.min(0.5, 0.1 + A('jefeTram')), furiaTram: Math.min(1, 0.25 + A('furiaTram')), iniTram: A('iniTram'), bisTram: Math.min(0.75, A('bisTram')), cajaTram: Math.min(1, A('cajaTram')), recTram: P('recTram'), eufTram: A('eufTram'), pasmoTram: A('pasmoTram'), aforo: A('aforo'), cadTram: A('cadTram'), recaTram: A('recaTram'),
   };
 }
 const RAIZ = { nGato: 'gato', nTrampa: 'ratonera', nAuto: 'automata', nCuervo: 'cuervo', nTorre: 'torre', nIncen: 'incensario', nCho: 'choricera', nGui: 'guillotina', nPen: 'pendulo' };

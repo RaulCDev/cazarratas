@@ -90,7 +90,7 @@ export function acabaEvento(c) {
   c.emite('eventoFin', 0, -2, { de: q.k, oro: q.oro, n: q.n, total: q.total, caja: q.caja, lleno }); if (q.caja) c.suelta(q.caja, 0, medio(c) + 1);
 }
 export function pasoEvento(c, dt) {
-  const q = c.suceso, e = c.e; if (!q) { if (c.limpio || c.jefe >= 0 || c.activo <= 0 || c.ojos === false) return; if ((e.tEvento = (e.tEvento ?? 45) - dt * c.S.vEvento) <= 0) lanzaEvento(c); return; }
+  const q = c.suceso, e = c.e; if (!q) { if (c.limpio || c.jefe >= 0 || c.activo <= 0 || c.ojos === false || c.tr) return; if ((e.tEvento = (e.tEvento ?? 45) - dt * c.S.vEvento) <= 0) lanzaEvento(c); return; }
   const d = EVENTOS[q.k]; if (c.ojos === false) { c.mod = NORMAL; return; } if (d.mod && c.mod === NORMAL) c.mod = { ...NORMAL, ...d.mod }; // while you look at something else it waits for you, and pays nothing extra
   q.t += dt; d.paso?.(c, q, dt); if (d.hace) { q.cd -= dt; while (q.cd <= 0 && q.t < q.dur - (d.cola || 0)) { q.cd += d.cada; d.hace(c, q); } } if (q.t >= q.dur || q.hecho || (d.cuenta && q.total && q.n >= q.total && q.t > 1 && !d.cada)) acabaEvento(c);
 }

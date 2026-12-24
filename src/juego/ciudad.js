@@ -229,10 +229,10 @@ export function crearPlaza(D) {
   for (let c = 0; c < Math.round(1 + E); c++) { const z = zb0 + 1 + c * 3.2, w = anc(z) + 2, n = Math.round(w * 1.1), y0 = 12.5 + c * 1.5 + (E - 1) * 3; for (let i = 0; i <= n; i++) { const q = i / n * 2 - 1, y = y0 - (1 - q * q) * (3 + E); F.pon('caja', q * w, y, z, 2 * w / n * 1.04, 0.06, 0.06, 0x1c181c, { rz: Math.atan(2 * q * (3 + E) / w) }); if (i % 4 === 1) colgada((...a) => F.sano(...a), q * w, y, z, ent(1.1, 1.7)); else if (i % 4 === 3 && R() < 0.6) F.pon('cono', q * w, y - 0.4, z, 0.55, -ent(0.4, 0.8), 0.08, [T.tela, T.metal, 0x8a7a5c][i % 3], { v: 0.3, rz: ent(-0.3, 0.3) }); } }
 
   }
-  let ctx = null; const haces = [];
+  let ctx = null; const haces = [], tex = {}, agua = (w, h, vx, vy, k = 5, tipo = 'moco') => { const m = (tex[tipo] ??= pix(aguaTex(LIQ[tipo]).lienzo())).clone(); m.wrapS = m.wrapT = THREE.RepeatWrapping; m.repeat.set(w / k, h / k); m.needsUpdate = true; animas.push((t) => m.offset.set((t * vx * 0.4) % 1, (t * vy * 0.4) % 1)); return new THREE.MeshBasicMaterial({ map: m, side: THREE.DoubleSide }); };
+  const plana = (w, h, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); raiz.add(m); return m; };
   if (!PL) {
-    let esp = 1; const nf = Math.ceil((zf - zb0) / 4.4) + 1, tex = {}, agua = (w, h, vx, vy, k = 5, tipo = 'moco') => { const m = (tex[tipo] ??= pix(aguaTex(LIQ[tipo]).lienzo())).clone(); m.wrapS = m.wrapT = THREE.RepeatWrapping; m.repeat.set(w / k, h / k); m.needsUpdate = true; animas.push((t) => m.offset.set((t * vx * 0.4) % 1, (t * vy * 0.4) % 1)); return new THREE.MeshBasicMaterial({ map: m, side: THREE.DoubleSide }); };
-    const plana = (w, h, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); raiz.add(m); return m; };
+    let esp = 1; const nf = Math.ceil((zf - zb0) / 4.4) + 1;
     ctx = { raiz, grupo, nubes, anima: (f) => animas.push(f), rayo: (...a) => rayos.push(a), plana, tex: agua, emblema: (c) => emblema(c), pix, THREE, F, E, T, P, R, V, ent, de, tono, anc, zf, zb0, HW, PG, fuegos, humos, luces, recorte, estatua, foco, haces, Y: V(0, 1, 0), v3: V(0, 0, 0),
       charco(color) { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), matLuz(), 1), q = new THREE.Matrix4(); m.frustumCulled = false; m.setColorAt(0, tono(color, 0.7)); haces.push(m); return (x, z, a, b = a) => { m.setMatrixAt(0, q.makeScale(a, 1, b).setPosition(x, 0.15, z)); m.instanceMatrix.needsUpdate = true; }; }, // a pool of light that moves
       lados(fn) { for (const s of [-1, 1]) { esp = -s; // the right wall mirrors the left one: that way pillars do not cover the windows
@@ -254,7 +254,7 @@ export function crearPlaza(D) {
   const pw = 34 * E ** 1.5, pts = [[-16 * E, 5, -4 * E], [16 * E, 5, -4 * E], [-9 * E, 4.6, zb0], [9 * E, 4.6, zb0]].map(([x, y, z]) => { const l = new THREE.PointLight(T.punto, pw, 22 * E, 1.5); l.position.set(x, y, z); raiz.add(l); return l; });
 
   const m4 = new THREE.Matrix4(), cb = new THREE.Color(), hu = new THREE.Color(T.niebla).multiplyScalar(0.7).toArray();
-  return { raiz, T, E, fuegos, humos, nubes, encima, colHumo: hu, colNube: tono(T.niebla, 1.15).toArray(), abierto: AB, lluvia: AV,
+  return { raiz, T, E, kit: { raiz, encima, grupo, tex: agua, plana, T, E }, fuegos, humos, nubes, encima, colHumo: hu, colNube: tono(T.niebla, 1.15).toArray(), abierto: AB, lluvia: AV,
     // a free burrow does not glow: it blends into the place
     bocas(l, t, marca) { l.forEach((b, i) => { const lleno = Math.min(1, b.dentro / 40), p = 0.75 + 0.25 * Math.sin(t * (3 + lleno * 9) + i); if (marca && !b.gato) cb.setRGB(0.2 * p, 0.62 * p, 0.75 * p); else if (b.gato) cb.setRGB(0.7 * p, 0.34 * p, 0.04); else cb.setRGB(lleno * 0.4 * p, lleno * 0.06, 0.02); bb.setColorAt(i, cb); }); bb.instanceColor.needsUpdate = true; },
     anima(t, dt) {

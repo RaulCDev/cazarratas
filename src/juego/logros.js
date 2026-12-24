@@ -1,7 +1,7 @@
 // Feats: each one adds 2 % to everything you are paid, for ever, and most of them come with a crate.
 // key | crate | goal | value it looks at | English name | Spanish name | English text | Spanish text   (# is the goal)
 import { T } from './idioma.js';
-import { COLECCION, DEL_GATO, TESOROS, TOPE, cuantasTengo } from './tesoros.js';
+import { COLECCION, DEL_GATO, PROB, TESOROS, TOPE, cuantasTengo } from './tesoros.js';
 import { RATAS, TIPOS, num } from './logica.js';
 
 const suma = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0), C = (k) => (e) => e.cuenta?.[k] || 0, V = (k) => (e) => e.vistas?.[k] || 0, JEFES = TIPOS.filter((k) => RATAS[k].jefe), RARAS = TIPOS.filter((k) => RATAS[k].pago > 1 && !RATAS[k].jefe && !RATAS[k].fiesta && !RATAS[k].evento);
@@ -10,7 +10,7 @@ const VALOR = {
   raras: (e) => RARAS.filter((k) => e.vistas?.[k]).length, jefes: (e) => JEFES.reduce((s, k) => s + (e.vistas?.[k] || 0), 0), jefesD: (e) => JEFES.filter((k) => e.vistas?.[k]).length, diamante: V('diamante'), hucha: V('hucha'), hueso: V('hueso'), globo: V('globo'), ladrona: V('ladrona'), papa: V('papa'), cria: V('cria'), rey: V('rey'),
   abiertas: (e) => e.abiertas || 0, piezas: cuantasTengo, legend: (e) => COLECCION.filter((id) => e.cosas?.[id] && TESOROS[id].r === 3).length, tope: (e) => COLECCION.filter((id) => e.cosas?.[id] >= TOPE).length, gato: (e) => (e.arbol?.gato ? e.gato?.nivel || 1 : 0), galas: (e) => DEL_GATO.filter((k) => e.gato?.[k] && !['callejero', 'ambar', 'hierro'].includes(e.gato[k])).length,
   rotos: (e) => e.rotos || 0, confesiones: (e) => Object.keys(e.confes || {}).length, sobres: (e) => C('rango4')(e) + C('rango5')(e), obras: C('rango5'), gatazos: C('gatazos'), trampillas: C('trampillas'), cosquillas: C('cosquillas'), compas: C('compas'), quesos: C('quesos'), fusibles: C('fusibles'), jefesC: (e) => JEFES.filter((k) => e.interrogadas?.[k]).length,
-  mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), forjas: C('forjas'), sacudidas: C('sacudidas'), lanzadas: C('lanzadas'), tragadas: C('tragadas'), agujas: C('agujas'), barridos: C('barridos'), chorizos: C('chorizos'), cabezas: C('cabezas'), palomitas: C('palomitas'), pared: C('pared'), cristal: C('cristal'), botes: C('botes'), mejorBote: C('mejorBote'), racha: (e) => e.diario?.racha || 0,
+  tramoyas: C('tramoyas'), escenarios: C('escenarios'), mayorTram: C('mayorTram'), mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), forjas: C('forjas'), sacudidas: C('sacudidas'), lanzadas: C('lanzadas'), tragadas: C('tragadas'), agujas: C('agujas'), barridos: C('barridos'), chorizos: C('chorizos'), cabezas: C('cabezas'), palomitas: C('palomitas'), pared: C('pared'), cristal: C('cristal'), botes: C('botes'), mejorBote: C('mejorBote'), racha: (e) => e.diario?.racha || 0,
 };
 const TEXTO = `
 m1 | madera | 100 | muertes | First Blood | Primera sangre | Kill # rats | Mata # ratas
@@ -78,6 +78,12 @@ z6 | hierro | 150 | palomitas | Popcorn Time | Hora de las palomitas | Pop # rat
 z7 | hierro | 2500 | tragadas | Down the Plughole | Por el desagüe | Flush # rats down the drain | Manda # ratas por el desagüe
 z8 | hierro | 10000 | agujas | Acupuncture | Acupuntura | Stick # pins into rats | Clava # alfileres en las ratas
 z9 | oro | 20 | barridos | Spring Cleaning | Limpieza general | Sweep the arena # times | Barre la plaza # veces
+y1 | hierro | 10 | tramoyas | Opening Night | Noche de estreno | Pull the big lever # times | Tira # veces de la gran palanca
+y2 | oro | 100 | tramoyas | Long Run | Temporada completa | Pull the big lever # times | Tira # veces de la gran palanca
+y3 | hierro | 1000 | mayorTram | Bring the House Down | Que se venga abajo el teatro | Kill # rats with a single set piece | Mata # ratas con una sola tramoya
+y4 | oro | 10000 | mayorTram | Nobody Left to Clap | No queda quien aplauda | Kill # rats with a single set piece | Mata # ratas con una sola tramoya
+y5 | hierro | 8 | escenarios | On Tour | De gira | See # different set pieces | Mira # tramoyas distintas
+y6 | maldita | 18 | escenarios | The Complete Works | Obras completas | See all # set pieces | Mira las # tramoyas
 z10 | hierro | 3000 | chorizos | Don't Ask What's in It | Mejor no preguntes qué llevan | Turn # rats into sausages | Convierte # ratas en chorizos
 z11 | hierro | 500 | cabezas | Off With Their Heads! | ¡Que les corten la cabeza! | Behead # rats | Decapita # ratas
 p1 | madera | 1 | rotos | Good Cop | El poli bueno | Make a prisoner talk | Haz hablar a una prisionera
@@ -110,7 +116,8 @@ e4 | oro | 25 | perfectos | Nothing Gets Past You | No se te escapa una | Finish
 d1 | hierro | 3 | racha | Old Friend | Un viejo conocido | Collect # daily gifts | Recoge # regalos diarios
 d2 | oro | 14 | racha | Part of the Furniture | Como de la casa | Collect # daily gifts | Recoge # regalos diarios
 t1 | hierro | 120 | tiempo | Just One More | Una más y lo dejo | Play for two hours | Juega dos horas`;
-export const LOGROS = Object.fromEntries(TEXTO.trim().split('\n').map((l) => { const [k, caja, meta, v, en, es, den, des] = l.split('|').map((q) => q.trim()), m = +meta; if (!VALOR[v]) throw new Error(`feat without value: ${v}`); return [k, { k, caja, meta: k === 'x6' ? COLECCION.length : k === 'r3' ? RARAS.length : m, v: VALOR[v], n: T(en, es), d: T(den, des).replace('#', num(m)) }]; }));
+const ya = new Set();
+export const LOGROS = Object.fromEntries(TEXTO.trim().split('\n').map((l) => { const [k, caja, meta, v, en, es, den, des] = l.split('|').map((q) => q.trim()), m = +meta; if (!VALOR[v]) throw new Error(`feat without value: ${v}`); if (ya.has(k) || !PROB[caja]) throw new Error(`repeated feat or unknown crate: ${k}`); ya.add(k); return [k, { k, caja, meta: k === 'x6' ? COLECCION.length : k === 'r3' ? RARAS.length : m, v: VALOR[v], n: T(en, es), d: T(den, des).replace('#', num(m)) }]; }));
 export const cuenta = (e, k, n = 1) => { const c = e.cuenta ||= {}; c[k] = (c[k] || 0) + n; }, alMenos = (e, k, n) => { const c = e.cuenta ||= {}; if (n > (c[k] || 0)) c[k] = n; };
 // feats reached since the last look: marks them and hands over their crates
 export function revisa(e) { const l = []; for (const k in LOGROS) { const q = LOGROS[k]; if (e.logros?.[k] || q.v(e) < q.meta) continue; (e.logros ||= {})[k] = 1; const c = e.cajas ||= {}; c[q.caja] = (c[q.caja] || 0) + 1; l.push(q); } return l; }

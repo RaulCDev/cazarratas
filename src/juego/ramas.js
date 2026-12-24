@@ -1,4 +1,4 @@
-// The skill tree as data: 31 branches of about 30 skills each. No logic here; logica.js turns every line into nodes.
+// The skill tree as data: 32 branches of about 30 skills each. No logic here; logica.js turns every line into nodes.
 //
 //   id | parent | max | effects | English name | Spanish name | cost (optional: "sN" = N seals, "base^growth" = coins)
 //   ?id | parent | max | cost | effects ; English ; Spanish | effects ; English ; Spanish ...
@@ -10,7 +10,7 @@
 // key: [icon, English, Spanish, log10 of the first cost, sector where it appears, "weapon" gives a new weapon]
 export const RAMAS = { // every district brings the weapon that suits it: the bell in the cathedral, the pendulum inside the clock…
   fuerza: ['brazo', 'Strength', 'Fuerza', 0.9, 0], pulso: ['mano', 'Precision', 'Pulso', 2.2, 0], gremio: ['moneda', 'Guild', 'Gremio', 1.48, 0], gatos: ['gato', 'Cat', 'Gato', 1.78, 0, 1], cebo: ['tunel', 'Bait', 'Cebo', 1.78, 0],
-  tenazas: ['tenazas', 'Tongs', 'Tenazas', 2.9, 1, 1], cepos: ['trampa', 'Traps', 'Cepos', 3.2, 1, 1], ballesta: ['ballesta', 'Crossbow', 'Ballesta', 3.5, 1, 1],
+  tramoya: ['tramoya', 'Stagecraft', 'Tramoya', 3.1, 1], tenazas: ['tenazas', 'Tongs', 'Tenazas', 2.9, 1, 1], cepos: ['trampa', 'Traps', 'Cepos', 3.2, 1, 1], ballesta: ['ballesta', 'Crossbow', 'Ballesta', 3.5, 1, 1],
   veneno: ['frasco', 'Poison', 'Veneno', 4.1, 2, 1], festin: ['queso', 'Cursed Cheese', 'Queso maldito', 4.6, 2, 1], furia: ['furia', 'Holy Fury', 'Furia santa', 4.4, 2],
   barril: ['barril', 'Powder', 'Pólvora', 5.4, 3, 1], lupa: ['lupa', 'Sun Lens', 'Lupa solar', 5.8, 3, 1],
   choricera: ['choricera', 'Sausages', 'Chorizos', 6.7, 4, 1], doctrina: ['libro', 'Doctrine', 'Doctrina', 6.4, 4],
@@ -86,7 +86,7 @@ racha | tarifa | 8 | racha+0.25 | Streak | Racha | 2500^3.8
 contable | tarifa | 5 | fuera+0.12 horas+4 | Bookkeeper | Contable | 8000^5
 gr1 | tarifa | 5 | pagoMano+0.08 | Skilled Labour | Mano de obra
 gr2 | gr1 | 5 | pagoMano+0.1 | Overtime | Horas extra
-gr3 | tarifa | 5 | pagoMaq+0.08 | Machine Licence | Licencia de máquinas
+gr3 | tarifa | 5 | pagoMaq+0.08 | Machine Licence | Patente
 gr4 | gr3 | 5 | pagoMaq+0.1 | Night Shift | Turno de noche
 gr5 | racha | 5 | tRacha+0.4 | Hold the Tempo | Mantener el ritmo
 gr6 | gr5 | 5 | racha+0.3 | Blood Money | Dinero de sangre
@@ -762,6 +762,34 @@ pe16 | pe15 | 3 | dPen*1.5 | ...Tock | ...Tac | s2
 ?peD | pe13 | 2 | | para.pendulo+0.3 ; You Are Getting Sleepy ; Tienes mucho sueño | vPen+0.3 ; Nervous Clock ; Reloj nervioso
 ?peE | pe14 | 2 | s2 | nPen+2 ; Clockwork Forest ; Bosque de relojería | dPen*1.7 ; Midnight ; Medianoche
 ?peF | pe11 | 2 | | oro.pendulo+0.6 ; Golden Hours ; Horas de oro | jefe.pendulo+1.2 ; The King's Last Hour ; La última hora del rey`,
+  tramoya: `
+tramoya | mazo | 8 | vTram+0.04 | Greased Pulleys | Poleas engrasadas | ^2.6
+ob1 | tramoya | 5 | vTram+0.04 | Stagehands | Tramoyistas
+ob2 | ob1 | 5 | vTram+0.04 | Overtime | Horas extra
+ob3 | tramoya | 5 | oroTram+0.3 | Paying Audience | Público de pago
+ob4 | ob3 | 5 | oroTram+0.4 | Front Row | Primera fila
+ob5 | ob4 | 5 | oroTram+0.5 | Royal Box | Palco real
+ob6 | tramoya | 5 | tamTram+0.04 | Bigger Props | Atrezo gigante
+ob7 | ob6 | 5 | tamTram+0.05 | No Fire Exits | Sin extintores
+ob8 | ob1 | 1 | cargas+1 | Second Lever | Segunda palanca | s2
+ob9 | ob8 | 1 | cargas+1 | Third Lever | Tercera palanca | s4
+ob10 | ob3 | 5 | recTram+0.2 | Rave Reviews | Buenas críticas
+ob11 | ob10 | 5 | cajaTram+0.03 | Bouquets on Stage | Ramos de flores
+ob12 | ob5 | 5 | bisTram+0.04 | Curtain Calls | Saludos finales
+ob13 | ob6 | 5 | jefeTram+0.01 | Special Guest | Invitado especial
+ob14 | ob13 | 4 | jefeTram+0.02 | Final Curtain | Telón final
+ob15 | ob7 | 4 | pasmoTram+0.5 | Stage Fright | Miedo escénico
+ob16 | ob2 | 5 | iniTram+0.05 | Dress Rehearsal | Ensayo general
+ob17 | ob11 | 5 | furiaTram+0.05 | Standing Ovation | Ovación en pie
+ob18 | ob12 | 4 | eufTram+1 | Happy Ending | Final feliz
+ob19 | ob15 | 3 | aforo+2 | Full House | Lleno absoluto
+ob20 | ob14 | 2 | oroTram+2 | Greatest Show in the City | El mayor espectáculo de la ciudad | s3
+?obA | ob2 | 1 | | autoTram+1 ; Drunken Stagehand ; Tramoyista borracho | manoTram+0.5 ; Director's Chair ; Silla de director
+?obB | ob7 | 2 | | tamTram+0.1 ; Epic Scale ; Superproducción | vTram+0.1 ; Street Theatre ; Teatro callejero
+?obC | ob13 | 2 | | jefeTram+0.04 ; Kill the Lead ; Matar al protagonista | oroTram+1 ; Cheap Extras ; Figurantes baratos
+?obD | ob17 | 2 | | furiaTram+0.2 ; Thunderous Applause ; Aplauso atronador | recaTram+6 ; Quick Change ; Cambio de vestuario
+?obE | ob18 | 2 | s2 | eufTram+4 ; Rain of Gold ; Lluvia de oro | cadTram+3 ; The Show Must Go On ; El espectáculo debe continuar
+?obF | ob12 | 2 | | bisTram+0.12 ; Once More ; Una más | cajaTram+0.15 ; Merchandise ; Recuerdos a la salida`,
   escoba: `
 escoba | mazo | 1 | escoba+1 | The Holy Broom | La Santa Escoba
 eo1 | escoba | 5 | dEsc*1.15 | Stiff Bristles | Cerdas duras
@@ -779,7 +807,7 @@ eo12 | eo11 | 5 | oro.escoba+0.2 | Dustpan | Recogedor
 eo13 | eo9 | 5 | esp.escoba+0.4 | Every Last Corner | Hasta el último rincón
 eo14 | eo8 | 4 | para.escoba+0.2 | Dust in the Eyes | Polvo en los ojos
 eo15 | eo7 | 1 | pasadas+1 | There and Back | Ida y vuelta | s3
-eo16 | eo3 | 3 | dEsc*1.6 | Relic of the First Sweeper | Reliquia del primer barrendero | s2
+eo16 | eo3 | 3 | dEsc*1.6 | Relic of the First Sweeper | Reliquia del barrendero | s2
 ?eoA | eo1 | 3 | | dEsc*1.3 ; Wire Broom ; Escoba de alambre | cdEsc*0.85 ; Feather Duster ; Plumero
 ?eoB | eo9 | 2 | | pctEsc+0.1 ; Spotless ; Como los chorros del oro | dEsc*1.6 ; Scrub Hard ; Frotar fuerte
 ?eoC | eo14 | 2 | | quema.escoba+0.5 ; Burning Broom ; Escoba en llamas | hiela.escoba+0.35 ; Frosted Broom ; Escoba escarchada | debil.escoba+0.4 ; Bleach ; Lejía
@@ -828,6 +856,9 @@ export const DATO = { // [English, Spanish, type, icon]
   nCho: ['Sausage machines', 'Choriceras', 'n', 'choricera'], dCho: ['Sausage machine damage', 'Daño de las choriceras', 'x', 'choricera'], rCho: ['Suction reach', 'Alcance de la succión', 'p', 'onda'], vCho: ['Cranking speed', 'Velocidad de la manivela', 'p', 'reloj'], bocado: ['Rats per mouthful', 'Ratas por bocado', 'n', 'rabo'],
   nGui: ['Guillotines', 'Guillotinas', 'n', 'guillotina'], dGui: ['Guillotine damage', 'Daño de las guillotinas', 'x', 'guillotina'], rGui: ['Blade width', 'Anchura de la hoja', 'p', 'onda'], vGui: ['Execution rate', 'Ejecuciones más seguidas', 'p', 'reloj'], pctGui: ['Health removed from the condemned', 'Vida que quita a la condenada', 'p', 'corazon'],
   nPen: ['Pendulums', 'Péndulos', 'n', 'pendulo'], dPen: ['Pendulum damage', 'Daño del péndulo', 'x', 'pendulo'], rPen: ['Blade width of the pendulum', 'Anchura del péndulo', 'p', 'onda'], vPen: ['Swing speed', 'Velocidad del vaivén', 'p', 'reloj'],
+  vTram: ['Set pieces charge faster', 'Las tramoyas se cargan más rápido', 'p', 'reloj'], cargas: ['Set pieces you can keep ready', 'Tramoyas que puedes tener listas', 'n', 'tramoya'], oroTram: ['Pay multiplier during a set piece', 'Multiplicador de paga durante la tramoya', 'n', 'moneda'], manoTram: ['Pay of the set pieces you launch yourself', 'Paga de las tramoyas que lanzas tú', 'p', 'mano'], tamTram: ['Size of the set piece', 'Tamaño de la tramoya', 'p', 'onda'], jefeTram: ['Extra health it takes from a boss', 'Vida de más que le quita a un jefe', 'c', 'corona'],
+  furiaTram: ['Fury bar that you get when it ends', 'Barra de furia que te llevas al acabar', 'c', 'furia'], iniTram: ['Extra charge when you enter a sector', 'Carga de más al entrar en un sector', 'c', 'reloj'], bisTram: ['Chance of an encore: the next one is free', 'Probabilidad de bis: la siguiente sale gratis', 'c', 'eco'], cajaTram: ['Chance that it leaves a crate behind', 'Probabilidad de que deje una caja', 'c', 'cofre'], recTram: ['Prize for beating your record', 'Premio por batir tu récord', 'p', 'medalla'], eufTram: ['When it ends, rats pay double', 'Al acabar, las ratas pagan el doble', 's', 'moneda'],
+  pasmoTram: ['When it ends, the ones left are stunned', 'Al acabar, las que quedan se quedan pasmadas', 's', 'estrella'], aforo: ['When it ends, rats pour in, and many of them are rare', 'Al acabar, entran ratas en tromba, y muchas son de las raras', 's', 'queso'], cadTram: ['When it ends, the combo holds for longer', 'Al acabar, el combo aguanta más', 's', 'cadena'], recaTram: ['When it ends, your tools recharge', 'Al acabar, se recargan tus herramientas', 's', 'reloj'],
   rFuria: ['Mallet reach during Holy Fury, multiplier', 'Multiplicador de alcance del mazo durante la Furia santa', 'n', 'onda'], furiaIni: ['Fury bar when you enter a sector', 'Barra de furia al entrar en un sector', 'c', 'furia'], alarga: ['Every kill makes Holy Fury last longer, up to double', 'Cada muerte alarga la Furia santa, hasta el doble', 's', 'reloj'], colchon: ['Share of the combo you keep when you stop', 'Parte del combo que conservas al parar', 'c', 'cadena'], cadExtra: ['Chance that a kill counts double for the combo', 'Probabilidad de que una muerte cuente doble en el combo', 'c', 'eco'], danoGrado: ['Damage of your own hands per combo grade', 'Daño de tu mano por cada grado del combo', 'p', 'yunque'],
   vCaja: ['Crates drop more often', 'Caen cajas más a menudo', 'p', 'cofre'], doblaCaja: ['Chance that a crate comes with another one', 'Probabilidad de que una caja venga con otra', 'c', 'cofre'], pBote: ['Jackpot size', 'Tamaño de los botes', 'p', 'moneda'], vBote: ['Jackpots come more often', 'Los botes salen más a menudo', 'p', 'dado'], tImpulso: ['Boosts last longer', 'Los potenciadores duran más', 'p', 'reloj'], xChat: ['Scrap from crates', 'Chatarra de las cajas', 'p', 'engranaje'], gemelas: ['Chance that a special rat brings its twin', 'Probabilidad de que una especial traiga a su gemela', 'c', 'lazo'], vEvento: ['Events happen more often', 'Los sucesos llegan más a menudo', 'p', 'reloj'], dEvento: ['Events last longer', 'Los sucesos duran más', 'p', 'reloj'], pEvento: ['Event prizes', 'Premios de los sucesos', 'p', 'saco'],
   dCruel: ['Damage of the cruel tools: tongs, lens, saw and doll', 'Daño de las herramientas crueles: tenazas, lupa, sierra y muñeco', 'x', 'mascara'], herida: ['Damage of your own hands to rats that are already hurt', 'Daño de tu mano a las que ya están heridas', 'p', 'corazon'], propina: ['Every blow of yours that does not kill pays this share of the prize', 'Cada golpe tuyo que no mata paga esta parte del premio', 'c', 'moneda'], segunda: ['Chance that a rat you kill comes round, so that you can kill it again', 'Probabilidad de que la que matas vuelva en sí para matarla otra vez', 'c', 'corazon'], terror: ['Chance that a kill of yours paralyses the ones around', 'Probabilidad de que tu víctima paralice de miedo a las de alrededor', 'c', 'estrella'],

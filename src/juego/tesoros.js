@@ -188,7 +188,7 @@ export const dicho = (q) => { const { op, v } = IMPULSOS[q.k]; return op ? `+${M
 export function impulsa(e, k, x, s) { const l = e.impulsos ||= [], q = l.find((o) => o.k === k && o.x === x); if (q) q.t += s; else l.push({ k, x, t: s }); }
 
 // ---- crates ----
-const PROB = { madera: [70, 24, 5.4, 0.6], hierro: [40, 42, 15, 3], oro: [0, 55, 35, 10], maldita: [0, 0, 72, 28], regalo: [30, 42, 22, 6] };
+export const PROB = { madera: [70, 24, 5.4, 0.6], hierro: [40, 42, 15, 3], oro: [0, 55, 35, 10], maldita: [0, 0, 72, 28], regalo: [30, 42, 22, 6] };
 export const CAJA = { madera: { n: T('Wooden Crate', 'Caja de madera'), extra: 2, x: 1, chat: 4 }, hierro: { n: T('Iron Crate', 'Caja de hierro'), extra: 3, x: 2, chat: 10 }, oro: { n: T('Golden Crate', 'Caja de oro'), extra: 4, x: 4, chat: 30 }, maldita: { n: T('Cursed Crate', 'Caja maldita'), extra: 4, x: 10, chat: 60 }, regalo: { n: T('Stolen Present', 'Regalo robado'), extra: 4, x: 3, chat: 20 } };
 export const PRECIO = { madera: 30, hierro: 110, oro: 420 }, FORJA = [40, 160, 640, 2600], REPE = [4, 12, 45, 180]; // scrap: buying crates, forging a chosen piece, and what a repeated one gives at the top level
 const PIEDAD = [12, 50]; // you never open more than this without an epic or a legendary piece

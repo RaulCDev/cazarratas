@@ -2,7 +2,7 @@
 // Run it after adding or moving skills in ramas.js: node coloca.mjs
 import { writeFileSync } from 'node:fs';
 import { RAMAS, TEXTO } from './src/juego/ramas.js';
-const PLANO = [['', 'escoba', 'lupa', 'vudu', 'pendulo', 'sierra', ''], ['tormenta', 'barril', 'tenazas', 'gremio', 'ballesta', 'escarcha', 'guillotina'], ['choricera', 'cepos', 'fuerza', '', 'pulso', 'veneno', 'desague'], ['automatas', 'cuervos', 'gatos', 'cebo', 'doctrina', 'furia', 'fortuna'], ['torres', 'tormento', 'festin', 'fuego', 'incienso', 'campanas', '']], AX = 9, AY = 7, CX = 3, CY = 2; // the mallet is in the middle
+const PLANO = [['vudu', 'escoba', 'lupa', 'tramoya', 'pendulo', 'sierra', ''], ['tormenta', 'barril', 'tenazas', 'gremio', 'ballesta', 'escarcha', 'guillotina'], ['choricera', 'cepos', 'fuerza', '', 'pulso', 'veneno', 'desague'], ['automatas', 'cuervos', 'gatos', 'cebo', 'doctrina', 'furia', 'fortuna'], ['torres', 'tormento', 'festin', 'fuego', 'incienso', 'campanas', '']], AX = 9, AY = 7, CX = 3, CY = 2; // the mallet is in the middle
 const JUNTO = { fuerza: [3, -1], pulso: [-4, -1], gremio: [-1, 2], gatos: [3, -3], cebo: [-1, -3] }; // the first branches start next to the mallet
 if (PLANO.flat().filter(Boolean).length !== Object.keys(RAMAS).length) throw new Error('branch missing in PLANO');
 let s = 7; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -11,7 +11,7 @@ const lado = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]
 const enredo = ({ p, lin }) => { let c = 0; for (const [a, b] of lin) { for (const k in p) if (p[k] !== a && p[k] !== b && dist(p[k], a, b) < 0.4) c++; for (const [d, e] of lin) if (d !== a && e !== a && b !== d && cruzan(a, b, d, e)) c += 0.5; } return c; };
 const out = { mazo: [0, 0] }; let malos = 0; const MX = 4, MY = 3; // half an island
 PLANO.forEach((fila, fy) => fila.forEach((rama, fx) => {
-  if (!rama) return; const ox = (fx - CX) * AX - (fy === CY ? Math.sign(fx - CX) * 3 : 0), oy = (fy - CY) * AY + ({ gremio: 1, cebo: -1, gatos: -1 }[rama] || 0);
+  if (!rama) return; s = [...rama].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483647, 7); const ox = (fx - CX) * AX - (fy === CY ? Math.sign(fx - CX) * 3 : 0), oy = (fy - CY) * AY + ({ gremio: 1, cebo: -1, gatos: -1 }[rama] || 0);
   const nodos = []; for (const l of TEXTO[rama].trim().split('\n')) { const f = l.split('|').map((q) => q.trim()), g = f[0].replace('?', ''); if (f[0][0] === '?') f.slice(4).forEach((_, k) => nodos.push({ id: g + k, de: f[1], g })); else nodos.push({ id: g, de: f[1] }); }
   const hijos = {}; for (const n of nodos) (hijos[n.de] ||= []).push(n); const peso = (id) => 1 + (hijos[id] || []).reduce((t, h) => t + peso(h.id), 0); let mejor = null, val = 1e9;
   for (let v = 0; v < 6000 && val > 0; v++) {
