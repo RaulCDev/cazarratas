@@ -53,7 +53,7 @@ Play [online](https://cazarratas.pages.dev), or locally: double-click `juego/ind
 - **Creatures and effects**: `aspecto.js` (what each rat wears), `sprites.js`, `raster.js` (icons), `muertes.js`, `restos.js`, `numeros.js`, `sonido.js`, `tramas.js` and `utileria.js` (the show and the props of the set pieces), `duelo.js` (what the tricks of the bosses look like).
 - **Screens**: `main.js` (loop and interface), `arbol.js`, `taller.js`, `apertura.js`, `mazmorra.js`, `tortura.js`, `libro.js`.
 - `src/juego/idioma.js`: language. English texts live in the code; `es.js` and the second argument of `T(en, es)` hold the Spanish ones.
-- `src/motor/`: pixel art finish, materials and the models of rats, bosses, prisoners, cat, mallet, crates and relics.
+- `src/motor/`: pixel art finish, materials and the models of rats, bosses, prisoners, machines, cat, mallet, crates and relics.
 - `concept/`: earlier sketches.
 
 ### Tests and balance

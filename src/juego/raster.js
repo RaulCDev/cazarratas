@@ -112,58 +112,6 @@ const DIB = {
 };
 export function icono(k, esc = 3) { const r = new Raster(16, 16); DIB[k](r); return r.borde(N).lienzo(esc); }
 
-export function gato(f) {
-  const r = new Raster(48, 32), p = Math.sin(f / 8 * 6.283), q = Math.cos(f / 8 * 6.283), c = 0xd8803a, s = 0xa85a24, y = 18 + Math.round(Math.abs(p));
-  r.l(11, y, 5, y - 5 + q, s, 3).l(5, y - 6 + q, 7, y - 11 + q, s, 2); // tail
-  r.l(15, y + 3, 14 - p * 5, 29, s, 3).l(28, y + 3, 29 + p * 5, 29, s, 3);
-  r.e(21, y, 11, 5.4, c); for (const x of [15, 20, 25]) r.l(x, y - 5, x - 1, y - 1, s, 2);
-  r.l(17, y + 3, 17 + p * 5, 29, c, 3).l(30, y + 3, 31 - p * 5, 29, c, 3);
-  r.r(27, y - 5, 6, 8, 0x767c86).r(28, y - 4, 1, 6, 0xb8bec8); // iron breastplate
-  r.e(36, y - 6, 6, 5.4, c).t([[31, y - 9], [31, y - 15], [36, y - 11]], c).t([[37, y - 11], [41, y - 15], [41, y - 8]], c).e(40, y - 4, 3, 2.4, 0xf0d8b8).p(43, y - 5, 0xd06060);
-  r.r(38, y - 8, 2, 2, 0x9cf060).r(31, y - 2, 6, 2, 0xb02828).r(34, y, 2, 2, 0xf0c040);
-  return r.borde(N);
-}
-export function automata(f) {
-  const r = new Raster(48, 32), k = Math.sin(f / 8 * 6.283);
-  r.l(24, 12, 42, 6 + k * 2, m, 2).t([[40, 3 + k * 2], [47, 12 + k * 3], [44, 25 + k * 3], [43, 12 + k * 2]], 0xd0d8e0); // scythe
-  r.t([[16, 8], [28, 8], [33, 26], [10, 26]], 0x3a2434).t([[20, 9], [24, 9], [25, 26], [18, 26]], 0x5c3450).r(10, 24, 24, 2, O);
-  r.e(22, 8, 6.5, 6, 0x4a2c40).e(23, 9, 4, 4, N).r(22, 8, 2, 2, 0xff4030).r(25, 8, 2, 2, 0xff4030);
-  for (const x of [13, 22, 31]) { r.e(x, 28, 3.4, 3.2, g); r.p(x + Math.round(Math.cos(f / 8 * 6.283) * 2), 28 + Math.round(k * 2), B); }
-  r.l(26, 14, 34, 11, 0x4a2c40, 3); return r.borde(N);
-}
-export function trampa(f) { const r = new Raster(48, 32); r.r(13, 26, 22, 4, M).r(13, 29, 22, 1, m).r(22, 23, 4, 3, O); if (f % 2) r.r(15, 24, 18, 2, G); else r.r(15, 15, 18, 1, G).r(15, 15, 1, 11, G).r(32, 15, 1, 11, G); return r.borde(N); }
-export function cuervo(f) { // flapping crow, seen from the side
-  const r = new Raster(48, 32), k = Math.sin(f / 8 * 6.283), c = 0x2c2840, l = 0x4c4668, y = 18, a = y - 3 - Math.round(k * 9);
-  r.t([[22, y], [12, a], [8, a + 3], [16, y + 2]], 0x1e1a2e).e(24, y, 8, 4, c).t([[17, y - 1], [8, y + 3], [9, y + 6], [18, y + 3]], c).e(32, y - 3, 4, 3.6, c).t([[35, y - 5], [41, y - 2], [35, y]], O).r(33, y - 5, 2, 2, 0xff4030);
-  r.t([[27, y - 1], [16, a - 1], [11, a + 1], [14, a + 5], [21, y + 2]], l).l(16, a, 25, y - 1, 0x6c6690).l(23, y + 4, 22, y + 7, O).l(26, y + 4, 26, y + 7, O); return r.borde(N);
-}
-export function torre(f) { // nail turret on a stone base; odd frame, shooting
-  const r = new Raster(48, 32), d = f % 2 ? 3 : 0; r.t([[14, 19], [33, 19], [36, 31], [11, 31]], g).r(11, 28, 25, 3, 0x474c56).r(14, 19, 19, 2, G).r(18, 23, 3, 3, N).r(26, 23, 3, 3, N).r(22, 13, 4, 7, m);
-  r.l(12 - d, 14, 34 - d, 11, M, 4).l(14 - d, 13, 33 - d, 10, 0xb07a48, 1).l(31 - d, 3, 34 - d, 11, G, 2).l(34 - d, 12, 30 - d, 20, G, 2); if (d) r.e(42, 10, 4, 3, O).e(41, 10, 2, 1.6, B); else r.l(31, 4, 18, 12, B).l(30, 20, 18, 13, B).l(20, 11, 40, 9, 0xd0d8e0).t([[39, 7], [45, 9], [39, 12]], G); return r.borde(N);
-}
-export function barrilS(f) { // rolling keg with a lit fuse
-  const r = new Raster(48, 32), a = f / 8 * 6.283; r.e(24, 21, 10, 9.4, M).e(24, 21, 8, 7.4, 0xa87040); for (let i = 0; i < 3; i++) { const t = a + i * 1.047, x = Math.cos(t) * 8, y = Math.sin(t) * 7.4; r.l(24 - x, 21 - y, 24 + x, 21 + y, m); } r.e(24, 21, 2.4, 2.4, N);
-  const x = 24 + Math.cos(a - 1.2) * 10, y = 20 + Math.sin(a - 1.2) * 9; r.l(24 + Math.cos(a - 1.2) * 7, 21 + Math.sin(a - 1.2) * 6, x, y, B).e(x, y, 2.4, 2.4, F).p(x, y, B); return r.borde(N);
-}
-export function quesoS(f) { // cursed cheese: green veins and a skull-shaped hole
-  const r = new Raster(48, 32), k = f % 4 < 2 ? 0 : 1; r.t([[8, 21], [36, 9], [41, 20]], 0xf6e080).t([[8, 21], [41, 20], [41, 30], [8, 30]], O).r(8, 21, 33, 1, 0xfff0b0).e(18, 26, 2.6, 2.2, o).e(35, 25, 2.2, 2.6, o).e(27, 25, 3.4, 3, 0x3a5a18).r(25, 27, 5, 2, 0x3a5a18).p(26, 25, k ? 0xd0ff60 : V).p(28, 25, k ? 0xd0ff60 : V).l(12, 23, 15, 29, V).l(31, 12, 28, 18, V).l(38, 22, 36, 29, v);
-  return r.borde(N);
-}
-export function chorizoS(f) { // string of sausages, twisting in the air
-  const r = new Raster(40, 24), a = f / 8 * 6.283, y = (i) => 12 + Math.sin(a + i * 1.5) * 4; r.l(3, y(-0.6), 7, y(0), 0xe8c890).l(33, y(2), 37, y(2.6), 0xe8c890); for (let i = 0; i < 3; i++) { const x = 9 + i * 11; if (i < 2) r.l(x, y(i), x + 11, y(i + 1), 0xe8c890, 2); r.e(x, y(i), 5.6, 4.4, i % 2 ? 0x9c3424 : 0xb8442c).e(x, y(i) + 1.6, 4.4, 2.2, i % 2 ? 0x7c2418 : 0x94321f).e(x - 1.2, y(i) - 1.8, 2.4, 1.1, 0xe88860).p(x + 2, y(i) - 2, 0xffd8b0); } return r.borde(N);
-}
-export function trozo(f) { // remains: head, leg, tail, ribs, guts, skull, bone and flesh
-  const r = new Raster(48, 32), S = 0x8a1416, s = 0x5a0a0e, C = 0xc8403a, H = 0xe8dcc0, h = 0xb0a080, P = 0x7a5c44; const x = 24, y = 27;
-  if (f === 0) r.e(x, y - 4, 6, 4, P).t([[x + 4, y - 7], [x + 11, y - 3], [x + 4, y]], P).e(x - 2, y - 8, 2.4, 2.4, 0xe09a90).p(x + 4, y - 5, N).r(x - 7, y - 6, 3, 5, S).p(x - 8, y - 3, C);
-  else if (f === 1) r.l(x - 4, y - 7, x, y - 2, P, 3).l(x, y - 1, x + 5, y, 0xe09a90, 2).e(x - 5, y - 8, 2, 2, S);
-  else if (f === 2) r.l(x - 8, y, x - 3, y - 4, 0xe09a90, 2).l(x - 3, y - 4, x + 3, y - 1, 0xe09a90, 2).l(x + 3, y - 1, x + 9, y - 5, 0xc8807a, 1).e(x - 9, y, 1.6, 1.6, S);
-  else if (f === 3) { r.l(x - 7, y - 8, x + 7, y - 8, H, 2); for (let i = 0; i < 5; i++) r.l(x - 6 + i * 3, y - 7, x - 7 + i * 3, y - 1, i % 2 ? H : h); r.r(x - 5, y - 5, 9, 2, S); }
-  else if (f === 4) r.l(x - 7, y - 1, x - 2, y - 5, C, 2).l(x - 2, y - 5, x + 2, y - 1, S, 2).l(x + 2, y - 1, x + 7, y - 4, C, 2).e(x, y - 2, 2, 1.6, 0xe06a60);
-  else if (f === 5) r.e(x - 1, y - 5, 5.4, 4.4, H).t([[x + 2, y - 8], [x + 10, y - 3], [x + 2, y - 1]], H).r(x + 1, y - 6, 2, 3, N).p(x + 8, y - 3, N).r(x + 5, y - 1, 1, 2, h).r(x + 7, y - 1, 1, 2, h);
-  else if (f === 6) r.l(x - 5, y - 1, x + 5, y - 5, H, 2).e(x - 6, y - 1, 1.8, 1.8, H).e(x + 6, y - 5, 1.8, 1.8, H);
-  else r.e(x, y - 3, 4.6, 3, S).e(x - 1, y - 4, 2.6, 1.6, C).p(x + 3, y - 3, H).r(x - 4, y - 1, 7, 1, s);
-  return r.borde(N);
-}
 export const RESTO = { sangre: [0, 6], reguero: [6, 3], pelleja: [9, 2], moco: [11, 2], ceniza: [13, 2], huesos: [15, 3], grieta: [18, 2], gota: [20, 4], nata: [24, 3] }, NR = 27; // [first, how many]
 export function resto(n) { // stains and remains seen from above, 32 x 32
   const r = new Raster(32, 32); let s = n * 7919 + 13; const q = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, k = Object.keys(RESTO).find((j) => n >= RESTO[j][0] && n < RESTO[j][0] + RESTO[j][1]);
