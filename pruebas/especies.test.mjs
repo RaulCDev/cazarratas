@@ -59,3 +59,7 @@ test('they turn up in the arenas they belong to, never two of a kind in a row, a
   }
   for (const k in CADA) assert.ok(TIPOS.indexOf(k) >= COMUNES && RATAS[k].desde < POR_AGUJA && RATAS[k].peso > 0);
 });
+test('at Christmas there is one Santa every so often, not a rain of presents', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 11, 25) }); const c = en(15); c.R = azar(77); let n = 0; for (let k = 0; k < 2600; k++) { c.paso(0.05); for (const q of c.ev) n += q.k === 'nace' && q.tipo === 'papa'; c.ev.length = 0; for (let j = 0; j < 6; j++) { const i = c.alguna(); if (i >= 0) { c.manual = 1; c.dana(i, 1e30, MU.golpe); c.manual = 0; } } }
+  assert.ok(n >= 1 && n <= 2 && c.e.cajas.regalo <= n, `${n} Santas and ${c.e.cajas.regalo} presents in 130 seconds`); t.mock.timers.setTime(new Date(2026, 5, 1).getTime()); c.e.tiempo += 1e4; n = 0; for (let k = 0; k < 600; k++) { c.paso(0.05); for (const q of c.ev) n += q.k === 'nace' && q.tipo === 'papa'; c.ev.length = 0; } assert.equal(n, 0, 'and none in June');
+});

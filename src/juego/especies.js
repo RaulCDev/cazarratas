@@ -9,9 +9,10 @@ const lim = (x, a, b) => Math.max(a, Math.min(b, x)), crece = (c) => c.E ** 0.6,
 export const especiesVacias = () => ({ tragas: new Map(), flautas: [], vamps: [], equis: [], enjambres: [], proxima: {}, nChupa: 0 });
 // They have to stay special when thousands of rats come out every minute: at least this many seconds between one of a kind and the next one.
 export const CADA = { tragaperras: 18, flautista: 24, vampira: 20, pirata: 25, colmena: 14, camarera: 70 };
+const PAUSA = { ...CADA, papa: 75 }; // and Santa cannot be everywhere either: by the seventh district there were fifty presents a minute
 // Special rats are bigger than the horde, and the ones with a trade even more: you have to be able to find them in the middle of thousands.
-export const TALLA = TIPOS.map((k) => k === 'vampira' ? 1.3 : CADA[k] ? 1.5 : RATAS[k].pago > 1 && !RATAS[k].jefe && !RATAS[k].evento && k !== 'cria' ? 1.16 : 1);
-export const puede = (c, k) => !(c.proxima[k] > c.e.tiempo), nacida = (c, k) => { if (CADA[k]) c.proxima[k] = c.e.tiempo + CADA[k]; };
+export const TALLA = TIPOS.map((k) => k === 'vampira' ? 1.3 : PAUSA[k] ? 1.5 : RATAS[k].pago > 1 && !RATAS[k].jefe && !RATAS[k].evento && k !== 'cria' ? 1.16 : 1);
+export const puede = (c, k) => !(c.proxima[k] > c.e.tiempo), nacida = (c, k) => { if (PAUSA[k]) c.proxima[k] = c.e.tiempo + PAUSA[k]; };
 // A prize: what `n` common rats pay or `s` seconds of your usual income, whichever is more, so that it still means something in the last districts.
 // It does not count as usual income itself: crates and jackpots are measured with that.
 const premio = (c, i, n, s) => { const m = c.manual; c.manual = 1; const oro = Math.max(c.tasa(i, MU.golpe, false, false, n / RATAS[TIPOS[c.tipo[i]]].pago), (c.e.renta || 0) * s * c.mod.paga * (baila(c, i) ? BIS : 1)); c.manual = m; return oro; };
