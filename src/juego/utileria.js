@@ -2,6 +2,7 @@
 // The rules, the times and the shapes are in tramoya.js; the light, the camera and the big counter, in tramas.js.
 import * as THREE from 'three';
 import { RUIDO } from '../motor/mat.js';
+import { ALFA_N } from '../motor/normal.js';
 import { CAIDAS, PREVIO, orilla, suave } from './tramoya.js';
 import { suena, zumba } from './sonido.js';
 import { T } from './idioma.js';
@@ -25,12 +26,12 @@ export class Marea { // a liquid that advances. Its grid is moved by hand, verte
     const g = new THREE.BufferGeometry(), n = (nx + 1) * (nz + 1), l = [], at = (k, s) => g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * s), s).setUsage(THREE.DynamicDrawUsage)); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * (nx + 1) + i, b = k + nx + 1; l.push(k, b, k + 1, k + 1, b, b + 1); } g.setIndex(l); at('position', 3); at('normal', 3); at('aF', 1);
     this.u = { t: { value: 0 }, e: { value: kit.E }, frio: { value: 0 }, o: { value: new THREE.Vector3() }, col: { value: col.map((c) => new THREE.Color(c)) } }; this.nx = nx; this.nz = nz; this.o = [0, 0, 0, 0];
     this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: this.u, vertexShader: 'attribute float aF; varying vec3 vP,vN; varying float vF; void main(){ vP=position; vN=normal; vF=aF; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `varying vec3 vP,vN; varying float vF; uniform vec3 col[4],o; uniform float t,e,frio; ${RUIDO}
+      fragmentShader: `${ALFA_N} varying vec3 vP,vN; varying float vF; uniform vec3 col[4],o; uniform float t,e,frio; ${RUIDO}
         void main(){ vec3 p=floor(vP/e*8.)/8.; float l=.5+.5*dot(normalize(vN+vec3(0.,1e-4,0.)),normalize(vec3(-.35,.75,.55))); vec3 c;
           ${modo === 2 ? `vec3 d=p-floor(o/e*8.)/8.; d.z*=1.3; float r=length(d.xz), a=atan(d.z,d.x)/6.2832, s=fract(a*3.+log(r+.6)*1.5+t*.95), w=fract(a*7.+log(r+.5)*2.6+t*1.7); c=mix(col[0],col[1],floor(l*.7*5.+vn(p*1.7+t)*1.6)/5.); c=mix(c,col[2],step(.55,s)*.75);
           if(s>.88||w>.9+.06*vn(p*3.)) c=col[3]*(.55+.45*smoothstep(1.,9.,r)); if(vF>.5&&vn(vec3(p.xz*2.,t*2.))>.45) c=col[3]; c*=smoothstep(.9,4.,r); if(r<1.5) c=vec3(0.);` : `float m=vn(vec3(p.x*.8,p.z*1.3-t*1.2,t*.35))*.62+vn(vec3(p.x*2.4,p.z*3.2-t*1.9,t*.5+9.))*.38, v=floor((l*.7+m*.45)*6.)/6.; c=mix(col[0],col[1],smoothstep(.25,.55,v)); c=mix(c,col[2],smoothstep(.55,.85,v));
           ${modo ? 'float g=abs(vn(vec3(p.x*.9+3.,p.z*.9,t*.22))-.5); c=mix(col[3],c,smoothstep(.015,.075,g)); float s=smoothstep(.0,1.,frio*1.5-g*2.2-vF*.3); c=mix(c*(1.25+.35*vF),vec3(.09,.05,.06)*(.7+m),s);' : 'float f=vn(vec3(p.x*2.6,p.z*2.6+t*.7,p.y*1.8)); if(f<vF*1.2-.14) c=col[3]*(f<vF*1.2-.42? 1. : .84);'}`}
-          gl_FragColor=vec4(c,1.); }` }));
+          gl_FragColor=vec4(c,alfaN(mat3(viewMatrix)*(vN+vec3(0.,1e-4,0.))*(gl_FrontFacing? 1. : -1.))); }` }));
     this.m.frustumCulled = false; this.m.visible = false; kit.raiz.add(this.m);
   }
   get visible() { return this.m.visible; } set visible(v) { this.m.visible = v; }

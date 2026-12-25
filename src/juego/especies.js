@@ -40,6 +40,7 @@ export const TOCA = 3.8, DESCANSA = 2.6, CORRO = 2.7, OYE = 6.4, BIS = 3; // sec
 const FLAUTA = TIPOS.indexOf('flautista');
 export function toca(c, i, x, z, dt) { if ((c.rel[i] -= dt) >= 0) return; const si = c.eta[i] = c.eta[i] ? 0 : 1; c.rel[i] = si ? TOCA : DESCANSA; if (si) c.emite('melodia', x, z, { y: c.y[i], i, r: CORRO * crece(c) }); }
 function flautaDe(c, x, z, r) { let m = -1, q = (r * crece(c)) ** 2; for (const f of c.flautas) { const d = (c.x[f] - x) ** 2 + (c.z[f] - z) ** 2; if (c.est[f] === 1 && d < q) { q = d; m = f; } } return m; }
+export const radioCorro = (c) => CORRO * crece(c);
 export const baila = (c, i) => c.flautas.length > 0 && c.tipo[i] !== FLAUTA && flautaDe(c, c.x[i], c.z[i], CORRO) >= 0;
 export function sigue(c, i, a) { // where a rat that hears the music heads for: each one keeps her own distance, and all of them turn the same way
   if (c.tipo[i] === FLAUTA) return a; const f = flautaDe(c, c.x[i], c.z[i], OYE); if (f < 0) return a; const p = c.x[f] - c.x[i], q = c.z[f] - c.z[i], l = Math.hypot(p, q), R = CORRO * crece(c) * (0.35 + 0.5 * ((i * 0.618) % 1)); return Math.atan2(q, p) + 1.5708 * lim(1.6 - l / R, -0.4, 1.35);

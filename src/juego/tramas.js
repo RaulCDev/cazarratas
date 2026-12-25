@@ -23,7 +23,7 @@ export class Tramas { // `m`: the drawing tools of the arena
   limpia() { Object.assign(this, { abierta: false, ya: 0, gira: 0, x0: undefined, reb: 0, surco: 0, puf: 0, rompe: 0, va: 0, dtic: 9, balanceo: 0, frente: -1e3, hondo: 0, kt: null, pegadas: [], salchichas: [], tiradas: [] }); }
   todos(v) { for (const k in this.p) for (const o of [this.p[k]].flat()) o.visible = v; }
   // a new place: its machine waits in the wings. It is drawn for a few frames where nobody can see it, so that nothing has to be compiled when the lever goes down
-  estrena(plaza) { for (const k of LAZOS) zumba(k, 0); this.q = this.res = null; this.k = this.cine = this.giro = 0; this.zoom = 1; this.natas.length = this.part.vivas.length = 0; this.limpia(); this.kit = plaza.kit; this.E = plaza.E; this.g = this.E ** 0.35; this.tr = 1 + (this.E - 1) * 0.14; this.p = {}; const k = this.campo.D.tema; this.L = TRAMOYAS[k]; this.obra = OBRA[k]; this.obra?.monta(this); this.todos(true); this.vistos = 4; }
+  estrena(plaza) { for (const k of LAZOS) zumba(k, 0); this.q = this.res = null; this.k = this.cine = this.giro = 0; this.zoom = 1; this.natas.length = 0; this.part.limpia(); this.limpia(); this.kit = plaza.kit; this.E = plaza.E; this.g = this.E ** 0.35; this.tr = 1 + (this.E - 1) * 0.14; this.p = {}; const k = this.campo.D.tema; this.L = TRAMOYAS[k]; this.obra = OBRA[k]; this.obra?.monta(this); this.todos(true); this.vistos = 4; }
   grupo(k, fn, s = this.E) { const g = this.kit.grupo(fn); g.scale.setScalar(s); g.position.y = -500; for (const m of g.children) m.frustumCulled = false; return (this.p[k] = g); }
   copias(k, n, fn) { return (this.p[k] = new Enjambre(this.kit, n, fn)); }
 
@@ -43,12 +43,13 @@ export class Tramas { // `m`: the drawing tools of the arena
   get corre() { return !!this.campo.tr; } // it is on
   get baja() { return this.q && this.q.t < this.L.dur || this.res ? (this.L.abajo && !this.res ? 0 : this.chico() ? 146 : 178) : 0; } // room it takes from the rest of the big words
   get claro() { return 1 - 0.42 * this.k; }
+  get moja() { return !!(this.q && this.obra.nivel); } // the arena is under some liquid
   nivel(x, z) { return this.q && this.obra.nivel ? this.obra.nivel(this, x, z) : 0; } // how high the liquid floats whatever is at x, z
   suceso(v) {
     const c = this.campo, { E } = this;
     if (v.k === 'tramoyaLista') { const L = this.L; if (!L || c.limpio) return; suena('tramoyaLista'); this.alMando(); if (!c.e.cuenta?.tramoyas) this.avisa(T(`Every district hides a giant trap. This one: ${L.n}. Pull the lever with the round button or the X key.`, `Cada distrito esconde una trampa gigante. La de aquí: ${L.n}. Tira de la palanca con el botón redondo o la tecla X.`), 12); return; }
     if (v.k === 'tramoya') { // the lever goes down and every head goes up
-      this.limpia(); this.q = c.tr; this.q.dur = this.L.dur; this.res = null; this.part.vivas.length = 0; this.nV = this.pum = 0; this.record = 0; this.antes = c.e.marcas?.[v.de] || 0; suena('palancazo'); this.sacude(0.16); this.fogonazo(0, v.z, 24 * E, new THREE.Color(this.L.c).getHex(), 0.7, 0.6); const l = []; for (let i = 0; i < 40 && l.length < 13 && c.nl; i++) { const j = c.lista[Math.floor(Math.random() * c.nl)]; if (c.est[j] === 1 && !l.includes(j)) { l.push(j); this.luego(al(0.08, 0.34), () => this.flota('!', c.x[j], c.y[j] + 1.3 * this.tr, c.z[j], 'rojo', this.chico() ? 2.4 : 3.6, 0.55)); } } this.luego(0.12, () => suena('chillidos')); return;
+      this.limpia(); this.q = c.tr; this.q.dur = this.L.dur; this.res = null; this.part.limpia(); this.nV = this.pum = 0; this.record = 0; this.antes = c.e.marcas?.[v.de] || 0; suena('palancazo'); this.sacude(0.16); this.fogonazo(0, v.z, 24 * E, new THREE.Color(this.L.c).getHex(), 0.7, 0.6); const l = []; for (let i = 0; i < 40 && l.length < 13 && c.nl; i++) { const j = c.lista[Math.floor(Math.random() * c.nl)]; if (c.est[j] === 1 && !l.includes(j)) { l.push(j); this.luego(al(0.08, 0.34), () => this.flota('!', c.x[j], c.y[j] + 1.3 * this.tr, c.z[j], 'rojo', this.chico() ? 2.4 : 3.6, 0.55)); } } this.luego(0.12, () => suena('chillidos')); return;
     }
     if (v.k === 'trama') { this.pum = Math.min(1.4, this.pum + 0.5); this.obra.golpe?.(this, v, this.q); return; }
     if (v.k === 'tramoyaFin') this.telon(v);

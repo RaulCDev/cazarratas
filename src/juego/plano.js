@@ -56,7 +56,7 @@ const ZONAS = {
   opera: (E, a) => [{ tipo: 'tablado', x: 0, z: a + 3.2, w: 29, d: 8, h: 1.3 }, ...[-4.6, -1.8, 1, 3.8, 6.4].flatMap((z) => [-1, 1].map((s) => ({ tipo: 'butacas', x: s * (3 + 4.1 * E), z: z * E, w: 8.2 * E, d: 1.3, h: 0.66 })))],
   banquete: (E, a) => [{ tipo: 'grada', x: 0, z: a + 2.8, w: 22, d: 8, h: 0.45 }, { tipo: 'grada', x: 0, z: a + 1.9, w: 17, d: 6, h: 0.9 }, { tipo: 'grada', x: 0, z: a + 1, w: 12, d: 4, h: 1.35 }, ...[-10.6, -5.4, 5.4, 10.6].map((x) => ({ tipo: 'mesa', x: x * E, z: -1.4 * E, w: 4.4, d: 14.5 * E, h: 1.25 }))],
 };
-export const dentroDe = (q, x, z, m = 0) => (q.r ? Math.hypot(x - q.x, z - q.z) < q.r + m : Math.abs(x - q.x) < q.w / 2 + m && Math.abs(z - q.z) < q.d / 2 + m);
+export const dentroDe = (q, x, z, m = 0) => (q.r ? (x - q.x) ** 2 + (z - q.z) ** 2 < (q.r + m) ** 2 : Math.abs(x - q.x) < q.w / 2 + m && Math.abs(z - q.z) < q.d / 2 + m);
 
 const alturaEn = (zonas, x, z) => { let h = 0; for (const q of zonas) if (dentroDe(q, x, z)) h = q.h; return h; };
 const DE_SOBRA = { muralla: 'adoquin', taberna: 'tonel', forja: 'horno', cloaca: 'registro', biblioteca: 'libros', nave: 'cripta', cubierta: 'bodega', jardin: 'tierra', banquete: 'queso', queseria: 'queso', matadero: 'registro', carcel: 'fuga', osario: 'cripta', laboratorio: 'jaulaR', relojeria: 'maquinaria', opera: 'pianoC', bloques: 'registro', aguja: 'tesoro' };

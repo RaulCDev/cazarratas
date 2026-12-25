@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { matGrano, rng } from '../motor/mat.js';
+import { ALFA_N } from '../motor/normal.js';
 import { boca, huella } from './bocas.js';
 import { levanta } from './escenas.js';
 import { colgada, estropea, ruina } from './ruina.js';
@@ -39,9 +40,9 @@ export function matTorre(ventanas = 1) {
     uniforms: { uSol: { value: V(0.5, 0.6, 0.6).normalize() }, uNiebla: { value: new THREE.Color() }, uAbismo: { value: new THREE.Color() }, uVent: { value: new THREE.Color() }, uK: { value: 0.007 }, uCerca: { value: 26 }, uFondo: { value: new THREE.Vector2(-14, -75) }, uV: { value: ventanas }, uT: { value: 0 }, uBruma: { value: V(0, 0.05, 0) }, uRayo: RAYO },
     vertexShader: `attribute float aLuz; varying vec3 vP; varying vec3 vL,vN,vW,vC; varying float vS,vD,vA;
       void main(){ vec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-        vP=position; vL=position*sc; vN=normalize(mat3(instanceMatrix)*(normal/(sc*sc))); vec4 w=instanceMatrix*vec4(position,1.); vW=w.xyz; vC=instanceColor; vA=aLuz;
+        vP=position; vL=position*sc; vN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*(normal/(sc*sc))); vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); vW=w.xyz; vC=instanceColor; vA=aLuz;
         vS=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9,78.2)))*4375.); vec4 m=viewMatrix*w; vD=-m.z; gl_Position=projectionMatrix*m; }`,
-    fragmentShader: `uniform vec3 uSol,uNiebla,uAbismo,uVent; uniform float uK,uV,uT,uCerca,uRayo; uniform vec3 uBruma; varying vec3 vP; uniform vec2 uFondo; varying vec3 vL,vN,vW,vC; varying float vS,vD,vA;
+    fragmentShader: `${ALFA_N} uniform vec3 uSol,uNiebla,uAbismo,uVent; uniform float uK,uV,uT,uCerca,uRayo; uniform vec3 uBruma; varying vec3 vP; uniform vec2 uFondo; varying vec3 vL,vN,vW,vC; varying float vS,vD,vA;
       float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7))+vS*91.)*43758.5); }
       void main(){ vec3 n=normalize(vN); float l=.42+.75*max(0.,dot(n,uSol))+.12*n.y; vec3 c=vC*l; c*=.93+.14*h(floor(vL.xy*.55+vL.z)); c*=1.-.3*smoothstep(.35,-.5,vP.y);
         if(uV>3.5) c=vC*(.12+1.3*vA)*(.86+.28*h(floor(vL.xy*.7)));
@@ -55,7 +56,7 @@ export function matTorre(ventanas = 1) {
         c+=uRayo*vec3(.42,.48,.75)*(.25+max(0.,dot(n,normalize(vec3(-.6,.7,.2)))));
         c=mix(c,uAbismo,smoothstep(uFondo.x,uFondo.y,vW.y)*.95);
         c=mix(c,uNiebla*1.15,uBruma.z*exp(-max(0.,vW.y-uBruma.x)*uBruma.y)*smoothstep(uCerca*.6,uCerca*2.6,vD));
-        c=mix(c,uNiebla,1.-exp(-max(0.,vD-uCerca)*uK)); gl_FragColor=vec4(c,1.); }`,
+        c=mix(c,uNiebla,1.-exp(-max(0.,vD-uCerca)*uK)); gl_FragColor=vec4(c,alfaN(mat3(viewMatrix)*n)); }`,
   });
 }
 
@@ -153,7 +154,11 @@ export function crearPlaza(D) {
   const mp = matGrano({ color: 0xffffff }); mp.userData.uEsc.value = 0.6;
   const brillo = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.5, 1.5) }), cil = (n = 14) => new THREE.CylinderGeometry(1, 1, 1, n), caja = () => new THREE.BoxGeometry(1, 1, 1), esf = () => new THREE.SphereGeometry(1, 10, 8);
   const PIEZAS = { caja, muro: caja, luz: caja, cono: cono4, cil, negro: cil, luzCil: cil, cilz: () => cil().rotateX(Math.PI / 2), luzCilz: () => cil().rotateX(Math.PI / 2), disco: () => cil(48).rotateX(Math.PI / 2), luzDisco: () => cil(48).rotateX(Math.PI / 2), esf, luzEsf: esf, aro: () => new THREE.TorusGeometry(1, 0.14, 6, 18), aroH: () => new THREE.TorusGeometry(1, 0.09, 6, 24).rotateX(Math.PI / 2), ojiva, luzOjiva: ojiva, luzTri: tri };
-  const vierte = (l, g) => { for (const k of Object.keys(l.l)) { const lz = k.startsWith('luz') || k === 'negro', o = l.malla(k, PIEZAS[k](), lz ? brillo : mp, !lz && k !== 'muro'); if (k === 'muro') o.receiveShadow = true; g.add(o); } return g; };
+  // round things a few pixels wide do with fewer sides: they are half of all the triangles, and nobody can tell
+  const aroM = () => new THREE.TorusGeometry(1, 0.14, 5, 11), pocas = { cil: () => cil(8), negro: () => cil(8), luzCil: () => cil(8), cilz: () => cil(8).rotateX(Math.PI / 2), luzCilz: () => cil(8).rotateX(Math.PI / 2), esf: () => new THREE.SphereGeometry(1, 7, 5), luzEsf: () => new THREE.SphereGeometry(1, 7, 5), aro: aroM, aroH: () => new THREE.TorusGeometry(1, 0.09, 5, 13).rotateX(Math.PI / 2) };
+  const ancha = ({ m: { elements: m } }, k) => { const [a, b, c] = [0, 4, 8].map((i) => Math.hypot(m[i], m[i + 1], m[i + 2])); return k === 'cil' || k === 'negro' || k === 'luzCil' ? Math.max(a, c) : k === 'cilz' || k === 'luzCilz' ? Math.max(a, b) : Math.max(a, b, c); };
+  const aparta = (l) => { for (const k in pocas) { const q = l.l[k], r = (k[0] === 'a' ? 0.3 : 0.13) * E, n = q?.filter((p) => ancha(p, k) < r); if (!n || n.length < 20) continue; l.l[k + '-'] = n; l.l[k] = q.filter((p) => ancha(p, k) >= r); if (!l.l[k].length) delete l.l[k]; } return l; };
+  const vierte = (l, g) => { for (const n of Object.keys(l.l)) { const p = n.endsWith('-'), k = p ? n.slice(0, -1) : n, lz = k.startsWith('luz') || k === 'negro', o = l.malla(n, (p ? pocas : PIEZAS)[k](), lz ? brillo : mp, !lz && k !== 'muro'); if (k === 'muro') o.receiveShadow = true; g.add(o); } return g; };
   const grupo = (fn) => { const l = new Lote(R), g = new THREE.Group(); fn((t, x, y, z, a, b, c, col, o = {}) => l.pon(t, x, y, z, a, b, c, col, { g: PG, ...o })); raiz.add(vierte(l, g)); return g; }, rayos = [], nubes = [];
   // ---- ground: slabs, avenues, mosaic, drains, puddles and rubble ----
   estropea(F, D.escena, D.i * 53 + 11);
@@ -244,7 +249,7 @@ export function crearPlaza(D) {
   }
   ruina(ctx || { raiz, grupo, anima: (f) => animas.push(f), pix, THREE, F, E, T, P, V, anc, zf, zb0, HW, PG, fuegos, humos, luces, recorte, estatua, tono, rayo: (...a) => rayos.push(a) }, D.escena, D.tema, D.i * 71 + 29);
 
-  vierte(F, raiz);
+  vierte(aparta(F), raiz);
   const ml = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), matLuz(), Math.max(1, luces.length)); ml.frustumCulled = false; luces.forEach(([x, z, r, c], i) => { ml.setMatrixAt(i, mb.makeScale(r, 1, r * 0.85).setPosition(x, 0.14, z)); ml.setColorAt(i, c); }); if (!luces.length) ml.count = 0;
   const encima = new THREE.Group(); encima.add(bb, ml, ...haces); raiz.add(encima);
   if (rayos.length) { // shafts of light coming through the windows

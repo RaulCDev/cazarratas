@@ -1,25 +1,30 @@
 // Arena simulation: thousands of rats, clouds, fire, cats and traps. No drawing, so it can be tested in Node.
 import { LADO_MAX, anchoEn, dentroDe, plano, zB, zF } from './plano.js';
 import { trayecto } from './salidas.js';
-import { COMUNES, RATAS, TIPOS, calc, fiesta, sector, tallaJ } from './logica.js';
+import { COMUNES, RATAS, TIPOS, calc, fiesta, sector } from './logica.js';
 import { felino, ordena, paraSubir } from './felino.js';
 import { acabaJefe, filtraJefe, golpeJefe, iniciaJefe, pasoJefe, rompeCopia } from './jefes.js';
 import { sorteaCaja } from './tesoros.js';
-import { NORMAL, caeEvento, golpePinata, huyeEvento, pasoEvento } from './eventos.js';
+import { NORMAL, caeEvento, golpePinata, pasoEvento } from './eventos.js';
 import { MAQUINAS } from './arbolado.js';
-import { golpeForajida, hueco, pasoBusca, tocaForajida } from './forajida.js';
-import { pasoTormentos, remolino, tormentosVacios, vuelaTiro } from './tormentos.js';
+import { golpeForajida, pasoBusca, tocaForajida } from './forajida.js';
+import { pasoTormentos, tormentosVacios } from './tormentos.js';
 import { apresa, libraSitio } from './presos.js';
 import { pasoTramoya, porMuerte } from './tramoya.js';
-import { baila, bebe, BIS, escarba, especiesVacias, legadoEspecie, lleno, nacida, pasoEspecies, puede, sigue, TALLA, tira, toca } from './especies.js';
+import { marcha } from './marcha.js';
+import { baila, bebe, BIS, escarba, especiesVacias, legadoEspecie, nacida, pasoEspecies, puede, TALLA, tira } from './especies.js';
 
 export const MAX = 7000, PEGADO = 2.1, PRESION = 40; // distance at which a cat plugs a burrow, and rats a burrow can hold
 // what kills each one, and how long it takes to disappear
 export const MU = { otra: 0, golpe: 1, critico: 2, vuelo: 3, bomba: 4, veneno: 5, fuego: 6, zarpa: 7, siega: 8, cepo: 9, campana: 10, rayo: 11, hielo: 12, flecha: 13, pico: 14, perno: 15, pinza: 16, pared: 17, lupa: 18, sierra: 19, desague: 20, vudu: 21, escoba: 22, chorizo: 23, guillotina: 24, pendulo: 25, cristal: 26, borda: 27, gloria: 28, flota: 29, picadura: 30 };
 export const MUDUR = [0.5, 1.15, 0.05, 1, 0.95, 1.5, 1.1, 0.95, 1.1, 1.3, 0.34, 0.9, 0.8, 1, 1, 1, 1, 2.6, 0.62, 1.1, 0.95, 1.5, 1.1, 0.46, 1.6, 1.1, 0.02, 1.25, 1.7, 2.3, 0.85];
 const LANZA = { [MU.vuelo]: 1, [MU.bomba]: 1, [MU.zarpa]: 1, [MU.siega]: 0.5, [MU.golpe]: 0.12, [MU.flecha]: 0.8, [MU.perno]: 0.6, [MU.pico]: 0.9, [MU.hielo]: 0.3, [MU.pinza]: 0.9, [MU.sierra]: 0.5, [MU.escoba]: 1, [MU.pendulo]: 0.8, [MU.borda]: 1, [MU.flota]: 0.4 }; // how far the blow throws it
-const CEL = 1.5, X0 = Math.ceil((19.5 * LADO_MAX + 3) / CEL) * CEL, Z0 = zB(LADO_MAX) - 2, GW = Math.ceil(2 * X0 / CEL), GH = Math.ceil((zF(LADO_MAX) + 2 - Z0) / CEL);
+export const CEL = 1.5, X0 = Math.ceil((19.5 * LADO_MAX + 3) / CEL) * CEL, Z0 = zB(LADO_MAX) - 2, GW = Math.ceil(2 * X0 / CEL), GH = Math.ceil((zF(LADO_MAX) + 2 - Z0) / CEL);
 const celda = (x, z) => Math.max(0, Math.min(GH - 1, Math.floor((z - Z0) / CEL))) * GW + Math.max(0, Math.min(GW - 1, Math.floor((x + X0) / CEL)));
+const rozan = (zonas, gx, gz) => { // steps, ditches and bridges that touch a cell. The cells of the rim stand for everything beyond them too
+  const x0 = gx ? gx * CEL - X0 : -1e9, x1 = gx < GW - 1 ? (gx + 1) * CEL - X0 : 1e9, z0 = gz ? gz * CEL + Z0 : -1e9, z1 = gz < GH - 1 ? (gz + 1) * CEL + Z0 : 1e9, y = 0.01;
+  const l = zonas.filter((q) => (q.r ? Math.hypot(Math.max(x0 - q.x, 0, q.x - x1), Math.max(z0 - q.z, 0, q.z - z1)) < q.r + y : q.x + q.w / 2 + y > x0 && q.x - q.w / 2 - y < x1 && q.z + q.d / 2 + y > z0 && q.z - q.d / 2 - y < z1)); return l.length ? l : null;
+};
 // The mallet never tickles, in any sector: whatever is right under its head loses at least this share of its health. One click and the common ones are dead; seven for a
 // special one; and a boss, some twenty seconds of blows (however fast you strike). The harder the blow, the wider the circle it flattens. The rats around take the damage
 // of the mallet, and never less than AIRE of their health.
@@ -29,23 +34,31 @@ export const SUELO = { comun: 1, especial: 1 / 7, jefe: 0.006 }, AIRE = 0.004;
 // The same goes for the machines and the cat: whatever they land on, within `BLANCO`, dies.
 // GRACIA: how many rats per second can go that way (a few plus a share of the arena), by hand and by machine, and how many seconds of it add up.
 export const GRACIA = [[10, 0.06], [3, 0.03]], AHORRO = 2.5, NUCLEO = 1.3, BLANCO = 0.8, MUERDE = { siega: 5, perno: 0.3, incienso: 0.6, llama: 1.2, saeta: 0.4, rayo: 40, pinza: 0.5, lupa: 2, sierra: 5, desague: 0.12, vudu: 0.06, chorizo: 0.34 };
-const PP = [0, 0], NOMBRE = Object.keys(MU), DE_MAQ = MAQUINAS.reduce((m, k) => m | 1 << MU[k], 0), HERRAMIENTAS = ['cdNube', 'cdRayo', 'cdBar', 'cdHielo', 'cdQueso', 'cdCampana', 'cdSierra', 'cdDes', 'cdEsc'], TODAS = { [MU.campana]: 'cdCampana', [MU.escoba]: 'cdEsc' }, ALCANCES = ['radio', 'radioNube', 'radioGato', 'radioFuego', 'radioAuto', 'radioCepo', 'radioIncen', 'radioCuervo', 'alcTorre', 'anchoBal', 'radioRayo', 'radioBar', 'radioBomba', 'radioHielo', 'radioQueso', 'radioTen', 'radioLupa', 'radioSierra', 'radioDes', 'radioCho', 'radioGui', 'radioPen'];
+const NOMBRE = Object.keys(MU), DE_MAQ = MAQUINAS.reduce((m, k) => m | 1 << MU[k], 0), HERRAMIENTAS = ['cdNube', 'cdRayo', 'cdBar', 'cdHielo', 'cdQueso', 'cdCampana', 'cdSierra', 'cdDes', 'cdEsc'], TODAS = { [MU.campana]: 'cdCampana', [MU.escoba]: 'cdEsc' }, ALCANCES = ['radio', 'radioNube', 'radioGato', 'radioFuego', 'radioAuto', 'radioCepo', 'radioIncen', 'radioCuervo', 'alcTorre', 'anchoBal', 'radioRayo', 'radioBar', 'radioBomba', 'radioHielo', 'radioQueso', 'radioTen', 'radioLupa', 'radioSierra', 'radioDes', 'radioCho', 'radioGui', 'radioPen'];
 // combo: rats killed by hand without stopping. Each grade needs more of them, and more still in big arenas
 export const GRADOS = [10, 25, 50, 100, 200, 400, 800, 1500, 3000, 6000, 12000, 25000];
-const T = Object.fromEntries(TIPOS.map((k, i) => [k, i])), DEF = TIPOS.map((k) => RATAS[k]), ESP = TIPOS.filter((k) => RATAS[k].peso), ESCAPA = { [T.ladrona]: 12, [T.diamante]: 12, [T.papa]: 25, [T.tragaperras]: 25, [T.flautista]: 30 }, SOLO = TIPOS.map((k) => +!!RATAS[k].solo); // the kinds that only your own hands can touch
+const T = Object.fromEntries(TIPOS.map((k, i) => [k, i])), DEF = TIPOS.map((k) => RATAS[k]), ESP = TIPOS.filter((k) => RATAS[k].peso), SOLO = TIPOS.map((k) => +!!RATAS[k].solo); // the kinds that only your own hands can touch
 const RARA = TIPOS.map((k) => +['globo', 'acero', 'hucha', 'diamante', 'pinata', 'tragaperras', 'forajida'].includes(k)), RASTRERO = new Set([MU.veneno, MU.fuego, MU.siega, MU.cepo, MU.zarpa]); // rats that take damage their own way, and what never reaches the ones in the air
 
-const PISA = new Set(['rueda', 'hondo']); // tricks of a boss during which nobody gets out of the way
 const SIEMPRE = new Set(['tramoya', 'tramoyaLista', 'trama', 'tramoyaFin', 'caja', 'jefe', 'jefeMuerto', 'rompeEscudo', 'preso', 'evento', 'eventoFin', 'furiaLista', 'grado', 'bote', 'gatoNivel', 'carrete', 'tirada', 'equis', 'tesoro', 'plato', 'llena', 'murcielagos', 'forajida', 'capturada', 'pista']); // these get through however many rats die at once
 const R0 = (R) => 0.35 + R() * 1.1; // how long until the next jackpot, around one
 export class Campo {
+  // Every field, declared from the start. An object that grows to a hundred and fifty of them little by little ends up as a hash table for the
+  // browser, and then each this.x in the loops below costs several times more
+  e; R; ev; E; imp; furia; tFuria; nTo; cobrado; activo; tRenta; nac; hp; hpM; x; z; a; v; fase; flash; ven; t; y; vx; vz; vy; fue; lad; gi; hie; par;
+  deb; her; inv; tam; rel; tipo; est; bo; mu; eta; aire; marca; tiro; bis; traje; vistos; causas; mayor; ca; sa; va; cab; sig; lista; nl; libres; D; P;
+  zf; zb; S; al; llano; pisos; bocas; turno; obs; mod; vivas; mueren; jefe; limpio; nubes; brasas; ondas; gatos; automatas; trampas; incen; cuervos;
+  torres; quesos; barriles; dobles; escud; cdRayo; cdBar; cdHielo; cdQueso; cdBal; tCielo; tEuf; comb; tComb; nGolpes; cadena; grado; tCad; humo; gen;
+  racha; tRacha; cdNube; cdCampana; tReloj; tMaga; mecha; tBotin; obis; obis2; agujeros; jf; suelo; suceso; gas; tic; oroAuto; tRitmo; manual; gracia;
+  cola; bote; tFin; tr; tAforo; presas; pellizco; lupa; sierras; pilas; muneco; barrido; choriceras; guillotinas; pendulos; cdSierra; cdDes; cdEsc;
+  cdVudu; extra; dibujo; tragas; flautas; vamps; equis; enjambres; proxima; nChupa; vacio; tBusca; cdBrasa; cdDefl; masFuria; tPresa; frente; ojos; ben; rezado;
   constructor(estado, azar = Math.random) {
     this.e = estado; this.R = azar; this.ev = []; this.E = 1; this.imp = { x: 0, z: 0, f: 0 }; this.furia = 0; this.tFuria = 0; this.nTo = 0; this.cobrado = 0; this.activo = 0; this.tRenta = 0; this.nac = 0;
     this.hp = new Float64Array(MAX); this.hpM = new Float64Array(MAX); // from the thirtieth sector on, a boss does not fit in 32 bits
     for (const k of ['x', 'z', 'a', 'v', 'fase', 'flash', 'ven', 't', 'y', 'vx', 'vz', 'vy', 'fue', 'lad', 'gi', 'hie', 'par', 'deb', 'her', 'inv', 'tam', 'rel']) this[k] = new Float32Array(MAX);
-    for (const k of ['tipo', 'est', 'bo', 'mu', 'eta', 'aire', 'marca', 'tiro', 'bis', 'traje']) this[k] = new Uint8Array(MAX); // est: 0 free, 1 alive, 2 dying, 3 held in the tongs. tiro: you have thrown it. bis: it has already been back from the dead. traje: which hat of the district it wears (0, none). bo: which exit it is entering through (0, none). inv: seconds it cannot be hurt. eta: stage of the special ones. aire: thrown, on its way down. marca: see eventos.js
+    for (const k of ['tipo', 'est', 'bo', 'mu', 'eta', 'aire', 'marca', 'tiro', 'bis', 'traje', 'ben']) this[k] = new Uint8Array(MAX); // est: 0 free, 1 alive, 2 dying, 3 held in the tongs. tiro: you have thrown it. bis: it has already been back from the dead. traje: which hat of the district it wears (0, none). bo: which exit it is entering through (0, none). inv: seconds it cannot be hurt. eta: stage of the special ones. aire: thrown, on its way down. marca: see eventos.js
     this.vistos = []; this.causas = new Float64Array(NOMBRE.length); this.mayor = 0; // how many each thing has killed, and the most rats that have gone with one blow
-    this.cab = new Int16Array(GW * GH); this.sig = new Int16Array(MAX); this.lista = new Uint16Array(MAX); this.nl = 0;
+    this.ca = new Float64Array(MAX); this.sa = new Float64Array(MAX); this.va = new Float32Array(MAX).fill(NaN); /* sine and cosine of the way each one goes, and the angle they belong to */ this.cab = new Int16Array(GW * GH); this.sig = new Int16Array(MAX); this.lista = new Uint16Array(MAX); this.nl = 0;
     this.libres = []; this.empieza();
   }
   // arenas grow, so ranges grow with them: otherwise every weapon would look smaller and smaller on screen
@@ -57,6 +70,7 @@ export class Campo {
 
   empieza() {
     this.D = sector(this.e.sector); this.P = plano(this.e.sector, this.D.tema, this.D.escena); this.E = this.P.E; this.zf = zF(this.E); this.zb = zB(this.E); this.refresca();
+    this.llano = !this.P.zonas.length; this.pisos = this.llano ? null : Array.from({ length: GW * GH }, (_, k) => rozan(this.P.zonas, k % GW, Math.floor(k / GW))); // which steps, ditches and bridges touch each cell of the grid
     this.bocas = this.P.bocas.map((b) => ({ ...b, dentro: 0, gato: false, guardia: null, sopla: 0 })); this.turno = 0;
     this.obs = new Int16Array(GW * GH).fill(-1); this.P.cosas.forEach((c, k) => { const q = c.r + 1.4; for (let z = c.z - q; z <= c.z + q; z += CEL / 2) for (let x = c.x - q; x <= c.x + q; x += CEL / 2) this.obs[celda(x, z)] = k; }); this.est.fill(0); this.marca.fill(0); this.mod = NORMAL; this.libres = Array.from({ length: MAX }, (_, i) => MAX - 1 - i);
     Object.assign(this, { vivas: 0, mueren: 0, jefe: -1, limpio: false, nubes: [], brasas: [], ondas: [], gatos: [], automatas: [], trampas: [], incen: [], cuervos: [], torres: [], quesos: [], barriles: [], dobles: [], escud: {}, cdRayo: 0, cdBar: 0, cdHielo: 0, cdQueso: 0, cdBal: 0, tCielo: 0, tEuf: 0, comb: 0, tComb: 0, nGolpes: 0, cadena: 0, grado: 0, tCad: 0, humo: 0, gen: 2, racha: 0, tRacha: 0, cdNube: 0, cdCampana: 0, tReloj: 0, tMaga: 0, mecha: 60, tBotin: 0, obis: [], obis2: [], agujeros: [], jf: null, suelo: 0, suceso: null, mod: NORMAL, gas: this.S.tanque, tic: 0, oroAuto: 0, tRitmo: 0, manual: 0, gracia: [1e3, 1e3], cola: null, bote: R0(this.R), tFin: 0, tr: null, tAforo: 0, ...tormentosVacios(), ...especiesVacias() }); this.tiro.fill(0); this.furia = Math.max(this.furia, Math.min(1, this.S.furiaIni));
@@ -65,14 +79,14 @@ export class Campo {
   }
   // spatial grid and list of live rats: avoids scanning thousands of rats on every hit
   indexa() {
-    this.cab.fill(-1); this.nl = 0; this.obis.length = this.flautas.length = this.vamps.length = 0;
+    this.cab.fill(-1); this.nl = 0; this.rezado = false; this.ben.fill(0); this.obis.length = this.flautas.length = this.vamps.length = 0;
     for (let i = 0; i < MAX; i++) if (this.est[i] === 1) { const c = celda(this.x[i], this.z[i]), t = this.tipo[i]; this.sig[i] = this.cab[c]; this.cab[c] = i; this.lista[this.nl++] = i; if (t < COMUNES || this.bo[i]) continue; if (t === T.obispa) this.obis.push(i); else if (t === T.vampira) this.vamps.push(i); else if (t === T.flautista && this.eta[i]) this.flautas.push(i); } // blessing, drinking and playing
   }
   tope() { return Math.min(MAX - 500, Math.round(this.D.campo * this.S.campo * this.mod.campo)); }
 
   get zj() { return this.zf - Math.max(0.05, this.frente ?? 0.2) * (this.zf - this.zb); } // bosses, and whatever they throw for you to hit, come no closer than this. `frente`: the share of the arena that is under the toolbar
   ancho(z, s = 1) { return anchoEn(z, this.E, this.P.casco, s); }
-  altura(x, z) { let h = 0; for (const q of this.P.zonas) if (dentroDe(q, x, z)) h = q.h; return h; } // the last one wins: bridges go over the water
+  altura(x, z) { let h = 0; if (this.llano) return h; const l = this.pisos[celda(x, z)]; if (l) for (let k = 0; k < l.length; k++) if (dentroDe(l[k], x, z)) h = l[k].h; return h; } // the last one wins: bridges go over the water
   estorbo(x, z, r) { const k = this.obs[celda(x, z)]; if (k < 0) return null; const c = this.P.cosas[k], a = x - c.x, b = z - c.z, q = c.r + r; return a * a + b * b < q * q ? c : null; }
   // burrows: with a cat next to it none come out; they pile up inside and stampede when it leaves
   mana(n) {
@@ -105,7 +119,7 @@ export class Campo {
       tipo = this.comun();
       if (R() < this.S.especial * this.mod.esp * (this.tAforo > 0 ? 6 : 1)) { const l = ESP.filter((k) => RATAS[k].desde <= this.e.sector && (!RATAS[k].fiesta || fiesta()) && (k !== 'cofre' || this.tBotin <= 0) && puede(this, k)), w = (k) => RATAS[k].peso * (this.S.peso[k] || 1); let p = R() * l.reduce((s, k) => s + w(k), 0); tipo = T[l.find((k) => (p -= w(k)) < 0) || l[0]]; if (this.S.gemelas && R() < this.S.gemelas) this.nace(tipo, dentro, boca); }
     }
-    this.marca[i] = 0; const d = DEF[tipo]; let z = this.zb + 1 + R() * (this.zf - this.zb - 1.5), u = R() * 2 - 1, x = u * (this.ancho(z, Math.sign(u)) - 0.5), a = R() * 6.283; this.lad[i] = R() * 2 - 1;
+    this.marca[i] = 0; this.ben[i] = 2; const d = DEF[tipo]; let z = this.zb + 1 + R() * (this.zf - this.zb - 1.5), u = R() * 2 - 1, x = u * (this.ancho(z, Math.sign(u)) - 0.5), a = R() * 6.283; this.lad[i] = R() * 2 - 1;
     if (!dentro) { const b = this.bocas[boca]; a = b.a; const q = trayecto(b, 0, this.lad[i]); x = q[0]; z = q[2]; this.y[i] = q[1]; } else this.y[i] = this.altura(x, z);
     this.bo[i] = dentro || d.jefe ? 0 : boca + 1; this.x[i] = x; this.z[i] = z; this.a[i] = a; this.v[i] = (1.3 + R() * 1.3) * (d.vel || 1); this.tipo[i] = tipo; this.est[i] = 1; this.vx[i] = this.vz[i] = this.fue[i] = this.gi[i] = this.hie[i] = this.par[i] = this.deb[i] = this.her[i] = this.inv[i] = this.eta[i] = this.aire[i] = this.tiro[i] = this.bis[i] = this.vy[i] = 0; this.tam[i] = TALLA[tipo]; this.rel[i] = 2 + R() * 2; this.nac = (this.nac + 0.618034) % 1; this.traje[i] = tipo < COMUNES && this.nac < 0.5 ? 1 + Math.floor(this.nac * 6) : 0; /* half of the horde is dressed, in turns: hats are only for show, and must not change the luck of anybody */ if (tipo === T.cofre) this.tBotin = 90; nacida(this, TIPOS[tipo]);
     this.hp[i] = this.hpM[i] = this.D.hp * d.hp * (d.jefe ? this.D.vidaJefe : 1); this.fase[i] = R() * 9; this.flash[i] = -0.5; this.ven[i] = 0; this.t[i] = dentro || d.jefe ? 1 : 0;
@@ -137,7 +151,10 @@ export class Campo {
     if (this.hp[i] > 0) { if (mu === MU.golpe && !jefe) { const q = this.imp, a = this.x[i] - q.x, b = this.z[i] - q.z, l = Math.hypot(a, b) || 1; this.vx[i] = a / l * 7; this.vz[i] = b / l * 7; } return false; }
     this.mata(i, mu, crit); return true;
   }
-  bendita(i) { const r = 3.4 * this.E ** 0.6; for (const o of this.obis) if ((this.x[i] - this.x[o]) ** 2 + (this.z[i] - this.z[o]) ** 2 < r * r) return true; return false; }
+  bendita(i) { // who stands inside the circle of a bishop. Asked thousands of times per step, so they are all marked at once the first time somebody asks
+    if (!this.rezado) { this.rezado = true; const r = 3.4 * this.E ** 0.6, { x, z, ben } = this; for (const o of this.obis) { const c0 = celda(x[o] - r, z[o] - r), c1 = celda(x[o] + r, z[o] + r), a = c0 % GW, b = c1 % GW; for (let j = Math.floor(c0 / GW), n = Math.floor(c1 / GW); j <= n; j++) for (let k = a; k <= b; k++) for (let q = this.cab[j * GW + k]; q >= 0; q = this.sig[q]) if ((x[q] - x[o]) ** 2 + (z[q] - z[o]) ** 2 < r * r) ben[q] = 1; } }
+    const m = this.ben[i]; if (m < 2) return m === 1; const r = 3.4 * this.E ** 0.6; for (const o of this.obis) if ((this.x[i] - this.x[o]) ** 2 + (this.z[i] - this.z[o]) ** 2 < r * r) return true; return false; // 2: she has just been born
+  }
   // rats that take damage their own way: the balloon, the armour, the piggy bank, the slot machine and the diamond
   filtro(i, d, mu, crit, q) {
     const t = this.tipo[i], x = this.x[i], z = this.z[i], mano = this.manual && q === 1 && mu !== MU.fuego && mu !== MU.veneno;
@@ -303,43 +320,7 @@ export class Campo {
     pasoJefe(this, dt); this.tReloj -= dt; this.tMaga -= dt; this.mecha = Math.min(60 + tope * 0.1, this.mecha + dt * tope * 0.05 * Math.min(3, Math.sqrt(S.dBomba))); this.tBotin -= dt; const dm = this.tReloj > 0 ? dt * 2 : dt; // machines run at twice the speed with the clockwork rat's spring
     for (const o of this.ondas) { const r0 = o.r, r1 = o.r = r0 + dt * 36 * this.E; if (r1 <= 0) continue; if (r0 < 0) this.emite('campana', 0, -2, { eco: true }); this.manual = 1; this.golpea(0, -2, 3); for (let i = 0; i < MAX; i++) if (this.est[i] === 1) { const q = Math.hypot(this.x[i], this.z[i] + 2); if (q >= r0 && q < r1) { if (S.aturde) this.par[i] = Math.max(this.par[i], S.aturde); this.dana(i, (this.hpM[i] * S.golpeCampana + S.danoCamp) * o.f * (DEF[this.tipo[i]].jefe ? 0.3 : 1), MU.campana); } } this.manual = 0; }
     if (this.ondas.length) this.ondas = this.ondas.filter((o) => o.r < 40 * this.E);
-    // movement
-    const prisa = 1 + Math.max(0, this.mueren - 500) / 400, roce = Math.exp(-dt * 5); this.mueren = 0; // with a huge number of simultaneous deaths, remains are removed sooner
-    const jq = this.jefe, JF = this.jf, HB = hueco(this), corro = HB ? HB[0] : jq >= 0 && JF && this.est[jq] === 1 && !JF.corre && !JF.aire && !PISA.has(JF.m) ? 2.1 * tallaJ(this.E) * JF.tam : 0, aire = HB ? HB[1] : corro ? JF.copias.length ? [jq, ...JF.copias] : [jq] : [], paso = HB ? 17 : 7, fondo = JF?.m === 'telon' ? 0.72 : 1.4; // the horde makes way for a boss, for an outlaw in a hurry, and for every copy of either (with room in front to see whether there is a shadow), unless it means to run them over
-    for (let i = 0; i < MAX; i++) {
-      const s = this.est[i]; if (!s || (parado && s !== 3 && i !== this.jefe)) continue; // the Clockmaker has stopped it: not even the drops of blood come down
-      if (s === 2) {
-        const q = this.t[i] += dt * prisa; if (q > MUDUR[this.mu[i]]) { this.est[i] = 0; this.libres.push(i); continue; } this.mueren++;
-        if (this.vx[i] || this.vz[i]) { const w = this.ancho(this.z[i], this.x[i] < 0 ? -1 : 1) + 1; this.x[i] = Math.max(-w, Math.min(w, this.x[i] + this.vx[i] * dt)); this.z[i] = Math.max(this.zb - 0.6, Math.min(this.zf + 1, this.z[i] + this.vz[i] * dt)); if (q > 0.45) { this.vx[i] *= roce; this.vz[i] *= roce; } this.y[i] += (this.altura(this.x[i], this.z[i]) - this.y[i]) * Math.min(1, dt * 9); } continue;
-      }
-      if (s === 3) { this.fase[i] += dt * 3; continue; } if (this.tiro[i]) { this.fase[i] += dt * 4; vuelaTiro(this, i, dt); continue; }
-      this.t[i] += dt; if (this.inv[i] > 0) this.inv[i] -= dt; if (this.flash[i] > -0.5) this.flash[i] -= dt; if (this.her[i] > 0) this.her[i] -= dt; if (this.ven[i] > 0) this.ven[i] -= dt;
-      if (this.bo[i]) { const b = this.bocas[this.bo[i] - 1], k = this.t[i] / b.dur; this.fase[i] += dt * 4; if (k < 1) { const q = trayecto(b, k, this.lad[i]); this.x[i] = q[0]; this.y[i] = q[1]; this.z[i] = q[2]; this.gi[i] = q[3]; continue; } this.bo[i] = 0; this.gi[i] = 0; this.t[i] = 0.4; this.a[i] = b.a + (R() - 0.5) * 1.9; if (b.modo === 'cae' || b.modo === 'salta') this.emite('aterriza', this.x[i], this.z[i], {}); }
-      if (this.aire[i]) { // thrown: flies, spins and lands
-        this.vy[i] -= 17 * dt; this.y[i] += this.vy[i] * dt; const w = this.ancho(this.z[i], this.x[i] < 0 ? -1 : 1); this.x[i] = Math.max(-w, Math.min(w, this.x[i] + this.vx[i] * dt)); this.z[i] = Math.max(this.zb, Math.min(this.zf, this.z[i] + this.vz[i] * dt)); this.gi[i] -= dt * 9; const s = this.altura(this.x[i], this.z[i]);
-        if (this.y[i] <= s && this.vy[i] < 0) { this.y[i] = s; this.aire[i] = 0; this.gi[i] = 0; this.a[i] = Math.atan2(this.vz[i], this.vx[i]); if (this.marca[i] === 4) { this.emite('cava', this.x[i], this.z[i], {}); this.quita(i); continue; } this.emite('aterriza', this.x[i], this.z[i], {}); if (this.rel[i] < 0) { this.rel[i] = 2; this.dana(i, this.hpM[i] * 0.5 + S.dano * 4, MU.golpe); } } continue;
-      }
-      if (i === this.jefe && this.jf && (this.jf.aire || this.jf.corre || this.jf.quieto)) continue;
-      const mk = this.marca[i]; if (mk === 2) { this.fase[i] += dt * 1.5; continue; }
-      if (this.deb[i] > 0) this.deb[i] -= dt; const quieta = this.hie[i] > 0 || this.par[i] > 0 || this.mod.quieta; if (this.hie[i] > 0) this.hie[i] -= dt; if (this.par[i] > 0) this.par[i] -= dt;
-      const v = quieta ? 0 : this.v[i] * (1 - S.helor) * (this.ven[i] > 0 ? 1 - S.lento : 1) * (this.limpio ? 3 : this.t[i] < 1 ? 2.4 : 1) * (this.y[i] < -0.2 ? 0.6 : 1) * (this.fue[i] > 0 ? 2.3 : 1) * (this.eta[i] ? this.tipo[i] === T.flautista ? 0.25 : this.tipo[i] === T.vampira ? 1 - 0.55 * lleno(this, i) : 1 : 1); this.fase[i] += dt * v;
-      let a = this.a[i]; if (mk === 3) a = (this.lad[i] > 0 ? 0 : 3.1416) + Math.sin(this.fase[i] * 1.3 + i) * 0.13; else if (R() < dt * (this.fue[i] > 0 ? 5 : 0.9)) a += (R() - 0.5) * 2.4;
-      if (this.flautas.length && !quieta && !mk && i !== jq) a = sigue(this, i, a);
-      if (this.quesos.length && !quieta) { let q = null, m = 1e9; for (const c of this.quesos) { const d = (c.x - this.x[i]) ** 2 + (c.z - this.z[i]) ** 2; if (d < c.r * c.r && d < m) { m = d; q = c; } } if (q) a = Math.atan2(q.z - this.z[i], q.x - this.x[i]) + (m < 1.2 ? 2.2 : (i % 7 - 3) * 0.13); } // no rat resists the cheese; those at the front mill around it
-      let x = this.x[i] + Math.cos(a) * v * dt, z = this.z[i] + Math.sin(a) * v * dt * 0.8; if (this.vx[i] || this.vz[i]) { x += this.vx[i] * dt; z += this.vz[i] * dt; this.vx[i] *= roce; this.vz[i] *= roce; if (Math.abs(this.vx[i]) + Math.abs(this.vz[i]) < 0.2) this.vx[i] = this.vz[i] = 0; }
-      const ti = this.tipo[i]; if (ti === T.maga && (this.rel[i] -= dt * (this.her[i] > 0 ? 6 : 1)) < 0 && !quieta) { this.rel[i] = 2.4; this.emite('esfuma', x, z, {}); z = this.zb + 1 + R() * (this.zf - this.zb - 2); const u = R() * 2 - 1; x = u * (this.ancho(z, Math.sign(u)) - 1); this.emite('esfuma', x, z, { llega: true }); }
-      if (ti === T.flautista && !quieta) toca(this, i, x, z, dt); // stunned or frozen she keeps the last note going, and the ring with it
-      if (ti === T.diva && !quieta && (this.rel[i] -= dt) < 0) { this.rel[i] = 5 + R() * 2; const r = 4.2 * this.E ** 0.6; this.en(x, z, r, (j) => { if (j !== i && j !== this.jefe && !this.bo[j]) this.par[j] = Math.max(this.par[j], 1.5); }); this.par[i] = 1.2; this.emite('canta', x, z, { r, y: this.y[i] }); } // everybody stops to listen
-      if (ti === T.minera && !quieta) { if ((this.rel[i] -= dt) < 0) { if (this.eta[i]) { this.eta[i] = 0; this.inv[i] = 0; this.rel[i] = 2.6 + R() * 2; this.x[i] = x; this.z[i] = z; this.lanza(i, 8); this.emite('cava', x, z, { sale: true }); continue; } this.eta[i] = 1; this.rel[i] = 1.3; this.emite('cava', x, z, {}); } if (this.eta[i]) { this.inv[i] = 0.12; x += Math.cos(a) * v * dt; } } // the miner travels underground, and comes up with a leap
-      if (this.agujeros.length) for (const q of this.agujeros) { const p = q.x - x, s = q.z - z, l = Math.hypot(p, s); if (l < q.r && l > 0.2 && i !== this.jefe) { const f = Math.min(1, dt * (3 + 5 * (1 - l / q.r))); x += p * f; z += s * f; } }
-      if (this.pilas.length && i !== this.jefe && mk !== 3) { const o = remolino(this, x, z, dt, PP); x = o[0]; z = o[1]; }
-      if (ESCAPA[ti] && this.t[i] > ESCAPA[ti]) { this.quita(i); this.emite('escapa', x, z, { tipo: TIPOS[ti] }); continue; }
-      const c = this.estorbo(x, z, 0.35); if (c) { const p = x - c.x, q = z - c.z, l = Math.hypot(p, q) || 1, m = c.r + 0.35; x = c.x + p / l * m; z = c.z + q / l * m; a = Math.atan2(q, p) + (Math.sin(a - Math.atan2(q, p)) > 0 ? 1.3 : -1.3); }
-      if (corro && !mk && i !== jq) for (const j of aire) { let p = (x - this.x[j]) / corro, q = z - this.z[j]; const h = corro / (q < 0 ? 2.2 : fondo), l = p * p + (q /= h) * q; if (l < 1) { const n = Math.sqrt(l); if (n < 0.02) { p = Math.cos(i) * 0.02; q = Math.sin(i) * 0.02; } const f = Math.min(1, n + dt * paso / corro) / Math.max(n, 0.02); x = this.x[j] + p * f * corro; z = this.z[j] + q * f * h; } }
-      const w = this.ancho(z, x < 0 ? -1 : 1) - (i === jq ? 2.6 * tallaJ(this.E) : 0); if (mk === 3) { if (x * this.lad[i] > w + 0.6) { this.quita(i); huyeEvento(this); continue; } } else if (x > w) a = 3.14 + (R() - 0.5) * 1.6; else if (x < -w) a = (R() - 0.5) * 1.6; if (this.P.casco && mk !== 3) x = Math.max(-w - 0.2, Math.min(w + 0.2, x));
-      const zt = i === jq ? this.zj : this.zf; if (z > zt) { z = zt; a = -1.57 + (R() - 0.5) * 2; } else if (z < this.zb) { z = this.zb; a = 1.57 + (R() - 0.5) * 2; }
-      this.a[i] = a; this.x[i] = x; this.z[i] = z; if (ti === T.globo) this.y[i] += (this.altura(x, z) + 1.5 + 0.25 * Math.sin(this.t[i] * 2 + i) - this.y[i]) * Math.min(1, dt * 3); else if (this.P.zonas.length || this.y[i] > 0) this.y[i] += (this.altura(x, z) - this.y[i]) * Math.min(1, dt * 13);
-    }
+    marcha(this, dt, parado);
     this.indexa();
     if (this.cola) { const c = this.cola; this.cola = null; for (const [x, z, r, d, mu, mio, cupo, piso] of c) { this.manual = mio || 0; if (mio && this.equis.length) escarba(this, x, z, r); this.golpea(x, z, 9); const f = (i) => this.dana(i, d, mu, false, 1, piso && this.bajo(i, x, z, piso) ? 1 : 0); if (!cupo) { this.en(x, z, r, f); continue; } const l = []; this.en(x, z, r, (i) => { if (i === this.jefe) this.dana(i, Math.min(d, this.hpM[i] * 0.0008), mu); else l.push([(this.x[i] - x) ** 2 + (this.z[i] - z) ** 2, i]); }); if (l.length > cupo) { l.sort((a, b) => a[0] - b[0]); l.length = cupo; } for (const [, i] of l) f(i); } this.manual = 0; }
     for (const q of this.agujeros) if ((q.t += dt) >= q.dur) { this.emite('implota', q.x, q.z, { r: q.r * 0.6 }); this.manual = 1; this.revienta(q.x, q.z, q.r * 0.6, S.mazo * 10); this.manual = 0; } if (this.agujeros.length) this.agujeros = this.agujeros.filter((q) => q.t < q.dur);

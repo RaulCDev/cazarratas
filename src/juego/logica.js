@@ -163,9 +163,10 @@ const SUF = {
   en: [[1e33, 'Dc'], [1e30, 'Non'], [1e27, 'Oc'], [1e24, 'Sp'], [1e21, 'Sx'], [1e18, 'Qi'], [1e15, 'Qa'], [1e12, 'T'], [1e9, 'B'], [1e6, 'M']],
   es: [[1e36, 'S'], [1e30, 'Q'], [1e24, 'C'], [1e18, 'T'], [1e12, 'B'], [1e6, 'M']],
 };
+const CIFRAS = {}, cifras = (l) => (CIFRAS[l] ||= [new Intl.NumberFormat(LOCALE[l], { useGrouping: 'always' }), ...[2, 1, 0].map((n) => new Intl.NumberFormat(LOCALE[l], { maximumFractionDigits: n }))]); // asking for the format of a language is slow, and this is written hundreds of times a second
 export function num(x, l = IDIOMA) {
-  const L = LOCALE[l], entero = (y) => Math.floor(y).toLocaleString(L, { useGrouping: 'always' });
+  const F = cifras(l), entero = (y) => F[0].format(Math.floor(y));
   if (x < 1e6) return entero(x);
   if (x >= (l === 'es' ? 1e42 : 1e36)) { const y = x.toExponential(2).replace('e+', 'e'); return l === 'es' ? y.replace('.', ',') : y; }
-  for (const [v, s] of SUF[l]) if (x >= v) { const y = Math.floor((x / v) * 100) / 100; return `${y >= 1000 ? entero(y) : y.toLocaleString(L, { maximumFractionDigits: y < 10 ? 2 : y < 100 ? 1 : 0 })} ${s}`; }
+  for (const [v, s] of SUF[l]) if (x >= v) { const y = Math.floor((x / v) * 100) / 100; return `${y >= 1000 ? entero(y) : F[y < 10 ? 1 : y < 100 ? 2 : 3].format(y)} ${s}`; }
 }

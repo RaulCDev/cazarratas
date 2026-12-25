@@ -12,18 +12,18 @@ const ESTILO = { // [gradient from top to bottom, outline, shadow]
   azul: [[0xffffff, 0xd8e8ff, 0x88b8ff, 0x4a80e8, 0x2c50b0], 0x0a1440, 0x040818], naranja: [[0xffffff, 0xffe8c0, 0xffc070, 0xf08830, 0xb85818], 0x3a1404, 0x140602],
 };
 const BASE = 27, ALTO = 34, PIE = 25, AN = 44, ESC = 0.6; // the font's own grid is 27 to the em: at this size every stroke falls on whole pixels. Height of the cell, base line, width of the canvas, and scale
-const lona = typeof document === 'undefined' ? null : Object.assign(document.createElement('canvas'), { width: AN, height: ALTO }), gl = lona?.getContext('2d', { willReadFrequently: true }), glifos = new Map(), CERCO = [];
+const lona = typeof document === 'undefined' ? null : Object.assign(document.createElement('canvas'), { width: AN, height: ALTO }), gl = lona?.getContext('2d', { willReadFrequently: true }), CERCO = []; let glifos = {}; // a drawer for each style
 for (let y = -2; y < 3; y++) for (let x = -2; x < 3; x++) if (x * x + y * y < 6) CERCO.push([x, y]); // outline two pixels thick with blunt corners
 function glifo(ch, est) {
-  const k = est + ch; let q = glifos.get(k); if (q) return q; gl.font = `${BASE}px Letra`; gl.textBaseline = 'alphabetic'; const w = Math.max(4, Math.round(gl.measureText(ch).width)) + 1;
+  const cajon = glifos[est] ||= new Map(); let q = cajon.get(ch); if (q) return q; gl.font = `${BASE}px Letra`; gl.textBaseline = 'alphabetic'; const w = Math.max(4, Math.round(gl.measureText(ch).width)) + 1;
   gl.clearRect(0, 0, AN, ALTO); gl.fillStyle = '#fff'; gl.fillText(ch, 3.5, PIE); const d = gl.getImageData(0, 0, AN, ALTO).data, si = (x, y) => x >= 0 && y >= 0 && x < AN && y < ALTO && d[(y * AN + x) * 4 + 3] > 127;
   const r = new Raster(w + 6, ALTO), [g, borde, sombra] = ESTILO[est], n = g.length; for (let y = 0; y < ALTO; y++) for (let x = 0; x < w + 6; x++) {
     if (si(x, y)) { const u = (y - PIE + 15) / 15 * n, t = Math.max(0, Math.min(n - 1, Math.floor(u + ((x + y) & 1 ? 0.18 : -0.18)))); r.p(x, y, !si(x, y - 1) ? g[Math.max(0, t - 2)] : !si(x, y + 1) ? g[Math.min(n - 1, t + 1)] : g[t]); continue; } // lit from above, dithered bands
     if (CERCO.some(([a, b]) => si(x + a, y + b))) r.p(x, y, borde); else if (CERCO.some(([a, b]) => si(x + a, y + b - 2))) r.p(x, y, sombra);
   }
-  q = { c: r.lienzo(), w: w + 6, a: w }; glifos.set(k, q); return q;
+  q = { c: r.lienzo(), w: w + 6, a: w }; cajon.set(ch, q); return q;
 }
-export const afina = () => glifos.clear(); // once the font has loaded
+export const afina = () => { glifos = {}; }; // once the font has loaded
 export function ancho(txt, est, k = 2) { let w = 6; for (const ch of txt) w += glifo(ch, est).a; return w * k * ESC; }
 export const fija = (k) => Math.max(1, Math.round(k * ESC * 2) / 2) / ESC; // size at rest: whole or half pixels, so the strokes stay even
 // al: 0 left, 0.5 centre, 1 right. y is the middle of the text
@@ -33,17 +33,22 @@ export function letras(g, txt, x, y, est = 'hueso', k = 2, al = 0.5, alfa = 1) {
 
 // ---- floating numbers: they pop, fly in an arc and shrink. `vibra` makes them tremble. They never cover one another: the newest one stays put and pushes the older ones up, and
 // when the same one comes up again in the same place there is a single label that keeps count ----
-const flot = [];
+const flot = [], TIRAS = [], ANCHA = 640; // strips already used, waiting for another number
+const rotula = (f) => { // the whole label on a strip, once: stamping it letter by letter in every frame was hundreds of drawings
+  const txt = f.n > 1 ? `${f.txt} x${f.n}` : f.txt; let w = 6; for (const ch of txt) w += glifo(ch, f.est).a; f.w = w * f.k * ESC; f.tw = w; if (w > ANCHA || typeof document === 'undefined') return; f.c ||= TIRAS.pop() || Object.assign(document.createElement('canvas'), { width: ANCHA, height: ALTO });
+  const g = f.c.getContext('2d'); g.clearRect(0, 0, ANCHA, ALTO); let X = 0; for (const ch of txt) { const q = glifo(ch, f.est); g.drawImage(q.c, X, 0); X += q.a; }
+}, quita = (f) => { if (f.c) TIRAS.push(f.c); f.c = null; };
 export function flota(txt, x, y, z, est = 'oro', k = 2, dura = 0.9, vibra = 0) {
-  const j = flot.findIndex((q) => q.txt === txt && q.est === est && q.t < 0.7 && Math.abs(q.x - x) < 6 && Math.abs(q.z - z) < 5); if (j >= 0) { const f = flot.splice(j, 1)[0]; f.n++; f.w = ancho(`${txt} x${f.n}`, est, f.k); if (f.t > 0.09) { f.y0 = (f.y0 || 0) + f.vy * f.t * 0.6; f.t = 0; } flot.push(f); return; }
-  if (flot.length > 26) flot.shift(); const v = (Math.random() - 0.5) * 2, cabe = innerWidth * 0.94 / ancho(txt, est, k); k = cabe < 1 ? k * cabe : fija(k); flot.push({ txt, x, y, z, est, k, dura, vibra, t: 0, n: 1, y0: 0, w: ancho(txt, est, k), h: 19 * k * ESC, oy: 0, vx: v * 34, vy: -(118 + Math.random() * 36) }); }
-export const nFlot = () => flot.length, limpiaFlot = () => { flot.length = 0; vuelan.length = 0; };
+  const j = flot.findIndex((q) => q.txt === txt && q.est === est && q.t < 0.7 && Math.abs(q.x - x) < 6 && Math.abs(q.z - z) < 5); if (j >= 0) { const f = flot.splice(j, 1)[0]; f.n++; rotula(f); if (f.t > 0.09) { f.y0 = (f.y0 || 0) + f.vy * f.t * 0.6; f.t = 0; } flot.push(f); return; }
+  if (flot.length > 26) quita(flot.shift()); const v = (Math.random() - 0.5) * 2, cabe = innerWidth * 0.94 / ancho(txt, est, k); k = cabe < 1 ? k * cabe : fija(k); const f = { txt, x, y, z, est, k, dura, vibra, t: 0, n: 1, y0: 0, w: 0, h: 19 * k * ESC, oy: 0, vx: v * 34, vy: -(118 + Math.random() * 36), X: 0, Y: 0, c: null, tw: 0 }; rotula(f); flot.push(f); }
+export const nFlot = () => flot.length, limpiaFlot = () => { flot.forEach(quita); flot.length = 0; vuelan.length = 0; };
 export function pintaFlot(g, dt, donde, tapas = []) { // donde(x, y, z) => [x, y] on screen. tapas: places that are taken: { X, y, w, h }
-  for (let i = flot.length - 1; i >= 0; i--) { const f = flot[i]; if ((f.t += dt) > f.dura) { flot.splice(i, 1); continue; } const [X, Y] = donde(f.x, f.y, f.z), t = f.t; f.X = Math.max(f.w / 2 + 5, Math.min(innerWidth - f.w / 2 - 5, X + f.vx * t)); f.Y = Y + f.vy * t * (1 - 0.42 * Math.min(1, t)) + Math.max(-90, f.y0); }
+  for (let i = flot.length - 1; i >= 0; i--) { const f = flot[i]; if ((f.t += dt) > f.dura) { quita(f); flot.splice(i, 1); continue; } const [X, Y] = donde(f.x, f.y, f.z), t = f.t; f.X = Math.max(f.w / 2 + 5, Math.min(innerWidth - f.w / 2 - 5, X + f.vx * t)); f.Y = Y + f.vy * t * (1 - 0.42 * Math.min(1, t)) + Math.max(-90, f.y0); }
   const puestos = tapas.slice(); for (let i = flot.length - 1; i >= 0; i--) { const f = flot[i]; let y = f.Y, sube = 1; for (let v = 0; sube && v < 12; v++) { sube = 0; for (const p of puestos) if (Math.abs(p.X - f.X) < (p.w + f.w) / 2 && Math.abs(p.y - y) < (p.h + f.h) / 2 - 1) { y = p.y - (p.h + f.h) / 2; sube = 1; } } f.oy += (y - f.Y - f.oy) * Math.min(1, dt * 16); puestos.push({ X: f.X, y, w: f.w, h: f.h }); }
   for (const f of flot) {
     const t = f.t, q = 1 - t / f.dura, s = t < 0.07 ? 0.5 + t / 0.07 * 0.95 : t < 0.18 ? 1.45 - (t - 0.07) / 0.11 * 0.45 : q < 0.25 ? 0.55 + q * 1.8 : 1, b = f.vibra && t < 0.4 ? f.vibra * (1 - t / 0.4) : 0;
-    letras(g, f.n > 1 ? `${f.txt} x${f.n}` : f.txt, Math.round(f.X + (Math.random() - 0.5) * b), Math.round(f.Y + f.oy + (Math.random() - 0.5) * b), f.est, f.k * s, 0.5, q < 0.16 ? q / 0.16 : 1);
+    const x = Math.round(f.X + (Math.random() - 0.5) * b), y = Math.round(f.Y + f.oy + (Math.random() - 0.5) * b), a = q < 0.16 ? q / 0.16 : 1; if (!f.c) { letras(g, f.n > 1 ? `${f.txt} x${f.n}` : f.txt, x, y, f.est, f.k * s, 0.5, a); continue; }
+    const k = f.k * s * ESC; g.imageSmoothingEnabled = false; if (a !== 1) g.globalAlpha = a; g.drawImage(f.c, 0, 0, f.tw, ALTO, x - f.tw * k / 2, y - (PIE - 7.5) * k, f.tw * k, ALTO * k); if (a !== 1) g.globalAlpha = 1;
   }
 }
 

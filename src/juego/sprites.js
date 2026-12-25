@@ -76,26 +76,37 @@ export class Sprites {
     if (this.n >= this.max) return; const i = this.n++, p = this.p.array, a = this.a.array, b = this.b.array, c = this.c.array;
     p[i * 3] = x; p[i * 3 + 1] = y; p[i * 3 + 2] = z; a[i * 4] = fila; a[i * 4 + 1] = cuadro; a[i * 4 + 2] = dir; a[i * 4 + 3] = tam; b[i * 4] = destello; b[i * 4 + 1] = veneno; b[i * 4 + 2] = disuelto; b[i * 4 + 3] = tono; c[i * 4] = giro; c[i * 4 + 1] = sx; c[i * 4 + 2] = sy; c[i * 4 + 3] = corte;
   }
-  acaba() { this.g.instanceCount = this.n; for (const a of [this.p, this.a, this.b, this.c]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * a.itemSize); a.needsUpdate = true; } }
+  acaba() { this.g.instanceCount = this.n; if (this.n) for (const a of [this.p, this.a, this.b, this.c]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * a.itemSize); a.needsUpdate = true; } }
 }
 
-// square particles and puffs with dithered transparency
+// square particles and puffs with dithered transparency. There are thousands of them, so they live in one long array and nothing is thrown away from one frame to the next
+const NP = 14, tintes = new Map(), tinta = new THREE.Color(), lineal = (c) => { let q = tintes.get(c); if (!q) { if (tintes.size > 900) tintes.clear(); q = tinta.set(c).toArray(); if (!c?.isColor) tintes.set(c, q); } return q; };
 export class Particulas {
   constructor(n) {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
-    this.p = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.c = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('aP', this.p); g.setAttribute('aC', this.c); this.g = g; this.max = n; this.vivas = []; this.n = 0;
+    this.p = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.c = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('aP', this.p); g.setAttribute('aC', this.c); this.g = g; this.max = n; this.n = 0; this.p.setUsage(THREE.DynamicDrawUsage); this.c.setUsage(THREE.DynamicDrawUsage);
+    this.cupo = Math.floor(n * 0.6); this.V = new Float32Array(this.cupo * NP); this.cae = new Array(this.cupo).fill(null); this.nv = 0; this.ahorro = 1; // x, y, z, vx, vy, vz, size, r, g, b, age, life, gravity, alpha. `ahorro`: the share of them that slow devices can afford
     this.malla = new THREE.Mesh(g, new THREE.ShaderMaterial({ depthWrite: false,
       vertexShader: 'attribute vec4 aP,aC; varying vec4 vC; varying vec2 vQ; void main(){ vC=aC; vQ=position.xy*2.; vec4 b=viewMatrix*vec4(aP.xyz,1.); b.xy+=position.xy*aP.w; gl_Position=projectionMatrix*b; }',
       fragmentShader: `varying vec4 vC; varying vec2 vQ; void main(){ if(vC.a<.99){ if(dot(vQ,vQ)>1.) discard; vec2 g=mod(floor(gl_FragCoord.xy),4.); float b=mod(g.x*2.+g.y*3.+floor(g.y/2.),4.)/4.+.06; if(b>vC.a*(1.25-.7*dot(vQ,vQ))) discard; } gl_FragColor=vec4(vC.rgb*(1.+.25*vQ.y*step(vC.a,.99)),0.); }`,
     }));
-    this.malla.frustumCulled = false; this.malla.renderOrder = 3; this.col = new THREE.Color();
+    this.malla.frustumCulled = false; this.malla.renderOrder = 3;
   }
-  suelta(x, y, z, vx, vy, vz, tam, color, dura, grav = 9, alfa = 1, suelo = null) { if (this.vivas.length < this.max * 0.6) this.vivas.push({ x, y, z, vx, vy, vz, tam, c: this.col.set(color).toArray(), t: 0, dura, grav, alfa, suelo }); } // `suelo` is called when touching the ground
+  suelta(x, y, z, vx, vy, vz, tam, color, dura, grav = 9, alfa = 1, suelo = null) { // `suelo` is called when touching the ground
+    if (this.nv >= this.cupo || (this.ahorro < 1 && Math.random() > this.ahorro)) return; const V = this.V, i = this.nv * NP, c = lineal(color); this.cae[this.nv++] = suelo;
+    V[i] = x; V[i + 1] = y; V[i + 2] = z; V[i + 3] = vx; V[i + 4] = vy; V[i + 5] = vz; V[i + 6] = tam; V[i + 7] = c[0]; V[i + 8] = c[1]; V[i + 9] = c[2]; V[i + 10] = 0; V[i + 11] = dura; V[i + 12] = grav; V[i + 13] = alfa;
+  }
+  limpia() { this.nv = 0; }
   empieza() { this.n = 0; }
-  pon(x, y, z, tam, c, alfa) { if (this.n >= this.max) return; const i = this.n++ * 4; this.p.array.set([x, y, z, tam], i); this.c.array.set([c[0], c[1], c[2], alfa], i); }
+  pon(x, y, z, tam, c, alfa) { if (this.n >= this.max) return; const i = this.n++ * 4, p = this.p.array, q = this.c.array; p[i] = x; p[i + 1] = y; p[i + 2] = z; p[i + 3] = tam; q[i] = c[0]; q[i + 1] = c[1]; q[i + 2] = c[2]; q[i + 3] = alfa; }
   paso(dt) {
-    this.vivas = this.vivas.filter((q) => (q.t += dt) < q.dura);
-    for (const q of this.vivas) { q.vy -= q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < 0.08) { if (q.suelo) { q.suelo(q.x, q.z); q.suelo = null; } q.y = 0.08; q.vy *= -0.35; q.vx *= 0.6; q.vz *= 0.6; } const k = q.t / q.dura; this.pon(q.x, q.y, q.z, q.tam * (q.alfa < 1 ? 0.6 + k * 0.9 : 1 - k * k), q.c, q.alfa < 1 ? q.alfa * (1 - k) : 1); }
+    const { V, cae, max } = this, P = this.p.array, C = this.c.array; let k = 0; // the living move up to fill the gaps of the dead, in the same order
+    for (let j = 0; j < this.nv; j++) {
+      const a = j * NP, t = V[a + 10] + dt, dura = V[a + 11]; if (t >= dura) continue; let vx = V[a + 3], vy = V[a + 4] - V[a + 12] * dt, vz = V[a + 5], f = cae[j]; const x = V[a] + vx * dt, z = V[a + 2] + vz * dt; let y = V[a + 1] + vy * dt; if (y < 0.08) { if (f) { f(x, z); f = null; } y = 0.08; vy *= -0.35; vx *= 0.6; vz *= 0.6; }
+      const b = k * NP, tam = V[a + 6], r = V[a + 7], g = V[a + 8], az = V[a + 9], alfa = V[a + 13]; V[b] = x; V[b + 1] = y; V[b + 2] = z; V[b + 3] = vx; V[b + 4] = vy; V[b + 5] = vz; V[b + 6] = tam; V[b + 7] = r; V[b + 8] = g; V[b + 9] = az; V[b + 10] = t; V[b + 11] = dura; V[b + 12] = V[a + 12]; V[b + 13] = alfa; cae[k++] = f;
+      if (this.n >= max) continue; const i = this.n++ * 4, u = t / dura, q = alfa < 1; P[i] = x; P[i + 1] = y; P[i + 2] = z; P[i + 3] = tam * (q ? 0.6 + u * 0.9 : 1 - u * u); C[i] = r; C[i + 1] = g; C[i + 2] = az; C[i + 3] = q ? alfa * (1 - u) : 1;
+    }
+    this.nv = k;
   }
-  acaba() { this.g.instanceCount = this.n; this.p.needsUpdate = this.c.needsUpdate = true; }
+  acaba() { this.g.instanceCount = this.n; if (this.n) for (const a of [this.p, this.c]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * 4); a.needsUpdate = true; } }
 }
