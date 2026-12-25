@@ -39,10 +39,10 @@ const SIEMPRE = new Set(['tramoya', 'tramoyaLista', 'trama', 'tramoyaFin', 'caja
 const R0 = (R) => 0.35 + R() * 1.1; // how long until the next jackpot, around one
 export class Campo {
   constructor(estado, azar = Math.random) {
-    this.e = estado; this.R = azar; this.ev = []; this.E = 1; this.imp = { x: 0, z: 0, f: 0 }; this.furia = 0; this.tFuria = 0; this.nTo = 0; this.cobrado = 0; this.activo = 0; this.tRenta = 0;
+    this.e = estado; this.R = azar; this.ev = []; this.E = 1; this.imp = { x: 0, z: 0, f: 0 }; this.furia = 0; this.tFuria = 0; this.nTo = 0; this.cobrado = 0; this.activo = 0; this.tRenta = 0; this.nac = 0;
     this.hp = new Float64Array(MAX); this.hpM = new Float64Array(MAX); // from the thirtieth sector on, a boss does not fit in 32 bits
     for (const k of ['x', 'z', 'a', 'v', 'fase', 'flash', 'ven', 't', 'y', 'vx', 'vz', 'vy', 'fue', 'lad', 'gi', 'hie', 'par', 'deb', 'her', 'inv', 'tam', 'rel']) this[k] = new Float32Array(MAX);
-    for (const k of ['tipo', 'est', 'bo', 'mu', 'eta', 'aire', 'marca', 'tiro', 'bis']) this[k] = new Uint8Array(MAX); // est: 0 free, 1 alive, 2 dying, 3 held in the tongs. tiro: you have thrown it. bis: it has already been back from the dead. bo: which exit it is entering through (0, none). inv: seconds it cannot be hurt. eta: stage of the special ones. aire: thrown, on its way down. marca: see eventos.js
+    for (const k of ['tipo', 'est', 'bo', 'mu', 'eta', 'aire', 'marca', 'tiro', 'bis', 'traje']) this[k] = new Uint8Array(MAX); // est: 0 free, 1 alive, 2 dying, 3 held in the tongs. tiro: you have thrown it. bis: it has already been back from the dead. traje: which hat of the district it wears (0, none). bo: which exit it is entering through (0, none). inv: seconds it cannot be hurt. eta: stage of the special ones. aire: thrown, on its way down. marca: see eventos.js
     this.vistos = [];
     this.cab = new Int16Array(GW * GH); this.sig = new Int16Array(MAX); this.lista = new Uint16Array(MAX); this.nl = 0;
     this.libres = []; this.empieza();
@@ -106,7 +106,7 @@ export class Campo {
     }
     this.marca[i] = 0; const d = DEF[tipo]; let z = this.zb + 1 + R() * (this.zf - this.zb - 1.5), u = R() * 2 - 1, x = u * (this.ancho(z, Math.sign(u)) - 0.5), a = R() * 6.283; this.lad[i] = R() * 2 - 1;
     if (!dentro) { const b = this.bocas[boca]; a = b.a; const q = trayecto(b, 0, this.lad[i]); x = q[0]; z = q[2]; this.y[i] = q[1]; } else this.y[i] = this.altura(x, z);
-    this.bo[i] = dentro || d.jefe ? 0 : boca + 1; this.x[i] = x; this.z[i] = z; this.a[i] = a; this.v[i] = (1.3 + R() * 1.3) * (d.vel || 1); this.tipo[i] = tipo; this.est[i] = 1; this.vx[i] = this.vz[i] = this.fue[i] = this.gi[i] = this.hie[i] = this.par[i] = this.deb[i] = this.her[i] = this.inv[i] = this.eta[i] = this.aire[i] = this.tiro[i] = this.bis[i] = this.vy[i] = 0; this.tam[i] = TALLA[tipo]; this.rel[i] = 2 + R() * 2; if (tipo === T.cofre) this.tBotin = 90; nacida(this, TIPOS[tipo]);
+    this.bo[i] = dentro || d.jefe ? 0 : boca + 1; this.x[i] = x; this.z[i] = z; this.a[i] = a; this.v[i] = (1.3 + R() * 1.3) * (d.vel || 1); this.tipo[i] = tipo; this.est[i] = 1; this.vx[i] = this.vz[i] = this.fue[i] = this.gi[i] = this.hie[i] = this.par[i] = this.deb[i] = this.her[i] = this.inv[i] = this.eta[i] = this.aire[i] = this.tiro[i] = this.bis[i] = this.vy[i] = 0; this.tam[i] = TALLA[tipo]; this.rel[i] = 2 + R() * 2; this.nac = (this.nac + 0.618034) % 1; this.traje[i] = tipo < COMUNES && this.nac < 0.5 ? 1 + Math.floor(this.nac * 6) : 0; /* half of the horde is dressed, in turns: hats are only for show, and must not change the luck of anybody */ if (tipo === T.cofre) this.tBotin = 90; nacida(this, TIPOS[tipo]);
     this.hp[i] = this.hpM[i] = this.D.hp * d.hp * (d.jefe ? this.D.vidaJefe : 1); this.fase[i] = R() * 9; this.flash[i] = -0.5; this.ven[i] = 0; this.t[i] = dentro || d.jefe ? 1 : 0;
     this.vivas++; if (tipo >= COMUNES) this.emite('nace', x, z, { tipo: TIPOS[tipo], y: this.y[i] }); return i;
   }
@@ -161,7 +161,7 @@ export class Campo {
     if (this.manual) { this.encadena(x, z, d.pago > 1, crit); if (this.bote <= 0) this.premia(i, x, z); if (S.terror && R() < S.terror) { this.en(x, z, 2.4 * this.E ** 0.6, (j) => { this.par[j] = Math.max(this.par[j], 1.4); }); this.emite('terror', x, z, { r: 2.4 * this.E ** 0.6 }); } } const f = LANZA[mu] || 0; if (f) { let a = x - q.x, b = z - q.z; const l = Math.hypot(a, b); if (l < 0.05) { a = Math.cos(i); b = Math.sin(i); } else { a /= l; b /= l; } const w = q.f * f * (0.6 + R() * 0.8); this.vx[i] = a * w; this.vz[i] = b * w * 0.8; if (f > 0.4) this.a[i] = Math.atan2(-b, -a); } else this.vx[i] = this.vz[i] = 0;
     e.muertes += n; porMuerte(this); if (e.quedan > 0) e.quedan = Math.max(0, e.quedan - n / S.cuota); e.vistas[k] = (e.vistas[k] || 0) + 1;
     if (causa === MU.zarpa && e.gato && ++e.gato.xp >= paraSubir(e.gato.nivel)) { e.gato.xp = 0; e.gato.nivel++; this.S.danoGato *= (0.95 + 0.05 * e.gato.nivel) / (0.9 + 0.05 * e.gato.nivel); this.emite('gatoNivel', x, z, { n: e.gato.nivel }); }
-    this.emite('muerte', x, z, { oro, tipo: k, crit, mu, vuelo, bis, y: this.y[i], vx: this.vx[i], vz: this.vz[i] });
+    this.emite('muerte', x, z, { oro, tipo: k, crit, mu, vuelo, bis, traje: this.traje[i], y: this.y[i], vx: this.vx[i], vz: this.vz[i] });
     if (k === 'bomba') { const t = Math.max(2, Math.min(Math.round(14 * S.dBomba), Math.floor(this.mecha))); this.mecha -= t; this.emite('explota', x, z, { r: S.radioBomba }); this.revienta(x, z, S.radioBomba, D.hp * 2.5, MU.bomba, t); } // each one sets off the next: `mecha` keeps the chain from emptying the arena on its own
     if (al && al.revienta && R() < al.revienta) { const r = 1.7 * this.E ** 0.6; this.emite('chasca', x, z, { r }); this.revienta(x, z, r, D.hp * 1.3, MU.bomba, 4); }
     if (causa === MU.lupa && S.palomita && R() < S.palomita) { const r = 1.5 * this.E ** 0.6; this.emite('palomita', x, z, { r }); this.revienta(x, z, r, S.dpsLupa * 0.8, MU.lupa); }

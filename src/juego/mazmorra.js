@@ -16,6 +16,7 @@ import { cuenta, alMenos } from './logros.js';
 import { ancho, flota, letras, pintaFlot } from './numeros.js';
 import { DICE, POSIBLES, PROPIO, RANGOS, UTILES, anima, cobra, entero, ganas, hiere, probado, rangoDe, trato } from './presos.js';
 import { ambiente, suena, zumba } from './sonido.js';
+import { vestido } from './sombreros.js';
 import { CAJA } from './tesoros.js';
 import { urlIcono } from './arbol.js';
 
@@ -78,7 +79,7 @@ export function creaMazmorra({ e, campo, renderer, malleta, g2, chico, calma, gu
     utiles = { pluma: m(pluma(), 104, 104, { cx: 1.05, pie: 0.42 }, 5), tenazas: m(tenazas(), 124, 120, { cx: 0.95, pie: 0.6 }, 3), electro: m(electrodos(), 124, 92, { cx: 0, pie: 2.2 }, 1), cebo: m(cebo(), 56, 48, { cx: 0, pie: 0.6 }, 1), comido: m(cebo(1), 56, 48, { cx: 0, pie: 0.6 }, 1), cana: m(cana(), 136, 56, { cx: 1.75, pie: 0.6 }, 1) };
   }
   const sella = (u, x, y, f = 0, espejo = false) => { g.save(); g.translate(Math.round(x), Math.round(y)); if (espejo) g.scale(-1, 1); g.drawImage(u.l, f * u.an, 0, u.an, u.al, -Math.round(u.x), -Math.round(u.y), u.an, u.al); g.restore(); };
-  function visteGato() { const q = JSON.stringify(e.gato); if (q === puestoG) return; puestoG = q; const m = gato(e.gato); hg.abre(); ['sentado', 'zarpa'].forEach((p, i) => { for (let f = 0; f < 8; f++) { m.userData.pose(p, f / 8); hg.cuece(i, f, m, camG); } hg.remata(i); }); hg.cierra(); m.traverse((o) => o.geometry?.dispose()); }
+  function visteGato() { const v = vestido(e), q = JSON.stringify(v); if (q === puestoG) return; puestoG = q; const m = gato(v); hg.abre(); ['sentado', 'zarpa'].forEach((p, i) => { for (let f = 0; f < 8; f++) { m.userData.pose(p, f / 8); hg.cuece(i, f, m, camG); } hg.remata(i); }); hg.cierra(); m.traverse((o) => o.geometry?.dispose()); }
   const hayGato = () => campo.S.gatos > 0;
 
   // ---- the tail: a rope that stretches ----

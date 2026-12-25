@@ -1,6 +1,7 @@
 // Small pictures of every piece and every crate for the interface, baked when they are first needed and a few at a time.
 import { Horno, camara } from '../motor/horno.js';
 import { cofre } from '../motor/caja.js';
+import { suelto } from '../motor/galera.js';
 import { gato } from '../motor/gato.js';
 import { mazo } from '../motor/mazo.js';
 import { reliquia } from '../motor/reliquia.js';
@@ -16,10 +17,13 @@ const VISTA = { cabeza: [92, 92, { cx: 1, pie: 0.5, alza: 0.2 }, 9, 7], mango: [
 const POSE = { lomo: ['corre', 0], garras: ['zarpa', 0.5] };
 
 export class Fotos {
-  constructor(renderer) { this.o = new Horno(renderer, LADO, LADO, 1, 1); this.oc = new Horno(renderer, LADOC, LADOC, 1, 8); this.camC = camara(LADOC, LADOC, { cx: 0, pie: 0.35, alza: 0.5 }); this.l = new Map(); this.cola = []; this.cajas = {}; this.cam = {}; }
+  constructor(renderer) { this.o = new Horno(renderer, LADO, LADO, 1, 1); this.oc = new Horno(renderer, LADOC, LADOC, 1, 8); this.camC = camara(LADOC, LADOC, { cx: 0, pie: 0.35, alza: 0.5 }); this.l = new Map(); this.cola = []; this.cajas = {}; this.cam = {}; this.camG = camara(LADO, LADO, { cx: 0, pie: 0.02, k: 2.35 }); this.camGG = camara(LADOC, LADOC, { cx: 0, pie: 0.08, k: 3 }); this.giros = {}; }
   // the picture is returned right away, empty, and filled in later. Clothes are shown on your own cat
   de(id, e) { const g = DEL_GATO.includes(TESOROS[id].ranura) ? e.gato : null, k = g ? `${id}|${g.pelaje}|${g.ojos}` : id; let c = this.l.get(k); if (!c) { c = lienzo(LADO); c.vacia = true; this.l.set(k, c); this.cola.push([id, c, g && { pelaje: g.pelaje, ojos: g.ojos }]); } return c; }
-  #hace([id, c, g]) {
+  gorro(id, oro = false) { const k = `${id}|${oro}`; let c = this.l.get(k); if (!c) { c = lienzo(LADO); c.vacia = true; this.l.set(k, c); this.cola.push([id, c, null, oro]); } return c; }
+  gira(id, oro = false) { return (this.giros[`${id}|${oro}`] ||= (() => { const [t, n] = id.split('.'), m = suelto(t, +n, undefined, oro); this.oc.abre(); for (let f = 0; f < 8; f++) { m.userData.animar(f); this.oc.cuece(0, f, m, this.camGG); } this.oc.remata(0); this.oc.cierra(); m.traverse((q) => q.geometry?.dispose()); return this.oc.recorta(0, 0, 8); })()); } // a hat turning round: strip of eight frames
+  #hace([id, c, g, oro]) {
+    if (oro !== undefined) { const [t, n] = id.split('.'), m = suelto(t, +n, undefined, oro); m.userData.animar(1); c.vacia = false; this.o.abre(); this.o.cuece(0, 0, m, this.camG); this.o.remata(0); this.o.cierra(); c.getContext('2d').drawImage(this.o.recorta(0), 0, 0); m.traverse((q) => q.geometry?.dispose()); return; }
     const { ranura: r, k } = TESOROS[id], x = c.getContext('2d'); c.vacia = false; if (r === 'estela') { x.drawImage(pintaEstela(k, 0), -8, -9); return; }
     const m = r === 'reliquia' ? reliquia(k) : r === 'cabeza' || r === 'mango' ? mazo({ [r]: k }) : gato({ ...g, [r]: k }); if (g) m.userData.pose(...(POSE[r] || ['sentado', 0]));
     this.o.abre(); this.o.cuece(0, 0, m, (this.cam[r] ||= mira(VISTA[r]))); this.o.remata(0); this.o.cierra(); x.drawImage(this.o.recorta(0), 0, 0); m.traverse((q) => q.geometry?.dispose());

@@ -3,21 +3,22 @@ import * as THREE from 'three';
 import { Horno, PPU, camara } from '../motor/horno.js';
 import { POSES, gato } from '../motor/gato.js';
 import { TIPOS_CAJA, cofre } from '../motor/caja.js';
+import { suelto } from '../motor/galera.js';
 import { ASPECTO, JEFES, crea } from './aspecto.js';
 import { TIPOS } from './logica.js';
 import { MAQUINAS, MENUDAS } from '../motor/maquinas.js';
 
 export const FR = 8, CW = 64, CH = 44; // frames per row and cell of a rat, in pixels
-const RATAS = TIPOS.filter((k) => ASPECTO[k]);
-export const FILA = Object.fromEntries([...RATAS, ...Object.keys(MENUDAS), ...TIPOS_CAJA.map((k) => 'caja_' + k)].map((k, i) => [k, i])), FILA_J = Object.fromEntries(Object.keys(JEFES).map((k, i) => [k, i])), FILA_G = Object.fromEntries(POSES.map((k, i) => [k, i])), FILA_M = Object.fromEntries(Object.keys(MAQUINAS).map((k, i) => [k, i]));
+const RATAS = TIPOS.filter((k) => ASPECTO[k]), VESTIDAS = Array.from({ length: 9 }, (_, i) => `traje_${i}`), SUELTOS = [0, 1, 2].map((i) => `gorro_${i}`); // the horde of the district with each of its three hats, and the hats on their own
+export const FILA = Object.fromEntries([...RATAS, ...Object.keys(MENUDAS), ...TIPOS_CAJA.map((k) => 'caja_' + k), ...VESTIDAS, ...SUELTOS].map((k, i) => [k, i])), FILA_J = Object.fromEntries(Object.keys(JEFES).map((k, i) => [k, i])), FILA_G = Object.fromEntries(POSES.map((k, i) => [k, i])), FILA_M = Object.fromEntries(Object.keys(MAQUINAS).map((k, i) => [k, i]));
 // every sheet: cell size, where its centre falls with respect to the body (fraction of the cell) and world units left under the feet
 export const HOJA = { ratas: { w: CW, h: CH, cx: -0.094, pie: 0.12, som: [0.72, 0.3] }, jefes: { w: 144, h: 104, cx: -0.1, pie: 0.08, som: [1.9, 0.75] }, gato: { w: 96, h: 80, cx: 0, pie: 0.26, som: [1, 0.36] }, maq: { w: 112, h: 88, cx: 0.0877, pie: 0.42, som: [1.25, 0.5] } };
 
 // the horde, the small things of the arena and the crates share a sheet. Rows are baked when first needed, or a few per frame while nothing else happens
 export function hojaRatas(renderer) {
-  const n = Object.keys(FILA).length, o = new Horno(renderer, CW, CH, n, FR), cam = camara(CW, CH, { cx: -0.42, pie: 0.12 }), camC = camara(CW, CH, { cx: 0, pie: 0.12, alza: 0.5, k: 0.7 }), camM = camara(CW, CH, { cx: HOJA.ratas.cx * CW / PPU, pie: 0.12 }), falta = new Set(Object.values(FILA));
-  const hace = (fila) => { if (!falta.delete(fila)) return; const k = Object.keys(FILA)[fila], caja = k.startsWith('caja_'), rata = ASPECTO[k], m = caja ? cofre(k.slice(5)) : rata ? crea(rata) : MENUDAS[k](); o.abre(); for (let f = 0; f < FR; f++) { m.userData.animar(rata ? f / FR : f); o.cuece(fila, f, m, caja ? camC : rata ? cam : camM); } o.remata(fila); o.cierra(); tira(m); };
-  return { tex: o.tex, filas: n, falta, hace, avanza() { const [k] = falta; if (k !== undefined) hace(k); }, recorta: (fila, c, m) => { hace(fila); return o.recorta(fila, c, m); } };
+  const ks = Object.keys(FILA), n = ks.length, o = new Horno(renderer, CW, CH, n, FR), cam = camara(CW, CH, { cx: -0.42, pie: 0.12 }), camC = camara(CW, CH, { cx: 0, pie: 0.12, alza: 0.5, k: 0.7 }), camM = camara(CW, CH, { cx: HOJA.ratas.cx * CW / PPU, pie: 0.12 }), falta = new Set(Object.values(FILA)), moda = [...VESTIDAS, ...SUELTOS].map((k) => FILA[k]); let tema = '', horda = []; for (const f of moda) falta.delete(f); // nobody gets dressed until it is known where
+  const hace = (fila) => { if (!falta.delete(fila)) return; const k = ks[fila], [clase, q] = k.split('_'), caja = clase === 'caja', rata = clase === 'traje' ? { ...ASPECTO[horda[Math.floor(q / 3)]], gorro: [tema, q % 3] } : ASPECTO[k], m = caja ? cofre(q) : rata ? crea(rata) : clase === 'gorro' ? suelto(tema, +q) : MENUDAS[k](); o.abre(); for (let f = 0; f < FR; f++) { m.userData.animar(rata ? f / FR : f); o.cuece(fila, f, m, caja ? camC : rata ? cam : camM); } o.remata(fila); o.cierra(); tira(m); };
+  return { tex: o.tex, filas: n, falta, hace, avanza() { const [k] = falta; if (k !== undefined) hace(k); }, viste(t, l) { if (t === tema && l.join() === horda.join()) return; tema = t; horda = l; for (const f of moda) { falta.add(f); hace(f); } }, recorta: (fila, c, m) => { hace(fila); return o.recorta(fila, c, m); } }; // `viste`: what is worn in this district
 }
 export function hojaJefes(renderer) {
   const ks = Object.keys(JEFES), o = new Horno(renderer, 144, 104, ks.length, FR), cam = camara(144, 104, { cx: -0.3, pie: 0.08, k: 2.3 }), falta = new Set(ks.map((_, i) => i));

@@ -41,7 +41,7 @@ export class Tortura { // `m`: the drawing tools of the arena, the same ones eve
   get lente() { return this.tira('lupa', () => this.cuece(lupa(), 112, 112, { cx: 0.55, pie: 2, k: 1.3 }, 1)); }
   trapo(k) { return this.tira('v' + k, () => this.cuece(muneco(ASPECTO[k]?.lomo ? ASPECTO[k] : {}), 92, 92, { cx: 0.05, pie: 0.3, k: 1.7 }, 8)); }
   plana(k) { return this.tira('p' + k, () => this.cuece(pegada(ASPECTO[k]?.lomo ? ASPECTO[k] : {}), 128, 144, { cx: 0, pie: 2.1, k: 1.65 }, 2)); }
-  colgada(k) { return this.tira('c' + k, () => { const c = this.hojas.ratas.recorta(this.FILA[k], 0, 8), d = c.getContext('2d').getImageData(0, 0, 64, 44).data; let x = 0, y = 26; busca: for (x = 0; x < 64; x++) { let s = 0, n = 0; for (let j = 0; j < 44; j++) if (d[(j * 64 + x) * 4 + 3] > 90) { s += j; n++; } if (n) { y = s / n; break busca; } } return { c, x, y }; }); } // held by the tip of its tail, the leftmost thing there is in the drawing
+  colgada(k, fila) { return this.tira(fila ? `c${this.campo.D.tema}${fila}` : 'c' + k, () => { const c = this.hojas.ratas.recorta(fila || this.FILA[k], 0, 8), d = c.getContext('2d').getImageData(0, 0, 64, 44).data; let x = 0, y = 26; busca: for (x = 0; x < 64; x++) { let s = 0, n = 0; for (let j = 0; j < 44; j++) if (d[(j * 64 + x) * 4 + 3] > 90) { s += j; n++; } if (n) { y = s / n; break busca; } } return { c, x, y }; }); } // held by the tip of its tail, the leftmost thing there is in the drawing
   sello(g, q, f, x, y, k, giro = 0, sx = 1, sy = 1) { g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); if (giro) g.rotate(giro); g.scale(k * sx, k * sy); g.drawImage(q.c, f * q.w, 0, q.w, q.h, -q.x, -q.y, q.w, q.h); g.restore(); }
 
   // ---- the hand ----
@@ -138,7 +138,7 @@ export class Tortura { // `m`: the drawing tools of the arena, the same ones eve
     if (n) {
       const K = (ch ? 1.7 : 2.4) * (n > 8 ? 0.8 : 1), L = 78 * K / 2; this.pend.length = Math.min(this.pend.length, n); while (this.pend.length < n) this.pend.push({ a: al(-0.5, 0.5), v: 0, l: 1 });
       this.pend.forEach((p, i) => { const des = n > 1 ? ((i / (n - 1)) - 0.5) * Math.min(1.7, n * 0.24) : 0, G = 5200, m = 3; for (let s = 0; s < m; s++) { p.v += ((-(G - ay * 0.6) * Math.sin(p.a - des) - ax * Math.cos(p.a)) / (L * p.l) - p.v * 2.6) * dt / m; p.v = lim(p.v, -24, 24); p.a += p.v * dt / m; } });
-      for (let i = n - 1; i >= 0; i--) { const p = this.pend[i], r = this.colgada(TIPOS[c.presas[i].tipo]), f = Math.floor(this.t * 15 + i * 3) % 8, bulto = 1 + 0.05 * Math.sin(this.t * 31 + i); g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.rotate(PI / 2 - p.a + Math.sin(this.t * 24 + i * 2) * 0.07); g.scale(K * bulto * (i % 2 ? 0.94 : 1), (i % 2 ? -1 : 1) * K / bulto); g.drawImage(r.c, f * 64, 0, 64, 44, -r.x, -r.y, 64, 44); g.restore(); }
+      for (let i = n - 1; i >= 0; i--) { const p = this.pend[i], r = this.colgada(TIPOS[c.presas[i].tipo], this.ropa(c.presas[i])), f = Math.floor(this.t * 15 + i * 3) % 8, bulto = 1 + 0.05 * Math.sin(this.t * 31 + i); g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.rotate(PI / 2 - p.a + Math.sin(this.t * 24 + i * 2) * 0.07); g.scale(K * bulto * (i % 2 ? 0.94 : 1), (i % 2 ? -1 : 1) * K / bulto); g.drawImage(r.c, f * 64, 0, 64, 44, -r.x, -r.y, 64, 44); g.restore(); }
     }
     this.sello(g, q, Math.round(lim(this.boca, 0, 2)), x, y, k * (this.apretada && !n ? 0.96 : 1), this.gt);
     if (n) {

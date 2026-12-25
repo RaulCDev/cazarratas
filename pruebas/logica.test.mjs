@@ -75,6 +75,7 @@ test('the cursor picks the rat you see: head, tail, back or feet, and nothing on
   for (const [x, y] of [[0, 0.36], [0.55, 0.4], [-0.7, 0.36], [0, 0.7], [0, 0]]) { assert.equal(en(x, y, 0), 1, `${x},${y}`); assert.equal(en(6 + x, y, -4), 2, `${x},${y}`); } assert.equal(en(3, 0.3, -2), -1);
   pon(3, 0.3, 0, Q('dorada')); c.indexa(); assert.equal(en(0.1, 0.36, 0), 3, 'the special one wins when they overlap'); c.est[3] = 2; c.indexa(); assert.equal(en(0.1, 0.36, 0), 1, 'dead ones do not count');
   pon(3, 0.85, 0, Q('dorada')); c.indexa(); assert.equal(en(-0.4, 0.36, 0), 1, 'the body under the cursor beats a special one that is only near it');
+  c.est[3] = 0; c.indexa(); c.traje[1] = 0; assert.equal(en(0.3, 1.75, 0), -1); c.traje[1] = 2; assert.equal(en(0.3, 1.55, 0), 1, 'the hat is part of the rat'); assert.equal(en(0.3, 1.75, 0), 1); assert.equal(en(0.3, 2.6, 0), -1);
 });
 test('one click, one rat: whatever you hit head-on dies if it is common, however tough the sector; a special one takes a few blows and tells you how much it has left', () => {
   const con = (tipo, hp = 1e12) => { const e = nuevo(); e.arbol.brazo = 6; e.arbol.ancho = 3; const c = new Campo(e, azar(6)); c.S.crit = 0; for (let i = 0; i < MAX; i++) if (c.est[i] === 1) { c.tipo[i] = 0; c.hp[i] = c.hpM[i] = hp; } const i = c.alguna(), j = c.lista.slice(0, c.nl).find((k) => k !== i); c.tipo[i] = Q(tipo); c.x[j] = c.x[i] + 0.8; c.z[j] = c.z[i]; c.indexa(); return [c, i, j]; };

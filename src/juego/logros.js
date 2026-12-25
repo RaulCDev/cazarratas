@@ -3,6 +3,7 @@
 import { T } from './idioma.js';
 import { COLECCION, DEL_GATO, PROB, TESOROS, TOPE, cuantasTengo } from './tesoros.js';
 import { RATAS, TIPOS, num } from './logica.js';
+import { cuantosGorros, juegos } from './sombreros.js';
 
 const suma = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0), C = (k) => (e) => e.cuenta?.[k] || 0, V = (k) => (e) => e.vistas?.[k] || 0, JEFES = TIPOS.filter((k) => RATAS[k].jefe), RARAS = TIPOS.filter((k) => RATAS[k].pago > 1 && !RATAS[k].jefe && !RATAS[k].fiesta && !RATAS[k].evento);
 const VALOR = {
@@ -10,7 +11,7 @@ const VALOR = {
   raras: (e) => RARAS.filter((k) => e.vistas?.[k]).length, jefes: (e) => JEFES.reduce((s, k) => s + (e.vistas?.[k] || 0), 0), jefesD: (e) => JEFES.filter((k) => e.vistas?.[k]).length, diamante: V('diamante'), hucha: V('hucha'), hueso: V('hueso'), globo: V('globo'), ladrona: V('ladrona'), papa: V('papa'), cria: V('cria'), rey: V('rey'),
   abiertas: (e) => e.abiertas || 0, piezas: cuantasTengo, legend: (e) => COLECCION.filter((id) => e.cosas?.[id] && TESOROS[id].r === 3).length, tope: (e) => COLECCION.filter((id) => e.cosas?.[id] >= TOPE).length, gato: (e) => (e.arbol?.gato ? e.gato?.nivel || 1 : 0), galas: (e) => DEL_GATO.filter((k) => e.gato?.[k] && !['callejero', 'ambar', 'hierro'].includes(e.gato[k])).length,
   rotos: (e) => e.rotos || 0, confesiones: (e) => Object.keys(e.confes || {}).length, sobres: (e) => C('rango4')(e) + C('rango5')(e), obras: C('rango5'), gatazos: C('gatazos'), trampillas: C('trampillas'), cosquillas: C('cosquillas'), compas: C('compas'), quesos: C('quesos'), fusibles: C('fusibles'), jefesC: (e) => JEFES.filter((k) => e.interrogadas?.[k]).length,
-  sietes: C('sietes'), tiradas: C('tiradas'), bailadas: C('bailadas'), hartas: C('hartas'), tesoros: C('tesoros'), picadas: C('picadas'), platos: C('platos'), tramoyas: C('tramoyas'), escenarios: C('escenarios'), mayorTram: C('mayorTram'), mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), estropeados: C('estropeados'), devueltas: C('devueltas'), pelucas: C('pelucas'), forjas: C('forjas'), sacudidas: C('sacudidas'), lanzadas: C('lanzadas'), tragadas: C('tragadas'), agujas: C('agujas'), barridos: C('barridos'), chorizos: C('chorizos'), cabezas: C('cabezas'), palomitas: C('palomitas'), pared: C('pared'), cristal: C('cristal'), botes: C('botes'), mejorBote: C('mejorBote'), racha: (e) => e.diario?.racha || 0,
+  gorros: (e) => cuantosGorros(e), dorados: (e) => cuantosGorros(e, 2), juegosG: juegos, gorrosAire: C('gorrosAire'), sietes: C('sietes'), tiradas: C('tiradas'), bailadas: C('bailadas'), hartas: C('hartas'), tesoros: C('tesoros'), picadas: C('picadas'), platos: C('platos'), tramoyas: C('tramoyas'), escenarios: C('escenarios'), mayorTram: C('mayorTram'), mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), estropeados: C('estropeados'), devueltas: C('devueltas'), pelucas: C('pelucas'), forjas: C('forjas'), sacudidas: C('sacudidas'), lanzadas: C('lanzadas'), tragadas: C('tragadas'), agujas: C('agujas'), barridos: C('barridos'), chorizos: C('chorizos'), cabezas: C('cabezas'), palomitas: C('palomitas'), pared: C('pared'), cristal: C('cristal'), botes: C('botes'), mejorBote: C('mejorBote'), racha: (e) => e.diario?.racha || 0,
 };
 const TEXTO = `
 m1 | madera | 100 | muertes | First Blood | Primera sangre | Kill # rats | Mata # ratas
@@ -61,6 +62,13 @@ g2 | hierro | 15 | gato | Apex Predator | Superdepredador | Cat at level # | Gat
 g3 | oro | 35 | gato | Nine Lives, All Killing | Siete vidas y todas matando | Cat at level # | Gato a nivel #
 g4 | hierro | 6 | galas | Cat Walk | Gato de pasarela | Dress the cat from head to tail | Viste al gato de la cabeza a la cola
 g5 | madera | 20 | mimos | Who's a Pretty Kitty? | ¿Quién es el más bonito? | Pet the cat # times | Acaricia al gato # veces
+n1 | madera | 1 | gorros | Hats Off | Me quito el sombrero | Catch a hat worth keeping | Atrapa un sombrero que merezca la pena
+n2 | hierro | 1 | juegosG | Hat Trick | Triplete | Find the three hats of a district | Encuentra los tres sombreros de un distrito
+n3 | hierro | 25 | gorrosAire | Fashion Police | Policía de la moda | Catch # hats before they touch the ground | Atrapa # sombreros antes de que toquen el suelo
+n4 | oro | 27 | gorros | Milliner | Sombrerería | Own # different hats | Ten # sombreros distintos
+n5 | maldita | 54 | gorros | Mad as a Hatter | Como una cabra, pero con sombrero | Own all # hats | Ten los # sombreros
+n6 | oro | 10 | dorados | Midas Touch | El toque de Midas | Own # hats in solid gold | Ten # sombreros de oro macizo
+n7 | maldita | 54 | dorados | All That Glitters | Es oro todo lo que reluce | Own all # hats in solid gold | Ten los # sombreros de oro macizo
 x1 | madera | 1 | abiertas | What's in the Box? | ¿Qué hay en la caja? | Open a crate | Abre una caja
 x2 | hierro | 25 | abiertas | Unboxing Channel | Canal de unboxing | Open # crates | Abre # cajas
 x3 | oro | 150 | abiertas | Splinters Everywhere | Astillas por todas partes | Open # crates | Abre # cajas
