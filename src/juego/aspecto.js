@@ -2,9 +2,11 @@
 import { COSAS, esqueleto, gelatina, nudo, rata } from '../motor/fauna.js';
 import { GALAS, balaC, calavera, coloso, peluca, rueda, tomo } from '../motor/galas.js';
 import { OFICIOS } from '../motor/oficios.js';
+import { PERFIL } from '../motor/atuendo.js';
+import { carton, jaula, tunel } from '../motor/captura.js';
 import { metal, tono } from '../motor/tono.js';
 
-Object.assign(COSAS, GALAS, OFICIOS); const PIEL = 0xe89a94;
+Object.assign(COSAS, GALAS, OFICIOS, PERFIL); const PIEL = 0xe89a94;
 export const ASPECTO = {
   // the horde
   comun: { lomo: 0x8a6846, vientre: 0xcdb48e, piel: PIEL },
@@ -63,12 +65,16 @@ export const JEFES = { // in a bigger cell
   relojera: { lomo: 0x948a98, vientre: 0xd8d0d4, piel: PIEL, gordo: 1.18, oreja: 0.85, ceja: true, pesada: true, a: ['relojera'] },
   fantasma: { lomo: 0x54486a, vientre: 0x8c7ca0, piel: 0xc89aa8, gordo: 1.22, pesada: true, a: ['fantasma'] },
   pinata: { lomo: 0xff4f9a, vientre: 0xff80b8, piel: 0x38c0f0, ojo: 0x201028, gordo: 1.3, pelo: 0, pata: 0.85, pestana: true, nariz: 0xffe040, a: ['flecos'] }, // not a boss, but it needs the big cell
+  forajida: { lomo: 0xc07238, vientre: 0xf4cc98, piel: PIEL, gordo: 1.1, gorro: ['extramuros', 0], a: ['parche', 'bandolera'] }, // neither is the outlaw of the day: `disfraza` says what she looks like
 };
 // the same ones in the middle of a trick, and the things that fly across the arena. After the bosses: their row in the sheet is the number of their kind
 const pose = (k, d) => ({ ...JEFES[k], ...d }); Object.assign(JEFES, {
   posadera_bebe: pose('posadera', { pose: 'bebe', alza: 0.42 }), quesona_rueda: { modelo: rueda }, bibliotecaria_calla: pose('bibliotecaria', { pose: 'calla' }), coloso_roto: { modelo: coloso, sinCabeza: true }, alquimista_bebe: pose('alquimista', { pose: 'bebe', alza: 0.42 }),
   marquesa_3: pose('marquesa', { pelucas: 3 }), marquesa_2: pose('marquesa', { pelucas: 2 }), marquesa_1: pose('marquesa', { pelucas: 1 }), marquesa_0: pose('marquesa', { pelucas: 0 }), calavera: { modelo: calavera }, bala: { modelo: balaC }, tomo: { modelo: tomo }, peluca: { modelo: peluca },
 });
+const BUSCADA = { forajida: {}, forajida_burla: { pose: 'pie' }, forajida_ko: { pose: 'mareo' }, forajida_carton: { modelo: carton }, forajida_tunel: { modelo: tunel } }; Object.assign(JEFES, { jaula: { modelo: jaula } });
+export const FILAS_BUSCADA = Object.keys(BUSCADA);
+export function disfraza(d) { for (const k in BUSCADA) JEFES[k] = { ...d, ...BUSCADA[k] }; } disfraza(JEFES.forajida);
 export function crea(d) {
   if (d.modelo) return d.modelo(d); const q = { ...d }; if (d.metal) { q.cuerpoM = metal(d.lomo, { vientre: d.vientre, corte: 0.12 }); q.pielM = metal(d.piel); } if (typeof d.orejaM === 'number') q.orejaM = tono(d.orejaM); return rata(q);
 }

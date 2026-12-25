@@ -23,7 +23,11 @@ export class Horno {
   cuece(fila, cuadro, modelo, cam) { this.esc.add(modelo); this.r.setRenderTarget(this.grande); this.r.render(this.esc, cam); this.esc.remove(modelo); this.voto.uniforms.o.value.set(...this.#zona(this.limpio, fila, cuadro)); this.#pinta(this.limpio, this.voto); }
   remata(fila) { this.#zona(this.atlas, fila, 0, this.fr); this.#pinta(this.atlas, this.borde); }
   // copy of some cells in a canvas, for the interface
-  recorta(fila, cuadro = 0, n = 1) { const w = this.w * n, h = this.h, d = new Uint8Array(w * h * 4), c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d'), im = g.createImageData(w, h); this.r.readRenderTargetPixels(this.atlas, cuadro * this.w, (this.filas - 1 - fila) * h, w, h, d); for (let y = 0; y < h; y++) im.data.set(d.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); g.putImageData(im, 0, 0); return c; }
+  recorta(fila, cuadro = 0, n = 1) { const [z, d] = this.#trozo(fila, cuadro, n); this.r.readRenderTargetPixels(this.atlas, ...z, d); return this.#lienzo(z, d); }
+  // the same without stopping the game until the graphics card catches up: the copy arrives a few frames later
+  async recortaLuego(fila, cuadro = 0, n = 1) { const [z, d] = this.#trozo(fila, cuadro, n); await this.r.readRenderTargetPixelsAsync(this.atlas, ...z, d); return this.#lienzo(z, d); }
+  #trozo(fila, cuadro, n) { const w = this.w * n, h = this.h; return [[cuadro * this.w, (this.filas - 1 - fila) * h, w, h], new Uint8Array(w * h * 4)]; }
+  #lienzo([, , w, h], d) { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d'), im = g.createImageData(w, h); for (let y = 0; y < h; y++) im.data.set(d.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); g.putImageData(im, 0, 0); return c; }
   tira() { this.grande.dispose(); this.limpio.dispose(); this.atlas.dispose(); }
 }
 // orthographic camera for a cell of w x h pixels: `cx` is the x of the model at the centre of the cell, `pie` what is left below the ground

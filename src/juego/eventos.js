@@ -2,6 +2,7 @@
 // No drawing here: the arena reads `mod` (what changes while it lasts) and `marca` (rats that belong to the event).
 import { MU } from './campo.js';
 import { TIPOS, tallaJ } from './logica.js';
+import { FORAJIDA } from './forajida.js';
 import { T } from './idioma.js';
 
 // marca: 1 counts for the event. 2 hangs from a rope. 3 runs straight across (the sign of `lad` says which way). 4 jumps out of the ground and digs back in
@@ -11,8 +12,8 @@ const PRIMEROS = ['oro', 'pinata', 'gigante']; // the first ones are always the 
 const tipo = (k) => TIPOS.indexOf(k), crece = (c) => c.E ** 0.6, medio = (c) => (c.zb + c.zf) / 2;
 const sitio = (c, m = 3) => { for (let k = 0; k < 8; k++) { const z = c.zb + m + c.R() * (c.zf - c.zb - m * 1.6), x = (c.R() * 2 - 1) * (Math.min(c.ancho(z, -1), c.ancho(z, 1)) - m); if (!c.estorbo(x, z, 0.6)) return [x, z]; } return [0, medio(c)]; };
 // what a prize is worth: seconds of your usual income, and never less than a rat and a half per second
-const bote = (c, s) => Math.max(c.D.camada * c.S.camada * c.D.tarifa * c.S.paga * 1.5, c.e.renta || 0) * s * c.S.pEvento;
-const cobra = (c, n) => { c.e.oro += n; c.e.ganado += n; if (c.suceso) c.suceso.oro += n; return n; };
+export const bote = (c, s) => Math.max(c.D.camada * c.S.camada * c.D.tarifa * c.S.paga * 1.5, c.e.renta || 0) * s * c.S.pEvento;
+export const cobra = (c, n) => { c.e.oro += n; c.e.ganado += n; if (c.suceso) c.suceso.oro += n; return n; };
 const flojo = (c, i, n) => { c.hp[i] = c.hpM[i] = Math.min(c.hpM[i], c.S.mazo * c.S.directo * n); }; // no rat of an event takes more than n good blows, wherever you are
 const fuerza = (c, k) => Math.max(c.D.hp * k, c.S.mazo), mete = (c, k, x, z, marca, f = 5, vy = 6) => { const i = c.brota(tipo(k), x, z, f, vy); if (i >= 0) { c.marca[i] = marca; flojo(c, i, 2); } return i; };
 const corre = (c, k, x, z, dir, v) => { const i = c.nace(k, true); if (i < 0) return -1; c.x[i] = x; c.z[i] = z; c.y[i] = c.altura(x, z); c.lad[i] = dir; c.v[i] = v; c.a[i] = dir > 0 ? 0 : Math.PI; c.marca[i] = 3; return i; };
@@ -76,6 +77,8 @@ export const EVENTOS = {
   baile: { n: T('Saturday Night Fever', 'Fiebre del sábado noche'), d: T('They cannot stop dancing. Double pay!', 'No pueden parar de bailar. ¡Paga doble!'), c: '#ff60e0', ico: 'tambor', desde: 1, peso: 2, dur: 14, mod: { quieta: true, paga: 2 } },
 };
 
+export const ficha = (k) => (k === 'forajida' ? FORAJIDA : EVENTOS[k]); // the outlaw is not drawn by lot: she comes from the Wanted board
+
 function sortea(c) {
   const n = c.e.cuenta?.eventos || 0; if (n < PRIMEROS.length) return PRIMEROS[n]; const l = Object.keys(EVENTOS).filter((k) => EVENTOS[k].desde <= c.e.sector && !c.vistos.includes(k)); let p = c.R() * l.reduce((s, k) => s + EVENTOS[k].peso, 0);
   return l.find((k) => (p -= EVENTOS[k].peso) < 0) || l[0];
@@ -91,10 +94,10 @@ export function acabaEvento(c) {
 }
 export function pasoEvento(c, dt) {
   const q = c.suceso, e = c.e; if (!q) { if (c.limpio || c.jefe >= 0 || c.activo <= 0 || c.ojos === false || c.tr) return; if ((e.tEvento = (e.tEvento ?? 45) - dt * c.S.vEvento) <= 0) lanzaEvento(c); return; }
-  const d = EVENTOS[q.k]; if (c.ojos === false) { c.mod = NORMAL; return; } if (d.mod && c.mod === NORMAL) c.mod = { ...NORMAL, ...d.mod }; // while you look at something else it waits for you, and pays nothing extra
-  q.t += dt; d.paso?.(c, q, dt); if (d.hace) { q.cd -= dt; while (q.cd <= 0 && q.t < q.dur - (d.cola || 0)) { q.cd += d.cada; d.hace(c, q); } } if (q.t >= q.dur || q.hecho || (d.cuenta && q.total && q.n >= q.total && q.t > 1 && !d.cada)) acabaEvento(c);
+  const d = ficha(q.k); if (c.ojos === false) { c.mod = NORMAL; return; } if (d.mod && c.mod === NORMAL) c.mod = { ...NORMAL, ...d.mod }; // while you look at something else it waits for you, and pays nothing extra
+  if (d.propio) { d.paso(c, q, dt); return; } q.t += dt; d.paso?.(c, q, dt); if (d.hace) { q.cd -= dt; while (q.cd <= 0 && q.t < q.dur - (d.cola || 0)) { q.cd += d.cada; d.hace(c, q); } } if (q.t >= q.dur || q.hecho || (d.cuenta && q.total && q.n >= q.total && q.t > 1 && !d.cada)) acabaEvento(c);
 }
 // a rat of the event has fallen, or has got away
-export function caeEvento(c, i, x, z) { const q = c.suceso; if (!q) return; const d = EVENTOS[q.k]; if (d.cae) d.cae(c, q, x, z); else if (c.marca[i] !== 3 || d.cuenta) { q.n++; c.emite('acierto', x, z, { n: q.n, total: q.total, y: c.y[i] }); } }
+export function caeEvento(c, i, x, z) { const q = c.suceso; if (!q) return; const d = ficha(q.k); if (d.cae) d.cae(c, q, x, z); else if (c.marca[i] !== 3 || d.cuenta) { q.n++; c.emite('acierto', x, z, { n: q.n, total: q.total, y: c.y[i] }); } }
 export const huyeEvento = (c) => { if (c.suceso) c.suceso.fuera = (c.suceso.fuera || 0) + 1; };
 export const golpePinata = (c) => cobra(c, bote(c, 0.3));

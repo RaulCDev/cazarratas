@@ -111,6 +111,9 @@ const ALTO = [-0.03, 0.095, 0], LADEO = [0, 0, 0.13], TALLA = 1.12; // where a h
 export function pon({ h, c, cola }, tema, n) { const q = GORROS[tema][n], g = grupo(h, [ALTO[0], ALTO[1] + (q.y || 0), 0], LADEO, TALLA); q.g(g); q.ropa?.({ h, c, cola }); }
 // and on the head of the cat, which is bigger: `g` is the place for the hat
 export function ponGato(g, tema, n, oro) { const q = GORROS[tema][n], a = grupo(g, [0, (q.y || 0) * 1.25 - (q.gato || 0.01), 0], [0, 0, 0], 1.25); q.g(a); if (oro) dora(a); }
+// seen from the front, on the heads of motor/preso.js
+const PLANOS = new Set(['fundicion.2', 'matadero.2', 'carcel.2', 'catedral.2', 'osario.0', 'jardines.1', 'relojeria.0', 'relojeria.1', 'relojeria.2', 'opera.0', 'opera.2', 'bloques.1', 'aguja.2']); // these only have one good side
+export function ponFrente(g, tema, n, oro) { const q = GORROS[tema][n], a = grupo(g, [0, 1.22 + (q.y || 0) * 5, -0.06], [0.05, PLANOS.has(`${tema}.${n}`) ? -0.12 : -PI / 2, -0.07], 5.4); q.g(a); if (oro) dora(a); return a; }
 // solid gold: every colour turns into one of three kinds of gold, so that the drawing still reads. Lights and jewels stay as they are
 const dorados = new Map(), clara = (c) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11, enOro = (r) => { const l = clara(r[2]); return rampa(l < 0.3 ? 0xc87e10 : l < 0.62 ? 0xf6b82c : 0xffe48a, 1.35); };
 const dora = (g) => g.traverse((o) => { const m = o.material; if (!m || m.uniforms.uG.value.x) return; let d = dorados.get(m); if (!d) { d = m.clone(); for (const k of ['A', 'B', 'C']) d.uniforms[k].value = enOro(m.uniforms[k].value); d.uniforms.uF.value.set(0, 20, 1, 0); dorados.set(m, d); } o.material = d; });

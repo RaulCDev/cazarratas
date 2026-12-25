@@ -151,7 +151,7 @@ export class Duelo { // `m`: the drawing tools of the arena
   }
   get cima() { const c = this.campo, j = Math.max(0, c.jefe); return c.y[j] + 1.9 + 1.7 * this.tr * (c.jf?.tam || 1); } // right over its head
   mide() { // the room the boss takes on the screen
-    const c = this.campo, j = c.jefe; this.bulto = null; if (j < 0 || c.est[j] !== 1 || c.jf?.m === 'telon') return; const s = this.tr * (c.jf?.tam || 1), x = c.x[j], y = c.y[j] + 1.3 * s, z = c.z[j], [X, Y] = this.donde(x, y, z), u = this.donde(x + 1, y, z)[0] - X; this.bulto = { X, Y, u, x, w: 2.2 * s * u, h: 1.7 * s * u };
+    const c = this.campo, b = c.jefe < 0 && c.suceso?.k === 'forajida' && !['entra', 'humo', 'esconde', 'carton', 'huye'].includes(c.suceso.m) ? c.suceso : null, j = b ? b.i : c.jefe; this.bulto = null; if (j < 0 || c.est[j] !== 1 || c.jf?.m === 'telon') return; const s = b ? c.tam[j] * (1 + (c.E - 1) * 0.14) : this.tr * (c.jf?.tam || 1), /* an outlaw gets the same treatment, except while one has to guess who she is */ x = c.x[j], y = c.y[j] + 1.3 * s, z = c.z[j], [X, Y] = this.donde(x, y, z), u = this.donde(x + 1, y, z)[0] - X; this.bulto = { X, Y, u, x, w: 2.2 * s * u, h: 1.7 * s * u };
   }
   tapa(X, Y, w = 0, baja = 0) { const q = this.bulto; return !!q && Math.abs(X - q.X) < q.w + w && Y > q.Y - q.h && Y < q.Y + q.h + baja; }
   aparta(x, y, z, w) { const q = this.bulto; if (!q) return null; const [X, Y] = this.donde(x, y, z); w = w() / 2; return this.tapa(X, Y, w, 90) ? q.x + (X < q.X ? -1 : 1) * (q.w + w + 8) / q.u : null; } // where a number `w` pixels wide that would cover the boss has to go; null when it is not in the way

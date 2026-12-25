@@ -6,6 +6,7 @@ import { T } from './idioma.js';
 import { POR_ESTRELLA, firmamento } from './libro.js';
 import { delosPresos } from './confesiones.js';
 import { delosSombreros } from './sombreros.js';
+import { delasBuscadas } from './buscadas.js';
 
 export const RAREZA = [{ n: T('Common', 'Común'), c: '#c8bca4', est: 'hueso' }, { n: T('Rare', 'Rara'), c: '#54b4ff', est: 'azul' }, { n: T('Epic', 'Épica'), c: '#cc6cff', est: 'morado' }, { n: T('Legendary', 'Legendaria'), c: '#ffb428', est: 'oro3' }];
 export const TOPE = 10, POR_NIVEL = 0.2; // highest level of a piece, and what each extra level adds to its effect
@@ -172,11 +173,11 @@ export const tiene = (e, id) => e.cosas?.[id] || DE_SERIE[id] || 0;
 export const puesto = (e, id) => { const q = TESOROS[id]; if (q.ranura === 'reliquia') return tiene(e, id) > 0; const de = DEL_MAZO.includes(q.ranura) ? e.mazo : e.gato; return !!de && de[q.ranura] === q.k; };
 export const aNivel = (q, l) => { const f = 1 + POR_NIVEL * (l - 1); return q.ef.map(([s, op, x]) => [s, op, op === '*' ? (x < 1 ? x ** f : 1 + (x - 1) * f) : x * f]); };
 export const cuantasTengo = (e) => COLECCION.reduce((s, id) => s + (e.cosas?.[id] ? 1 : 0), 0);
-// everything outside the skill tree that changes the numbers: what is worn, relics, the cat's level, the collection, achievements, the stars of the vermin book, what the prisoners confessed, the hats and boosts
+// everything outside the skill tree that changes the numbers: what is worn, relics, the cat's level, the collection, achievements, the stars of the vermin book, what the prisoners confessed, the hats, the outlaws you have caught and boosts
 export function equipo(e) {
   const l = []; if (e.cosas) for (const id in e.cosas) if (TESOROS[id] && puesto(e, id)) l.push(...aNivel(TESOROS[id], e.cosas[id]));
   const n = cuantasTengo(e); if (n) l.push(['paga', '*', 1 + n * 0.01]); if (e.gato?.nivel > 1) l.push(['dGato', '*', 1 + 0.05 * (e.gato.nivel - 1)]);
-  const a = e.logros ? Object.keys(e.logros).length : 0; if (a) l.push(['paga', '*', 1 + a * 0.02]); const f = firmamento(e); if (f) l.push(['dano', '*', 1 + f * POR_ESTRELLA]); l.push(...delosPresos(e), ...delosSombreros(e));
+  const a = e.logros ? Object.keys(e.logros).length : 0; if (a) l.push(['paga', '*', 1 + a * 0.02]); const f = firmamento(e); if (f) l.push(['dano', '*', 1 + f * POR_ESTRELLA]); l.push(...delosPresos(e), ...delosSombreros(e), ...delasBuscadas(e));
   if (e.impulsos) for (const q of e.impulsos) l.push([IMPULSOS[q.k].s, IMPULSOS[q.k].op || '*', IMPULSOS[q.k].op ? IMPULSOS[q.k].v * q.x : q.x]); return l;
 }
 export function equipa(e, id) { const q = TESOROS[id]; if (!tiene(e, id) || q.ranura === 'reliquia') return false; const de = DEL_MAZO.includes(q.ranura) ? e.mazo : e.gato; if (q.ranura === 'sombrero' && de.sombrero !== q.k) de.trofeo = ''; /* one hat at a time */ de[q.ranura] = de[q.ranura] === q.k && !DE_SERIE[id] ? ({ cabeza: 'roble', mango: 'fresno', estela: 'blanca', pelaje: 'callejero', ojos: 'ambar', garras: 'hierro' }[q.ranura] || '') : q.k; return true; } // wearing it again takes it off

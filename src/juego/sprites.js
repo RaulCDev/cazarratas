@@ -4,7 +4,7 @@ import { Horno, PPU, camara } from '../motor/horno.js';
 import { POSES, gato } from '../motor/gato.js';
 import { TIPOS_CAJA, cofre } from '../motor/caja.js';
 import { suelto } from '../motor/galera.js';
-import { ASPECTO, JEFES, crea } from './aspecto.js';
+import { ASPECTO, FILAS_BUSCADA, JEFES, crea, disfraza } from './aspecto.js';
 import { TIPOS } from './logica.js';
 import { MAQUINAS, MENUDAS } from '../motor/maquinas.js';
 
@@ -21,9 +21,9 @@ export function hojaRatas(renderer) {
   return { tex: o.tex, filas: n, falta, hace, avanza() { const [k] = falta; if (k !== undefined) hace(k); }, viste(t, l) { if (t === tema && l.join() === horda.join()) return; tema = t; horda = l; for (const f of moda) { falta.add(f); hace(f); } }, recorta: (fila, c, m) => { hace(fila); return o.recorta(fila, c, m); } }; // `viste`: what is worn in this district
 }
 export function hojaJefes(renderer) {
-  const ks = Object.keys(JEFES), o = new Horno(renderer, 144, 104, ks.length, FR), cam = camara(144, 104, { cx: -0.3, pie: 0.08, k: 2.3 }), falta = new Set(ks.map((_, i) => i));
-  const hace = (fila) => { if (!falta.delete(fila)) return; const m = crea(JEFES[ks[fila]]); o.abre(); for (let f = 0; f < FR; f++) { m.userData.animar(f / FR); o.cuece(fila, f, m, cam); } o.remata(fila); o.cierra(); tira(m); };
-  return { tex: o.tex, filas: ks.length, falta, hace, avanza() { const [k] = falta; if (k !== undefined) hace(k); }, recorta: (fila, c, m) => { hace(fila); return o.recorta(fila, c, m); } };
+  const ks = Object.keys(JEFES), o = new Horno(renderer, 144, 104, ks.length, FR), cam = camara(144, 104, { cx: -0.3, pie: 0.08, k: 2.3 }), falta = new Set(ks.map((_, i) => i)), alto = [], b = new THREE.Box3();
+  const hace = (fila) => { if (!falta.delete(fila)) return; const m = crea(JEFES[ks[fila]]); o.abre(); m.updateMatrixWorld(true); alto[fila] = 1; m.traverseVisible((q) => { if (q.isMesh) alto[fila] = Math.max(alto[fila], b.setFromObject(q).max.y); }); for (let f = 0; f < FR; f++) { m.userData.animar(f / FR); o.cuece(fila, f, m, cam); } o.remata(fila); o.cierra(); tira(m); };
+  return { tex: o.tex, filas: ks.length, falta, hace, alto, avanza() { const [k] = falta; if (k !== undefined) hace(k); }, viste(d) { disfraza(d); for (const k of FILAS_BUSCADA) falta.add(ks.indexOf(k)); }, recorta: (fila, c, m) => { hace(fila); return o.recorta(fila, c, m); } }; // `viste`: today's outlaw takes the place of the one before. `alto`: how tall each one stands, hat and all
 }
 export function hojaMaquinas(renderer) { // the big ones have cells of their own: that way their pixels are as fine as those of a rat
   const ks = Object.keys(MAQUINAS), { w, h, cx, pie } = HOJA.maq, o = new Horno(renderer, w, h, ks.length, FR), cam = camara(w, h, { cx: cx * w / PPU, pie }), falta = new Set(ks.map((_, i) => i));

@@ -31,6 +31,8 @@
   </section>
   <button id="cajas" class="marco" title="Open a crate (C)" data-es-title="Abrir una caja (C)"><i data-ico="cofre"></i><u><b></b></u><em id="ncajas" hidden></em></button>
   <button id="celda" class="marco" title="Dungeon (P)" data-es-title="Mazmorra (P)" hidden><i data-ico="grillete"></i><em id="npresos" hidden></em></button>
+  <button id="bcartel" class="marco" title="Wanted board (O)" data-es-title="Tablón de Se busca (O)" hidden><i data-ico="cartel"></i><u><b></b></u><em hidden></em></button>
+  <div id="bsusurro" aria-hidden="true"></div>
   <div id="impulsos"></div>
   <nav id="menu">
     <button id="btaller" class="marco" title="Workshop (T)" data-es-title="Taller (T)"><i data-ico="taller"></i><span data-es="Taller">Workshop</span></button>
@@ -39,6 +41,7 @@
     <button id="bajustes" class="marco" title="Settings" data-es-title="Ajustes"><i data-ico="engranaje"></i><span data-es="Ajustes">Settings</span></button>
   </nav>
   <div id="evento" class="marco" hidden><b id="enombre"></b><p id="etexto"></p><div class="barra"><i></i></div></div>
+  <div id="buscada" class="marco" hidden><canvas width="62" height="62"></canvas><div><p></p><div class="barra golpes"><i></i><span></span></div><div class="barra reloj"><i></i></div></div></div>
   <button id="tramoya" hidden><i data-ico></i><u></u><kbd>X</kbd><em id="ncargas" hidden></em></button>
   <div id="racha" hidden></div>
   <div id="aviso" role="status"></div>
@@ -68,6 +71,13 @@
   <nav id="tpest" aria-label="Sections" data-es-aria="Secciones"></nav>
   <section id="tmuestra"><canvas id="tvis"></canvas><div id="tinfo" class="marco"></div></section>
   <section id="tlista"><nav id="tsub"></nav><div id="tgrid"></div></section>
+</div>
+
+<div id="tablon" class="capa" hidden>
+  <canvas id="tabmadera"></canvas>
+  <header><div><h2 data-es="Se busca">Wanted</h2><p data-es="Haz lo que pide la pista y vendrá a la caza. Entonces dale: cada golpe cuenta como uno.">Do what the tip says and she will join the hunt. Then hit her: every blow counts as one.</p></div><div class="saldo"><i data-ico="chatarra"></i><b id="chatarra2"></b></div><button class="marco cerrar" data-es="Volver a la caza">Back to the hunt</button></header>
+  <div id="tabcuerpo"><section id="tablista"></section><footer id="tabpie"></footer></div>
+  <div id="tabgrande" hidden><canvas></canvas></div>
 </div>
 
 <div id="mazmorra" class="capa clara" hidden>

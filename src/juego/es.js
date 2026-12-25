@@ -56,6 +56,7 @@ export const es = () => ({
     colmena: ['Rata Colmena', 'Lleva un panal entero a la espalda. Rómpelo y el enjambre se lanza a por las demás. Ahora las abejas son tuyas.'],
     camarera: ['Rata Camarera', 'Algo lleva debajo de la campana de plata. Sea lo que sea, te lo comes: quince segundos de daño triple, paga triple o algo más raro.'],
     pinata: ['Rata Piñata', 'Alguien la colgó para la fiesta. Cada golpe le saca monedas, y cuando revienta hay una caja dentro.'],
+    forajida: ['Forajida', 'Su cara está en media ciudad, y tiene un truco por cada estrella de su cartel. Métela en la jaula y cobra la recompensa.'],
     papa: ['Rata Noel','Solo se la ve por Navidad. Lleva un saco de regalos robados, y suelta uno.'],
     rey: ['Rey Rata','Corona, capa y muy mal genio. Llama a la guardia real y se esconde tras su escudo. Da Sellos del Gremio.'],
     carnicera: ['La Carnicera','Embiste de punta a punta y arrolla a las suyas. Todo lo que arrolla, lo cobras tú. Luego se estampa y ve las estrellas: dale mientras las cuenta.'],

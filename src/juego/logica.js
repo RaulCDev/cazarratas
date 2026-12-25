@@ -103,6 +103,7 @@ export const RATAS = {
   relojera: { nombre: 'The Clockmaker', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Stops time. Keep hitting: when the clock starts again everything lands at once, and on her it lands twice as hard.' },
   fantasma: { nombre: 'The Understudy', pago: 150, hp: 1, jefe: true, tam: 2.7, texto: 'Vanishes, and comes back among false copies of herself. Only the real one casts a shadow.' },
   pinata: { nombre: 'Piñata Rat', pago: 40, hp: 1, tam: 2.6, evento: true, texto: 'Somebody hung it up for the party. Every blow shakes out coins, and when it bursts there is a crate inside.' },
+  forajida: { nombre: 'Wanted Outlaw', pago: 60, hp: 1, tam: 2.6, evento: true, solo: true, texto: 'Her face is on half the walls of the city, and she has a trick for every star on her poster. Put her in the cage and collect the reward.' },
 };
 export const TIPOS = Object.keys(RATAS), COMUNES = 6; // types below COMUNES are the horde
 // Santa only comes from mid December to Epiphany

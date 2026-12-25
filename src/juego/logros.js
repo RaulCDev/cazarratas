@@ -11,6 +11,7 @@ const VALOR = {
   raras: (e) => RARAS.filter((k) => e.vistas?.[k]).length, jefes: (e) => JEFES.reduce((s, k) => s + (e.vistas?.[k] || 0), 0), jefesD: (e) => JEFES.filter((k) => e.vistas?.[k]).length, diamante: V('diamante'), hucha: V('hucha'), hueso: V('hueso'), globo: V('globo'), ladrona: V('ladrona'), papa: V('papa'), cria: V('cria'), rey: V('rey'),
   abiertas: (e) => e.abiertas || 0, piezas: cuantasTengo, legend: (e) => COLECCION.filter((id) => e.cosas?.[id] && TESOROS[id].r === 3).length, tope: (e) => COLECCION.filter((id) => e.cosas?.[id] >= TOPE).length, gato: (e) => (e.arbol?.gato ? e.gato?.nivel || 1 : 0), galas: (e) => DEL_GATO.filter((k) => e.gato?.[k] && !['callejero', 'ambar', 'hierro'].includes(e.gato[k])).length,
   rotos: (e) => e.rotos || 0, confesiones: (e) => Object.keys(e.confes || {}).length, sobres: (e) => C('rango4')(e) + C('rango5')(e), obras: C('rango5'), gatazos: C('gatazos'), trampillas: C('trampillas'), cosquillas: C('cosquillas'), compas: C('compas'), quesos: C('quesos'), fusibles: C('fusibles'), jefesC: (e) => JEFES.filter((k) => e.interrogadas?.[k]).length,
+  buscadas: (e) => e.tablon?.n || 0, plenos: (e) => e.tablon?.plenos || 0, enemigas: (e) => e.tablon?.enemigas || 0, rapidas: C('rapidas'), cartones: C('cartones'), pilladas: C('pilladas'), cebadas: C('cebadas'),
   gorros: (e) => cuantosGorros(e), dorados: (e) => cuantosGorros(e, 2), juegosG: juegos, gorrosAire: C('gorrosAire'), sietes: C('sietes'), tiradas: C('tiradas'), bailadas: C('bailadas'), hartas: C('hartas'), tesoros: C('tesoros'), picadas: C('picadas'), platos: C('platos'), tramoyas: C('tramoyas'), escenarios: C('escenarios'), mayorTram: C('mayorTram'), mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), estropeados: C('estropeados'), devueltas: C('devueltas'), pelucas: C('pelucas'), forjas: C('forjas'), sacudidas: C('sacudidas'), lanzadas: C('lanzadas'), tragadas: C('tragadas'), agujas: C('agujas'), barridos: C('barridos'), chorizos: C('chorizos'), cabezas: C('cabezas'), palomitas: C('palomitas'), pared: C('pared'), cristal: C('cristal'), botes: C('botes'), mejorBote: C('mejorBote'), racha: (e) => e.diario?.racha || 0,
 };
 const TEXTO = `
@@ -121,6 +122,18 @@ p11 | hierro | 150 | cosquillas | Tickle Monster | Monstruo de las cosquillas | 
 p12 | hierro | 12 | compas | Percussion Section | Sección de percusión | Land # good blows in a row in the dungeon | Da # buenos golpes seguidos en la mazmorra
 p13 | madera | 50 | quesos | So Near, So Far | Con la miel en los labios | Snatch the cheese away in time, # times | Aparta el queso a tiempo # veces
 p14 | madera | 5 | fusibles | Who Turned Off the Lights? | ¿Quién ha apagado la luz? | Blow # fuses | Funde # fusibles
+w1 | madera | 1 | buscadas | Citizen's Arrest | Detención ciudadana | Capture an outlaw | Captura a una forajida
+w2 | hierro | 10 | buscadas | The Long Arm of the Mallet | El largo brazo del mazo | Capture # outlaws | Captura a # forajidas
+w3 | oro | 50 | buscadas | Wall of Shame | El muro de la vergüenza | Capture # outlaws | Captura a # forajidas
+w4 | maldita | 200 | buscadas | Nobody Left to Want | Ya no se busca a nadie | Capture # outlaws | Captura a # forajidas
+w5 | hierro | 1 | plenos | A Full Day's Work | Jornada completa | Capture the three outlaws of a day | Captura a las tres forajidas de un mismo día
+w6 | oro | 10 | plenos | Never Off Duty | Siempre de servicio | Capture the three outlaws of the day, on # different days | Captura a las tres forajidas del día, # días distintos
+w7 | oro | 1 | enemigas | Most Wanted | La más buscada | Capture a Public Enemy | Captura a una Enemiga pública
+w8 | maldita | 5 | enemigas | Untouchable | Intocable | Capture # Public Enemies | Captura a # Enemigas públicas
+w9 | hierro | 5 | rapidas | Quick on the Draw | Visto y no visto | Capture # outlaws in under ten seconds each | Captura a # forajidas en menos de diez segundos cada una
+w10 | madera | 25 | cartones | Cardboard Justice | Justicia de cartón | Flatten # cardboard doubles | Aplasta # dobles de cartón
+w11 | hierro | 30 | pilladas | Caught in the Act | Con las manos en la masa | Hit an outlaw in the middle of a trick, # times | Dale a una forajida en pleno truco, # veces
+w12 | madera | 10 | cebadas | The Oldest Trick in the Book | El truco más viejo del mundo | Distract an outlaw with cheese # times | Distrae a una forajida con queso # veces
 b1 | madera | 10 | botes | Lucky Streak | Buena racha | Hit # jackpots | Consigue # premios de la tragaperras
 b2 | oro | 150 | botes | The House Always Loses | La banca siempre pierde | Hit # jackpots | Consigue # premios de la tragaperras
 b3 | oro | 4 | mejorBote | Three Stars | Tres estrellas | Hit the mega jackpot | Consigue el megapremio

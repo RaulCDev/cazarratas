@@ -22,11 +22,13 @@ export class Fotos {
   de(id, e) { const g = DEL_GATO.includes(TESOROS[id].ranura) ? e.gato : null, k = g ? `${id}|${g.pelaje}|${g.ojos}` : id; let c = this.l.get(k); if (!c) { c = lienzo(LADO); c.vacia = true; this.l.set(k, c); this.cola.push([id, c, g && { pelaje: g.pelaje, ojos: g.ojos }]); } return c; }
   gorro(id, oro = false) { const k = `${id}|${oro}`; let c = this.l.get(k); if (!c) { c = lienzo(LADO); c.vacia = true; this.l.set(k, c); this.cola.push([id, c, null, oro]); } return c; }
   gira(id, oro = false) { return (this.giros[`${id}|${oro}`] ||= (() => { const [t, n] = id.split('.'), m = suelto(t, +n, undefined, oro); this.oc.abre(); for (let f = 0; f < 8; f++) { m.userData.animar(f); this.oc.cuece(0, f, m, this.camGG); } this.oc.remata(0); this.oc.cierra(); m.traverse((q) => q.geometry?.dispose()); return this.oc.recorta(0, 0, 8); })()); } // a hat turning round: strip of eight frames
+  // baked now, copied a few frames later, so that nobody has to wait for the graphics card
+  #copia(c) { const pega = (s) => { c.getContext('2d').drawImage(s, 0, 0); c.vacia = false; }; this.o.recortaLuego(0).then(pega, () => {}); }
   #hace([id, c, g, oro]) {
-    if (oro !== undefined) { const [t, n] = id.split('.'), m = suelto(t, +n, undefined, oro); m.userData.animar(1); c.vacia = false; this.o.abre(); this.o.cuece(0, 0, m, this.camG); this.o.remata(0); this.o.cierra(); c.getContext('2d').drawImage(this.o.recorta(0), 0, 0); m.traverse((q) => q.geometry?.dispose()); return; }
-    const { ranura: r, k } = TESOROS[id], x = c.getContext('2d'); c.vacia = false; if (r === 'estela') { x.drawImage(pintaEstela(k, 0), -8, -9); return; }
+    if (oro !== undefined) { const [t, n] = id.split('.'), m = suelto(t, +n, undefined, oro); m.userData.animar(1); this.o.abre(); this.o.cuece(0, 0, m, this.camG); this.o.remata(0); this.o.cierra(); this.#copia(c); m.traverse((q) => q.geometry?.dispose()); return; }
+    const { ranura: r, k } = TESOROS[id]; if (r === 'estela') { c.getContext('2d').drawImage(pintaEstela(k, 0), -8, -9); c.vacia = false; return; }
     const m = r === 'reliquia' ? reliquia(k) : r === 'cabeza' || r === 'mango' ? mazo({ [r]: k }) : gato({ ...g, [r]: k }); if (g) m.userData.pose(...(POSE[r] || ['sentado', 0]));
-    this.o.abre(); this.o.cuece(0, 0, m, (this.cam[r] ||= mira(VISTA[r]))); this.o.remata(0); this.o.cierra(); x.drawImage(this.o.recorta(0), 0, 0); m.traverse((q) => q.geometry?.dispose());
+    this.o.abre(); this.o.cuece(0, 0, m, (this.cam[r] ||= mira(VISTA[r]))); this.o.remata(0); this.o.cierra(); this.#copia(c); m.traverse((q) => q.geometry?.dispose());
   }
   paso(ms = 6) { const t = performance.now(); let n = 0; while (this.cola.length && performance.now() - t < ms) { this.#hace(this.cola.shift()); n++; } return n; } // how many it has finished
   caja(tipo) { return (this.cajas[tipo] ||= (() => { const m = cofre(tipo); this.oc.abre(); for (let f = 0; f < 8; f++) { m.userData.animar(f); this.oc.cuece(0, f, m, this.camC); } this.oc.remata(0); this.oc.cierra(); m.traverse((q) => q.geometry?.dispose()); return this.oc.recorta(0, 0, 8); })()); } // strip of eight frames
