@@ -147,7 +147,7 @@ export class Duelo { // `m`: the drawing tools of the arena
   }
   enfoca(dt, j, J) { // the lights go down, and only the boss, or the skull it has thrown, keeps its own: that is where to look
     const c = this.campo, u = this.ratas.u, q = this.osc += ((j >= 0 ? 1 : 0) - this.osc) * Math.min(1, dt * 2.6); if (j >= 0) { const s = Math.min(1, dt * (q < 0.05 ? 1e3 : 11)), m = J.craneo || { x: c.x[j], z: c.z[j] }; this.fx += (m.x - this.fx) * s; this.fz += (m.z - this.fz) * s; u.uFocoC.value.set(TINTE[J.k] || 0xb040ff); }
-    const todas = J?.m === 'telon' || J?.m === 'andanada'; this.rF = (this.rF || 5) + ((todas ? 0.4 : 4.4 * this.tr) - (this.rF || 5)) * Math.min(1, dt * 6); u.uFoco.value.set(this.fx, this.fz, this.rF, q < 0.004 ? 0 : q); this.sol.intensity *= 1 - 0.34 * q; // the Understudy is not given away by the light
+    const todas = J?.m === 'telon' || J?.m === 'andanada'; this.rF = (this.rF || 5) + ((todas ? 0.4 : 4.4 * this.tr) - (this.rF || 5)) * Math.min(1, dt * 6); u.uFoco.value.set(this.fx, this.fz, this.rF, q < 0.004 ? 0 : q); u.uFocoT.value = q * 0.42; this.sol.intensity *= 1 - 0.34 * q; // the Understudy is not given away by the light
   }
   get cima() { const c = this.campo, j = Math.max(0, c.jefe); return c.y[j] + 1.9 + 1.7 * this.tr * (c.jf?.tam || 1); } // right over its head
   mide() { // the room the boss takes on the screen

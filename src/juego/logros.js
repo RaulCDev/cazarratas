@@ -10,7 +10,7 @@ const VALOR = {
   raras: (e) => RARAS.filter((k) => e.vistas?.[k]).length, jefes: (e) => JEFES.reduce((s, k) => s + (e.vistas?.[k] || 0), 0), jefesD: (e) => JEFES.filter((k) => e.vistas?.[k]).length, diamante: V('diamante'), hucha: V('hucha'), hueso: V('hueso'), globo: V('globo'), ladrona: V('ladrona'), papa: V('papa'), cria: V('cria'), rey: V('rey'),
   abiertas: (e) => e.abiertas || 0, piezas: cuantasTengo, legend: (e) => COLECCION.filter((id) => e.cosas?.[id] && TESOROS[id].r === 3).length, tope: (e) => COLECCION.filter((id) => e.cosas?.[id] >= TOPE).length, gato: (e) => (e.arbol?.gato ? e.gato?.nivel || 1 : 0), galas: (e) => DEL_GATO.filter((k) => e.gato?.[k] && !['callejero', 'ambar', 'hierro'].includes(e.gato[k])).length,
   rotos: (e) => e.rotos || 0, confesiones: (e) => Object.keys(e.confes || {}).length, sobres: (e) => C('rango4')(e) + C('rango5')(e), obras: C('rango5'), gatazos: C('gatazos'), trampillas: C('trampillas'), cosquillas: C('cosquillas'), compas: C('compas'), quesos: C('quesos'), fusibles: C('fusibles'), jefesC: (e) => JEFES.filter((k) => e.interrogadas?.[k]).length,
-  tramoyas: C('tramoyas'), escenarios: C('escenarios'), mayorTram: C('mayorTram'), mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), estropeados: C('estropeados'), devueltas: C('devueltas'), pelucas: C('pelucas'), forjas: C('forjas'), sacudidas: C('sacudidas'), lanzadas: C('lanzadas'), tragadas: C('tragadas'), agujas: C('agujas'), barridos: C('barridos'), chorizos: C('chorizos'), cabezas: C('cabezas'), palomitas: C('palomitas'), pared: C('pared'), cristal: C('cristal'), botes: C('botes'), mejorBote: C('mejorBote'), racha: (e) => e.diario?.racha || 0,
+  sietes: C('sietes'), tiradas: C('tiradas'), bailadas: C('bailadas'), hartas: C('hartas'), tesoros: C('tesoros'), picadas: C('picadas'), platos: C('platos'), tramoyas: C('tramoyas'), escenarios: C('escenarios'), mayorTram: C('mayorTram'), mimos: C('mimos'), furias: C('furias'), vuelos: C('vuelos'), criticos: C('criticos'), masa: C('masa'), eventos: C('eventos'), perfectos: C('perfectos'), escudos: C('escudos'), estropeados: C('estropeados'), devueltas: C('devueltas'), pelucas: C('pelucas'), forjas: C('forjas'), sacudidas: C('sacudidas'), lanzadas: C('lanzadas'), tragadas: C('tragadas'), agujas: C('agujas'), barridos: C('barridos'), chorizos: C('chorizos'), cabezas: C('cabezas'), palomitas: C('palomitas'), pared: C('pared'), cristal: C('cristal'), botes: C('botes'), mejorBote: C('mejorBote'), racha: (e) => e.diario?.racha || 0,
 };
 const TEXTO = `
 m1 | madera | 100 | muertes | First Blood | Primera sangre | Kill # rats | Mata # ratas
@@ -40,7 +40,7 @@ j8 | hierro | 30 | devueltas | Return to Sender | Devolver al remitente | Send #
 j9 | hierro | 20 | pelucas | Wig Snatcher | Cazapelucas | Knock # wigs off the Marchioness | Quítale # pelucas a la Marquesa
 r1 | madera | 5 | raras | Collector's Eye | Ojo de coleccionista | Discover # kinds of special rat | Descubre # tipos de rata especial
 r2 | hierro | 14 | raras | Ratologist | Ratólogo | Discover # kinds of special rat | Descubre # tipos de rata especial
-r3 | oro | 23 | raras | Complete Bestiary | Bestiario completo | Discover every kind of special rat | Descubre todos los tipos de rata especial
+r3 | oro | 29 | raras | Complete Bestiary | Bestiario completo | Discover every kind of special rat | Descubre todos los tipos de rata especial
 r4 | hierro | 1 | diamante | Diamonds Are Forever | Un diamante es para siempre | Catch a Diamond Rat | Caza una Rata de diamante
 r5 | maldita | 10 | diamante | Crown Jewels | Las joyas de la corona | Catch # Diamond Rats | Caza # Ratas de diamante
 r6 | madera | 25 | hucha | Breaking the Bank | Romper la hucha | Smash # Piggy Bank Rats | Rompe # Ratas hucha
@@ -49,6 +49,13 @@ r8 | madera | 40 | globo | Pop! | ¡Plop! | Bring down # Balloon Rats | Derriba 
 r9 | hierro | 60 | ladrona | Thief of Thieves | Quien roba a un ladrón | Catch # Thief Rats | Atrapa # Ratas ladronas
 r10 | regalo | 3 | papa | The Rat Who Stole Christmas | La rata que robó la Navidad | Catch # Santa Rats | Caza # Ratas Noel
 r11 | hierro | 300 | cria | You Monster | Monstruo | Catch # Pups | Caza # Crías
+r12 | hierro | 100 | tiradas | One More Go | La última y nos vamos | Stop the reels of # Slot-machine Rats | Para los rodillos de # Ratas Tragaperras
+r13 | maldita | 1 | sietes | Lucky Sevens | El siete de la suerte | Get three sevens out of a Slot-machine Rat | Sácale tres sietes a una Rata Tragaperras
+r14 | hierro | 300 | bailadas | Danse Macabre | Danza macabra | Kill # rats while they dance | Mata # ratas mientras bailan
+r15 | oro | 12 | hartas | Happy Hour | Barra libre | Burst # Vampire Rats, all of them full to the brim | Revienta # Ratas Vampiras llenas hasta arriba
+r16 | hierro | 20 | tesoros | X Marks the Spot | La cruz marca el sitio | Dig up # treasures | Desentierra # tesoros
+r17 | hierro | 500 | picadas | Hive Mind | Mente colmena | Let your bees finish off # rats | Deja que tus abejas rematen a # ratas
+r18 | hierro | 10 | platos | Compliments to the Chef | Felicite al chef de mi parte | Eat # dishes off the Waitress's tray | Cómete # platos de la bandeja de la Camarera
 g1 | madera | 5 | gato | Good Kitty | Gatito bueno | Cat at level # | Gato a nivel #
 g2 | hierro | 15 | gato | Apex Predator | Superdepredador | Cat at level # | Gato a nivel #
 g3 | oro | 35 | gato | Nine Lives, All Killing | Siete vidas y todas matando | Cat at level # | Gato a nivel #

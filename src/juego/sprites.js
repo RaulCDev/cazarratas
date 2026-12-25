@@ -42,19 +42,19 @@ export class Sprites {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     const at = (k, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; }, F = (v) => { const t = String(+v.toFixed(5)); return t.includes('.') ? t : t + '.'; }, filas = hoja.filas;
     this.p = at('aP', 3); this.a = at('aA', 4); this.b = at('aB', 4); this.c = at('aC', 4); this.g = g; this.n = 0; this.max = n;
-    this.u = { tex: { value: hoja.tex }, uLuz: { value: new THREE.Color(1, 1, 1) }, uT: { value: 0 }, uDel: { value: 0 }, uAlfa: { value: 0 }, uFoco: { value: new THREE.Vector4(0, 0, 1, 0) }, uFocoC: { value: new THREE.Color(1, 1, 1) } }; // uDel: how much of what stands in front of it cannot cover it. uFoco: x, z and radius of the only spot that keeps its light, and how dark the rest gets
+    this.u = { tex: { value: hoja.tex }, uLuz: { value: new THREE.Color(1, 1, 1) }, uT: { value: 0 }, uDel: { value: 0 }, uAlfa: { value: 0 }, uFoco: { value: new THREE.Vector4(0, 0, 1, 0) }, uFocoC: { value: new THREE.Color(1, 1, 1) }, uFocoT: { value: 0 } }; // uDel: how much of what stands in front of it cannot cover it. uFoco: x, z and radius of the only spot that keeps its light, and how dark the rest gets. uFocoT: how much colour the spot has
     const comun = 'attribute vec3 aP; attribute vec4 aA,aB,aC;';
     this.malla = new THREE.Mesh(g, new THREE.ShaderMaterial({
       uniforms: this.u, side: THREE.DoubleSide,
-      vertexShader: `${comun} uniform float uDel; uniform vec4 uFoco; varying vec2 vU, vF; varying vec4 vB; varying float vK;
+      vertexShader: `${comun} uniform float uDel, uFocoT; uniform vec4 uFoco; varying vec2 vU, vF; varying vec4 vB; varying float vK;
         void main(){
           float w=${F(w / PPU)}*aA.w, h=w*${F(h / w)};
           vec2 q=vec2((position.x+${F(cx)})*aA.z*w*aC.y, (position.y*h-${F(pie)}*aA.w)*aC.z);
           float gi=aC.x*aA.z; vec2 c=vec2(0.,.42*aA.w*aC.z); q=c+mat2(cos(gi),sin(gi),-sin(gi),cos(gi))*(q-c); vK=(position.x+${F(cx)})*step(.5,aC.w)*(aC.w>1.5? -1. : 1.);
           vec4 b=viewMatrix*vec4(aP,1.); gl_Position=projectionMatrix*vec4(b.xy+q,b.z,1.);
-          vec4 fr=projectionMatrix*vec4(b.xy,b.z+uDel+(aB.w>1.9? 1.5 : .35),1.); gl_Position.z=fr.z/fr.w*gl_Position.w;
+          vec4 fr=projectionMatrix*vec4(b.xy,b.z+uDel+(aB.w>3.9? 3.2 : aB.w>1.9? 1.5 : .35),1.); gl_Position.z=fr.z/fr.w*gl_Position.w;
           vU=vec2((position.x+.5+aA.y)/${F(FR)}, 1.-(1.-position.y+aA.x)/${F(filas)}); vB=aB;
-          float fo=smoothstep(uFoco.z*.5,uFoco.z*1.3,length((aP.xz-uFoco.xy)*vec2(1.,1.25))); vF=vec2(1.+uFoco.w*mix(.12,-.52,fo),uFoco.w*.42*(1.-fo));
+          float fo=smoothstep(uFoco.z*.5,uFoco.z*1.3,length((aP.xz-uFoco.xy)*vec2(1.,1.25))); vF=vec2(1.+uFoco.w*mix(.12,-.52,fo),uFocoT*(1.-fo));
         }`,
       fragmentShader: `uniform sampler2D tex; uniform vec3 uLuz, uFocoC; uniform float uT, uAlfa; varying vec2 vU, vF; varying vec4 vB; varying float vK;
         float hh(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }

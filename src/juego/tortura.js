@@ -59,8 +59,8 @@ export class Tortura { // `m`: the drawing tools of the arena, the same ones eve
     if (si && this.tFlip <= 0) { this.tFlip = 0.075; zarandea(c, rat.gx, rat.gz); }
   }
   suelta() { // the button goes up: whatever the hand was doing, the rat keeps doing
-    const { campo: c, rat } = this; c.lupa = null; if (!c.presas.length) return; if (this.enCelda?.()) { encierra(c); if (!c.presas.length) { this.boca = 2; return; } this.flota(T('The cells are full!', '¡No caben más!'), rat.gx, 1.4, rat.gz, 'rojo', 2, 1.2); } const t = performance.now(), l = this.hist, b = l[l.length - 1]; let a = b; for (let i = l.length - 1; i >= 0 && t - l[i][0] < 110; i--) a = l[i]; let vx = 0, vz = 0;
-    if (b && b[0] - a[0] > 8) { const s = (b[0] - a[0]) / 1000, X = (b[1] - a[1]) / s, Y = (b[2] - a[2]) / s, o = this.donde(rat.gx, 0, rat.gz), p = this.donde(rat.gx + 1, 0, rat.gz), q = this.donde(rat.gx, 0, rat.gz + 1); vz = Y / Math.max(4, q[1] - o[1]) * 0.75; vx = (X * 0.75 - vz * (q[0] - o[0])) / Math.max(4, p[0] - o[0]); } arroja(c, rat.gx, rat.gz, vx, vz); this.boca = 2;
+    const { campo: c, rat } = this; c.lupa = null; if (!c.presas.length) return; if (this.enCelda?.()) { encierra(c); if (!c.presas.length) { this.boca = 2; return; } this.flota(T('The cells are full!', '¡No caben más!'), rat.gx, 1.4, rat.gz, 'rojo', 2, 1.2); } const t = performance.now(), l = this.hist, b = [t, rat.x, rat.y]; l.push(b); let a = b; for (let i = l.length - 2; i >= 0 && (a === b || t - l[i][0] < 110); i--) a = l[i]; let vx = 0, vz = 0; // with few frames per second a flick can start and end between two of them
+    if (b[0] - a[0] > 8) { const s = (b[0] - a[0]) / 1000, X = (b[1] - a[1]) / s, Y = (b[2] - a[2]) / s, o = this.donde(rat.gx, 0, rat.gz), p = this.donde(rat.gx + 1, 0, rat.gz), q = this.donde(rat.gx, 0, rat.gz + 1); vz = Y / Math.max(4, q[1] - o[1]) * 0.75; vx = (X * 0.75 - vz * (q[0] - o[0])) / Math.max(4, p[0] - o[0]); } arroja(c, rat.gx, rat.gz, vx, vz); this.boca = 2;
   }
 
   // ---- things that happen ----

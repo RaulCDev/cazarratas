@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { COSAS } from './fauna.js';
 import { bola, caja, cil, cono, grupo, luz, metal, mete, placa, tira, tono, torno, toro } from './tono.js';
+import { TRAJES, lazada, puntilla, vestido } from './trajes.js';
 
 const CABEZA = 1.24, PI = Math.PI, NEGRO = 0x18121a, ORO = 0xf4b428, PIEL = 0xe89a94, HUESO = 0xf0e6cc, lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 // where each thing is, for the instruments (in the units of the model)
@@ -26,9 +27,9 @@ const correa = (p, w, y, z, giro = 0) => { const g = grupo(p, [0, y, z], [0, 0, 
 // hats made for the rats that run around, seen from the front: [accessory, height, scale]
 const GORRO = { corona: [0.74, 4.5], casco: [0.62, 4.9], mago: [0.66, 4.7], minero: [0.62, 4.9], navidad: [0.72, 4.7] };
 // clothes made to measure. `c`: head, `t`: torso, `b`: belly (it breathes), `r`: everything
-const BLANCO = 0xfcf6ea, vestido = (b, k, o = {}) => { const m = tono(k, { contraste: 1.15, ...o }); for (const [s, p] of [[[1.01, 1, 0.77], [0, 0.69, 0]], [[0.79, 0.88, 0.7], [0, 0.66, 0.15]], [[0.84, 0.65, 0.61], [0, 1.34, 0]], [[0.54, 0.54, 0.53], [0, 1.24, 0.14]]]) bola(b, m, s, p); return m; };
-const puntilla = (r, m) => { for (let i = 0; i < 13; i++) { const a = (i / 12 - 0.5) * 3.3; bola(r, m, [0.17, 0.15, 0.16], [Math.sin(a) * 0.9, 2.6 - Math.cos(a) * 0.16, Math.cos(a) * 0.6 + 0.1]); } }, lazada = (p, m, pos, s) => { const g = grupo(p, pos, [0, 0, 0], s); for (const q of [-1, 1]) cono(g, m, 0.2, 0.36, [q * 0.2, 0, 0], [0, 0, q * PI / 2], 8).scale.z = 0.12; bola(g, m, 0.1, [0, 0, 0.05]); };
+const BLANCO = 0xfcf6ea;
 const ROPA = {
+  ...TRAJES,
   capa({ r }) { const m = tono(0xc81c38), a = tono(0xf8f0e0); for (const s of [-1, 1]) placa(r, m, [[s * 0.4, 2.7], [s * 1.12, 2.5], [s * 1.62, 0.7], [s * 1.2, 0.5], [s * 0.7, 1.2]], 0.1, [0, 0, -0.45]); for (let i = 0; i < 13; i++) { const a2 = (i / 12 - 0.5) * 3.5, x = Math.sin(a2) * 1.02, y = 2.58 - Math.cos(a2) * 0.24; bola(r, a, 0.19, [x, y, Math.cos(a2) * 0.62 + 0.12]); if (i % 2) bola(r, luz(NEGRO), 0.05, [x, y - 0.04, Math.cos(a2) * 0.62 + 0.32]); } },
   delantal({ t, c }) { const m = tono(0xf0e6d4, { mancha: 0xb02430, pat: 1, mp: [4, 0.34, 5] }); bola(t, m, [0.76, 0.86, 0.5], [0, 0.72, 0.36]); caja(t, m, [0.8, 0.5, 0.1], [0, 1.4, 0.68], [-0.3, 0, 0]); const g = tono(0xf8f4ea); cil(c, g, 0.62, 0.56, 0.4, [0, 1.36, 0], [0, 0, 0.08], 16); for (const [x, y, z, r] of [[-0.4, 1.72, 0.1, 0.38], [0.36, 1.76, 0, 0.4], [0, 1.92, 0.1, 0.44], [0, 1.7, 0.36, 0.36]]) bola(c, g, r, [x, y, z]); },
   caldera({ t, c }) { const m = metal(0xb87c3c), n = metal(0x5a5058); cil(t, n, 0.44, 0.44, 0.12, [0, 0.72, 0.74], [PI / 2, 0, 0], 18); cil(t, luz(0xff7818), 0.34, 0.34, 0.14, [0, 0.72, 0.75], [PI / 2, 0, 0], 18); cil(t, luz(0xffd040), 0.18, 0.18, 0.15, [0, 0.64, 0.75], [PI / 2, 0, 0], 12); for (const x of [-0.2, 0, 0.2]) caja(t, n, [0.06, 0.7, 0.08], [x, 0.72, 0.84]); for (const s of [-1, 1]) { cil(c, n, 0.14, 0.16, 0.8, [s * 0.36, 1.5, -0.2], [0, 0, -s * 0.12], 12); toro(c, m, 0.16, 0.05, [s * 0.41, 1.9, -0.2], [PI / 2, 0, 0]); for (let i = 0; i < 4; i++) bola(c, n, 0.06, [s * (0.3 + i * 0.16), 1.22 - i * 0.12, 0.5 - i * 0.08]); } torno(c, m, [[0.86, 0.72], [0.82, 0.96], [0.6, 1.2], [0.24, 1.32], [0, 1.34]], [0, 0, -0.02], [0, 0, 0], [1, 1, 0.94]); },

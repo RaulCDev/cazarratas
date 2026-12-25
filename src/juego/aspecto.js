@@ -1,9 +1,10 @@
 // What each kind of rat looks like: colours, fur pattern, proportions and accessories. The models are in motor/fauna.js.
 import { COSAS, esqueleto, gelatina, nudo, rata } from '../motor/fauna.js';
 import { GALAS, balaC, calavera, coloso, peluca, rueda, tomo } from '../motor/galas.js';
+import { OFICIOS } from '../motor/oficios.js';
 import { metal, tono } from '../motor/tono.js';
 
-Object.assign(COSAS, GALAS); const PIEL = 0xe89a94;
+Object.assign(COSAS, GALAS, OFICIOS); const PIEL = 0xe89a94;
 export const ASPECTO = {
   // the horde
   comun: { lomo: 0x8a6846, vientre: 0xcdb48e, piel: PIEL },
@@ -36,6 +37,12 @@ export const ASPECTO = {
   presidiaria: { lomo: 0xb4a698, vientre: 0xe0d6c8, piel: PIEL, gordo: 1.04, ceja: true, pesada: true, a: ['preso'] },
   mutante: { lomo: 0x24b8a0, vientre: 0xb8f4d4, piel: 0xe088d8, mancha: 0xb048d8, pat: 1, mp: [10, 0.32, 3], ojo: 0xffe040, pelo: 0.18, a: ['probeta'] },
   diva: { lomo: 0xe8a884, vientre: 0xffe4cc, piel: 0xf4a4a4, gordo: 1.3, pelo: 0.12, pestana: true, pesada: true, a: ['diva'] },
+  tragaperras: { lomo: 0xf4e6cc, vientre: 0xffffff, piel: PIEL, gordo: 1.08, pelo: 0.14, pesada: true, a: ['tragaperras'] },
+  flautista: { lomo: 0xb87c48, vientre: 0xf0d4a8, piel: PIEL, cola: 1.1, alza: 0.34, a: ['flautista'] },
+  vampira: { lomo: 0xccc4e0, vientre: 0xf4f0fc, piel: 0xd898b4, ojo: 0xf01830, oreja: 1.12, pelo: 0.12, a: ['vampira'] },
+  pirata: { lomo: 0x946a48, vientre: 0xdcb88c, piel: PIEL, gordo: 1.04, a: ['pirata'] },
+  colmena: { lomo: 0xffc628, vientre: 0xfff0b0, piel: 0xf0a070, mancha: 0x30242c, pat: 2, mp: [5.6, 0.42, -9], gordo: 1.12, pelo: 0.3, pesada: true, a: ['colmena'] },
+  camarera: { lomo: 0xb8a8b8, vientre: 0xf4ecf4, piel: PIEL, pestana: true, a: ['camarera'] },
   papa: { lomo: 0xa88468, vientre: 0xf0dcc4, piel: PIEL, gordo: 1.16, nariz: 0xff2030, a: ['navidad', 'regalos'] },
 };
 export const JEFES = { // in a bigger cell

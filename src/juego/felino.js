@@ -12,7 +12,7 @@ function zarpazo(c, g, i, mueve = true) {
   const d = S.danoGato * (g.boca ? S.guardia : 1) * (g.mimo > 0 ? 1.5 : 1); c.golpea(x - g.dir * 0.8, z, 5.5); c.en(x, z, S.radioGato, (k) => c.dana(k, d, MU.zarpa, false, 1, c.blanco(k, x, z))); c.emite('zarpa', x, z, { r: S.radioGato, dir: g.dir });
 }
 // a rat within reach that can be struck, at random so that the cat zigzags; special ones first
-function cercana(c, g, r) { let m = -1, v = 0; c.en(g.x, g.z, r, (i) => { if (c.bo[i] || c.inv[i] > 0) return; const p = c.R() + (c.especial(i) ? 1 : 0); if (p > v) { v = p; m = i; } }); return m; }
+function cercana(c, g, r) { let m = -1, v = 0; c.en(g.x, g.z, r, (i) => { if (c.bo[i] || c.inv[i] > 0 || c.mia(i)) return; const p = c.R() + (c.especial(i) ? 1 : 0); if (p > v) { v = p; m = i; } }); return m; }
 
 // the player's order: on a burrow, go and plug it (or stop doing it); anywhere else, leap there with a shockwave
 export function ordena(c, x, z, r = 3) {

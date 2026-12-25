@@ -33,7 +33,7 @@ test('a boss loses a tenth of its health, only once, and half of its shield', ()
   for (const i of [0, 3, 8, 13, 15]) {
     const { e, c } = monta(i); e.quedan = 0; for (let n = 0; n < 600 && c.jefe < 0; n++) c.paso(DT); const j = c.jefe; assert.ok(j >= 0); c.jf.cd = 1e9; c.jf.hito = 0; const v = c.hp[j]; c.jf.esc = 0; e.carga = 1; assert.ok(lanzaTramoya(c)); corre(c); if (c.jf.esc) continue; const f = (v - c.hp[j]) / c.hpM[j]; assert.ok(f > 0.095 && f < 0.16, `${c.D.tema}: ${f}`);
   }
-  const { e, c } = monta(3); e.quedan = 0; for (let n = 0; n < 600 && c.jefe < 0; n++) c.paso(DT); c.jf.cd = 1e9; c.jf.hito = 0; c.jf.esc = c.jf.escM = 12; const v = c.hp[c.jefe]; e.carga = 1; lanzaTramoya(c); corre(c); assert.equal(c.jf.esc, 6); assert.ok(c.hp[c.jefe] > v * 0.98);
+  const { e, c } = monta(3); e.quedan = 0; for (let n = 0; n < 600 && c.jefe < 0; n++) c.paso(DT); c.jf.cd = 1e9; c.jf.hito = 0; c.jf.esc = c.jf.escM = 12; c.S.especial = 0; for (let k = 0; k < c.nl; k++) if (c.lista[k] !== c.jefe) c.tipo[c.lista[k]] = 0; /* no dynamite, and no slot machines either */ const v = c.hp[c.jefe]; e.carga = 1; lanzaTramoya(c); corre(c); assert.equal(c.jf.esc, 6); assert.ok(c.hp[c.jefe] > v * 0.98);
   for (const [roto, S, menos, mas] of [[99, 0.12, 0.23, 0.3], [99, 0.5, 0.395, 0.46]]) { const { e, c } = monta(0); e.quedan = 0; for (let n = 0; n < 600 && c.jefe < 0; n++) c.paso(DT); c.jf.cd = 1e9; c.jf.hito = 0; c.jf.roto = roto; c.S.jefeTram = S; const v = c.hp[c.jefe]; e.carga = 1; lanzaTramoya(c); corre(c); const f = (v - c.hp[c.jefe]) / c.hpM[c.jefe]; assert.ok(f > menos && f < mas, `twice when it is wide open, but never the whole fight: ${f}`); }
 });
 
