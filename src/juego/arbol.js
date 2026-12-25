@@ -9,7 +9,7 @@ const url = {}; export const urlIcono = (k) => (url[k] = url[k] || icono(k, 4).t
 const nombreRama = (k) => T(RAMAS[k][1], RAMAS[k][2]), LOTES = [1, 10, 999];
 
 export function crearArbol(e, alComprar) {
-  const cap = $('arbol'), lona = $('lona'), nodos = $('nodos'), ficha = $('ficha'), el = {}, islas = {}; let px = 0, py = 0, z = 0, sel = null, dedos = new Map(), rep = 0, movido = false, tactil = false, lote = 0;
+  const cap = $('arbol'), lona = $('lona'), nodos = $('nodos'), ficha = $('ficha'), el = {}, islas = {}; let px = 0, py = 0, z = 0, sel = null, dedos = new Map(), rep = 0, movido = false, tactil = false, lote = 0, pocas = false, letra = ''; /* pocas: the first visits, with half a dozen skills in sight */
   const NS = 'http://www.w3.org/2000/svg', frag = document.createDocumentFragment();
   for (const id of IDS) {
     const n = ARBOL[id], b = document.createElement('button'); b.className = 'nodo'; b.dataset.id = id; b.style.left = n.x * DX + 'px'; b.style.top = n.y * DY + 'px'; b.hidden = true;
@@ -46,14 +46,20 @@ export function crearArbol(e, alComprar) {
       const n = ARBOL[sel], l = nivel(e, sel), ll = lleno(e, sel), si = activa(e, sel), otras = n.grupo ? GRUPOS[n.grupo].filter((k) => k !== sel).map((k) => ARBOL[k].n).join(T(' or ', ' o ')) : '', toca = tactil ? T('Tap again to', 'Toca otra vez para') : T('Click to', 'Clic para');
       const h = `<h3>${n.n}</h3><p>${n.d(Math.max(l, 1))}</p>${ll || !l ? '' : `<p class="sig">${T('Next', 'Siguiente')}: ${n.d(l + 1)}</p>`}${n.grupo ? `<p class="bif">${T(`Choice: this or ${otras}. Only one is active, and you can switch for free at any time. They share the same level.`, `Elección: esta o ${otras}. Solo una está activa y puedes cambiar gratis cuando quieras. Comparten el mismo nivel.`)}</p>` : ''}<p class="pie">${n.grupo && l && !si ? `${toca} ${T('switch to this one, free.', 'cambiar a esta, gratis.')}` : ll ? T('Maxed out', 'Al máximo') : `${T('Costs', 'Cuesta')} ${precio(sel)}. ${toca} ${T('buy', 'comprar')}${tactil ? '.' : T('; hold to repeat.', '; mantén pulsado para repetir.')}`}</p>`;
       if (ficha.dataset.h !== h) { ficha.dataset.h = h; ficha.innerHTML = h; }
-    } else ficha.hidden = true;
+    } else if (pocas && !sel) { const h = `<p class="guia">${tactil || matchMedia('(pointer: coarse)').matches ? T('The ones with a green frame are within your means: tap one to read it, and again to buy it. The green numbers above say which branches have more.', 'Las del marco verde ya las puedes pagar: toca una para leerla y otra vez para comprarla. Los números verdes de arriba dicen en qué ramas hay más.') : T('The ones with a green frame are within your means: click one to buy it. Every skill opens the way to new ones.', 'Las del marco verde ya las puedes pagar: haz clic en una para comprarla. Cada habilidad abre el camino a otras nuevas.')}</p>`; if (ficha.dataset.h !== h) { ficha.dataset.h = h; ficha.innerHTML = h; } ficha.hidden = false; } else ficha.hidden = true;
     $('oro2').textContent = num(e.oro); $('sellos2').textContent = num(e.sellos); $('lote').textContent = T('Buy ', 'Comprar ') + ['x1', 'x10', T('max', 'máx.')][lote];
   }
   $('lote').onclick = () => { lote = (lote + 1) % LOTES.length; pinta(); };
-  const coloca = () => { const w = innerWidth, h = innerHeight; px = Math.max(-LIM[1] * z + w * 0.3, Math.min(-LIM[0] * z + w * 0.7, px)); py = Math.max(-LIM[3] * z + h * 0.35, Math.min(-LIM[2] * z + h * 0.65, py)); lona.style.transform = `translate(${px}px,${py}px) scale(${z})`; cap.classList.toggle('lejos', z < 0.45); };
+  const coloca = () => { const w = innerWidth, h = innerHeight; px = Math.max(-LIM[1] * z + w * 0.3, Math.min(-LIM[0] * z + w * 0.7, px)); py = Math.max(-LIM[3] * z + h * 0.35, Math.min(-LIM[2] * z + h * 0.65, py)); lona.style.transform = `translate(${px}px,${py}px) scale(${z})`; { const k = Math.max(1, Math.min(movil() ? 1.45 : pocas ? 1.7 : 1.25, 0.8 / z)).toFixed(2); if (k !== letra) lona.style.setProperty('--k', letra = k); } /* the further away you look from, the bigger the lettering */ cap.classList.toggle('lejos', z < 0.45 && !pocas); };
   const techo = () => $('indice').getBoundingClientRect().bottom, mira = (x, y, k) => { z = k; px = innerWidth / 2 - x * z; py = (innerHeight + techo() - 34) / 2 - y * z; coloca(); }; // the index takes one row or two
-  function encuadra(l, max = 1) { const xs = l.map((k) => ARBOL[k].x * DX), ys = l.map((k) => ARBOL[k].y * DY), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys); mira((a + b) / 2, (c + d) / 2 + 10, Math.max(innerWidth < 700 ? 0.5 : 0.46, Math.min(max, (innerWidth - 40) / (b - a + DX), (innerHeight - techo() - 46) / (d - c + DY + 90)))); }
-  const irA = (k) => { const v = islas[k].m.filter(visto); encuadra(v.length > 1 ? v : islas[k].m); };
+  const movil = () => innerWidth < 700, abiertas = () => IDS.filter((id) => abierto(e, id)), barata = (l) => l.filter((id) => puede(e, id) && (!ARBOL[id].grupo || activa(e, id) || !nivel(e, id))).sort((a, b) => (ARBOL[a].sellos ? 0 : coste(e, a)) - (ARBOL[b].sellos ? 0 : coste(e, b)))[0];
+  function encuadra(l, max = 1, min = movil() ? 0.62 : 0.46) { const xs = l.map((k) => ARBOL[k].x * DX), ys = l.map((k) => ARBOL[k].y * DY), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys); mira((a + b) / 2, (c + d) / 2 + 10, Math.max(min, Math.min(max, (innerWidth - 40) / (b - a + DX), (innerHeight - techo() - 46) / (d - c + DY + 90)))); }
+  const irA = (k) => { const v = islas[k].m.filter(visto), l = v.length > 1 ? v : islas[k].m, q = barata(l); encuadra(l); if (q && !alaVista(q)) { px = innerWidth / 2 - ARBOL[q].x * DX * z; coloca(); if (!alaVista(q)) { py = (innerHeight + techo()) / 2 - ARBOL[q].y * DY * z; coloca(); } } }; /* if the branch does not fit, what you can buy goes first */
+  const alaVista = (id) => { const x = ARBOL[id].x * DX * z + px, y = ARBOL[id].y * DY * z + py, m = 40 * z; return x > m && x < innerWidth - m && y > techo() + m && y < innerHeight - m * 2.4; };
+  function llega() { // where the screen opens: the first visits, everything there is; after that, wherever there is something to buy
+    const l = abiertas(), antes = pocas, q = barata(IDS); pocas = l.length < 10; cap.classList.toggle('pocas', pocas); if (pocas && !movil()) { encuadra(l, 1, 0.3); return; }
+    if (!z && !movil()) mira(0, 0, Math.min(0.64, innerWidth / 900, (innerHeight - techo() + 14) / 1180)); else if (!z || antes) irA(ARBOL[q || 'mazo'].rama || Object.keys(RAMAS)[0]); else coloca(); if (q && !IDS.some((id) => puede(e, id) && alaVista(id))) irA(ARBOL[q].rama);
+  }
   const zoom = (f, x, y) => { const n = Math.max(0.12, Math.min(1.6, z * f)); px = x - (x - px) * n / z; py = y - (y - py) * n / z; z = n; coloca(); };
   const para = () => { clearTimeout(rep); rep = 0; };
   cap.addEventListener('pointerdown', (v) => {
@@ -70,6 +76,6 @@ export function crearArbol(e, alComprar) {
   cap.addEventListener('wheel', (v) => { if (v.target.closest('#indice')) return; v.preventDefault(); zoom(Math.exp(-v.deltaY * 0.0012), v.clientX, v.clientY); }, { passive: false });
   addEventListener('resize', () => { if (!cap.hidden) coloca(); });
   const comprables = () => IDS.filter((id) => (!ARBOL[id].grupo || !ARBOL[id].op) && puede(e, id));
-  return { pinta, irA, abre() { cap.hidden = false; sel = null; pinta(); if (!z) mira(0, 0, Math.min(0.64, innerWidth / 900, (innerHeight - techo() + 14) / 1180)); else coloca(); }, cierra() { cap.hidden = true; para(); dedos.clear(); }, cuantas: () => comprables().length };
+  return { pinta, irA, abre() { cap.hidden = false; sel = null; pinta(); llega(); pinta(); }, cierra() { cap.hidden = true; para(); dedos.clear(); }, cuantas: () => comprables().length };
 }
 export { clave };

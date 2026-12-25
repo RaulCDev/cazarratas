@@ -30,7 +30,7 @@ const APUNTES = { // texts that do not fit the pattern: (value, level) => senten
   lupa: () => T('New tool: hold it still over a rat and the sun does the rest. The longer you hold, the hotter it gets', 'Nueva herramienta: déjala quieta sobre una rata y el sol hace el resto. Cuanto más aguantas, más quema'),
   sierra: () => T('New tool: throw a saw that bounces off the walls and cuts everything in its way', 'Nueva herramienta: lanza una sierra que rebota en las paredes y corta todo lo que pilla'),
   desague: () => T('New tool: opens a hole that swallows rats in a whirlpool. When it is full, it spits them out into the air', 'Nueva herramienta: abre un agujero que se traga las ratas en un remolino. Cuando se llena, las escupe por los aires'),
-  vudu: () => T('New tool: stick pins in the doll. Every rat of the kind you click feels them, wherever it is', 'Nueva herramienta: clava alfileres en el muñeco. Los sienten todas las ratas de la especie que señales, estén donde estén'),
+  vudu: () => T('New tool: stick pins in the doll. Every rat of the kind you pick feels them, wherever it is', 'Nueva herramienta: clava alfileres en el muñeco. Los sienten todas las ratas de la especie que señales, estén donde estén'),
   autoTram: () => T('Somebody pulls the lever for you as soon as the place is packed', 'Alguien tira de la palanca por ti en cuanto el sitio está lleno'),
   escoba: () => T('New tool: a broom as big as the arena sweeps it from one side to the other', 'Nueva herramienta: una escoba tan grande como la plaza la barre de lado a lado'),
 };
@@ -53,7 +53,7 @@ const icoDe = ([s], rama) => { const [a, b] = s.split('.'); return a === 'escude
 export const ARBOL = {}, GRUPOS = {}; // a node is { n, ico, de, max, base, sube, sellos, ef, rama, x, y, d(level) }; choices also have { grupo, op }
 export function planta(nombreRata) {
   const pon = (id, q) => { if (ARBOL[id]) throw new Error(`two skills are called ${id}`); ARBOL[id] = { ...q, x: SITIOS[id]?.[0] ?? 0, y: SITIOS[id]?.[1] ?? 0, d: (l) => q.ef.map((f) => frase(f, l, nombreRata)).join('. ') + '.' }; };
-  pon('mazo', { n: T('Purge Mallet', 'Mazo de Purga'), ico: 'mazo', max: 1, base: 0, ef: [], prof: 0 }); ARBOL.mazo.d = () => T('Your first tool. One click, one rat.', 'Tu primera herramienta. Un clic, una rata.');
+  pon('mazo', { n: T('Purge Mallet', 'Mazo de Purga'), ico: 'mazo', max: 1, base: 0, ef: [], prof: 0 }); ARBOL.mazo.d = () => T('Your first tool. One blow, one rat.', 'Tu primera herramienta. Un golpe, una rata.');
   for (const [rama, t] of Object.entries(TEXTO)) {
     const filas = t.trim().split('\n').map((l) => l.split('|').map((q) => q.trim())), prof = { mazo: -1 }, c0 = RAMAS[rama][3];
     for (const f of filas) { const id = f[0].replace('?', ''); if (prof[f[1]] === undefined) throw new Error(`${id}: unknown parent ${f[1]}`); prof[id] = prof[f[1]] + 1; } const hondo = Math.max(...Object.values(prof));

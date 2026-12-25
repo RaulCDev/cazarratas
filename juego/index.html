@@ -37,7 +37,7 @@
   <nav id="menu">
     <button id="btaller" class="marco" title="Workshop (T)" data-es-title="Taller (T)"><i data-ico="taller"></i><span data-es="Taller">Workshop</span></button>
     <button id="bmapa" class="marco" title="City map (M)" data-es-title="Mapa de la ciudad (M)"><i data-ico="torre"></i><span data-es="Mapa">Map</span></button>
-    <button id="bplagas" class="marco" title="Special rats (B)" data-es-title="Ratas especiales (B)"><i data-ico="libro"></i><span data-es="Plagas">Vermin</span></button>
+    <button id="bplagas" class="marco" title="Vermin book (B)" data-es-title="Libro de plagas (B)"><i data-ico="libro"></i><span data-es="Plagas">Vermin</span><em hidden></em></button>
     <button id="bajustes" class="marco" title="Settings" data-es-title="Ajustes"><i data-ico="engranaje"></i><span data-es="Ajustes">Settings</span></button>
   </nav>
   <div id="evento" class="marco" hidden><b id="enombre"></b><p id="etexto"></p><div class="barra"><i></i></div></div>
@@ -45,6 +45,8 @@
   <button id="tramoya" hidden><i data-ico></i><u></u><kbd>X</kbd><em id="ncargas" hidden></em></button>
   <div id="racha" hidden></div>
   <div id="aviso" role="status"></div>
+  <div id="hallazgo" role="status" hidden></div>
+  <div id="llegada" role="status" hidden></div>
   <div id="siguiente" class="marco" hidden><div><h2 data-es="Sector limpio">Sector clean</h2><p id="premio"></p></div><button id="bsig" class="oroso" data-es="Siguiente sector">Next sector</button></div>
   <div id="abajo">
     <button id="furia" title="Holy Fury (F)" data-es-title="Furia santa (F)" hidden><i data-ico="calavera"></i><u></u><kbd>F</kbd></button>
@@ -78,6 +80,12 @@
   <header><div><h2 data-es="Se busca">Wanted</h2><p data-es="Haz lo que pide la pista y vendrá a la caza. Entonces dale: cada golpe cuenta como uno.">Do what the tip says and she will join the hunt. Then hit her: every blow counts as one.</p></div><div class="saldo"><i data-ico="chatarra"></i><b id="chatarra2"></b></div><button class="marco cerrar" data-es="Volver a la caza">Back to the hunt</button></header>
   <div id="tabcuerpo"><section id="tablista"></section><footer id="tabpie"></footer></div>
   <div id="tabgrande" hidden><canvas></canvas></div>
+</div>
+
+<div id="album" class="capa" hidden>
+  <header><div><h2 data-es="Libro de plagas">Vermin book</h2><p id="albdice" role="status"></p></div><button class="marco cerrar" data-es="Volver a la caza">Back to the hunt</button></header>
+  <div id="albcuerpo"></div>
+  <div id="albgrande" hidden></div>
 </div>
 
 <div id="mazmorra" class="capa clara" hidden>
