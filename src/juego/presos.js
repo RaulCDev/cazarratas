@@ -24,11 +24,12 @@ export function libraSitio(e, S) { if (caben(e, S)) return true; const l = e.pre
 export function apresa(e, S, t, n = e.sector, w) { if (!caben(e, S)) return false; const p = { t, n, v: 1, f: {}, r: 0 }; if (w) p.w = w; (e.presos ||= []).push(p); return true; } // `w`: which outlaw she is, if she comes from the Wanted board
 
 // ---- pain ----
-const BASE = 0.068, CANSA = 0.34, ALIVIA = 0.3;
+export const BASE = 0.068, PENA = 1.5;
+const CANSA = 0.34, ALIVIA = 0.3;
 export const ganas = (p, k) => Math.max(0.3, 0.8 ** ((p.f[k] || 0) * 1.7)); // the same thing over and over stops working; doing something else in between brings it back
 // q: how well it was done, where 1 is one good action. Returns what it did, already taken from its will
 export function hiere(e, S, p, k, q, extra = 1) {
-  const g = UTILES.includes(k) ? ganas(p, k) : 1, yo = quienEs(p), tr = trato(yo, k), d = Math.min(p.v, BASE * q * g * tr * extra * S.dPreso ** 0.6 / aguante(p)); p.v = Math.max(0, p.v - d); if (p.v < 1e-6) p.v = 0;
+  const g = UTILES.includes(k) ? ganas(p, k) : 1, yo = quienEs(p), tr = trato(yo, k), d = Math.min(p.v, BASE * q * g * tr * extra * (p.pena > 0 && k !== 'cosa' ? PENA : 1) * S.dPreso ** 0.6 / aguante(p)); p.v = Math.max(0, p.v - d); if (p.v < 1e-6) p.v = 0;
   if (UTILES.includes(k)) { p.f[k] = Math.min(4, (p.f[k] || 0) + CANSA * q); for (const j of UTILES) if (j !== k && p.f[j]) p.f[j] = Math.max(0, p.f[j] - ALIVIA * q); (e.probado ||= {})[yo] = (e.probado[yo] || 0) | 1 << UTILES.indexOf(k); }
   return { d, n: Math.max(1, Math.round(d * entero(p))), tr, g, roto: p.v <= 0 };
 }

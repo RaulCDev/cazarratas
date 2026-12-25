@@ -195,3 +195,37 @@ i[data-ico] { display: inline-block; width: 32px; height: 32px; background-size:
 @media (max-height: 560px) and (min-width: 640px) { #sector { top: 8px; width: 300px; } #sector h1 { font-size: 24px; margin-bottom: 3px; } #ciudad { display: none; } #sector.duelo #ciudad { display: block; font-size: 16px; } #abajo { flex-direction: row; } #barbol { position: absolute; margin: 0; font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { #furia.lista, #tramoya.lista, #tramoya.llega, #cajas.hay, #cajas.llega, #bcartel.hay, #bcartel.viene, #bcartel.llega, #buscada.prisa, .busca.viene .cartel, .busca.nueva, .nota.cambia, #tabgrande canvas, .cromo.sale canvas, .cromo.nuevo, .cromo .brillo, .premio, #hallazgo .naipe .brillo, #menu button, .arma.llega, #barbol.mira, #barbol.mira::before { animation: none !important; } #logro { transition: none; } #cursor.da canvas { animation: none; } #aviso { transition: none; } }
 @media (max-width: 480px) { #arbol header h2 { position: absolute; opacity: 0; pointer-events: none; } #arbol header button { flex: 1; } }
+
+/* Keep the dungeon controls within reach and leave the right side for the rank and timers. */
+@media (max-width: 1000px) {
+  #mdice { max-width: min(330px, calc(100vw - 120px)); }
+  #mpista { min-height: 2.1em; display: grid; align-items: center; }
+  #mutiles { gap: clamp(5px, 1.5vw, 9px); }
+  #mutiles .util { --l: min(56px, 14vw); --i: min(42px, 10.5vw); }
+  #mazmorra:not([hidden]) ~ #logro { top: 5px; max-width: calc(100vw - 22px); padding: 3px 8px; gap: 6px; }
+  #mazmorra:not([hidden]) ~ #logro h4 { font-size: 20px; }
+  #mazmorra:not([hidden]) ~ #logro p { font-size: 15px; line-height: 1; }
+}
+@media (max-width: 370px) {
+  #mazmorra > header h2 { font-size: 23px; }
+  #mazmorra > header button { padding: 5px 6px; font-size: 16px; }
+  #mlibro { gap: 2px; }
+  #mdice { font-size: 17px; }
+  #mpista { font-size: 16px; }
+}
+@media (min-width: 640px) and (max-width: 1000px) and (max-height: 559px) {
+  #mazmorra > header h2 { display: none; }
+  #mazmorra > header { justify-content: flex-end; }
+  #mazmorra > header button { padding: 4px; font-size: 15px; }
+  #mpreso { top: 8px; width: min(32vw, 300px); padding: 2px 6px; }
+  #mpreso h3 { font-size: 20px; margin-bottom: 0; }
+  #mcola { top: 8px; right: 68%; }
+  #mpie { bottom: 6px; gap: 4px; }
+  #mpista { min-height: 0; font-size: 16px; }
+  #mutiles .util { --l: 42px; --i: 32px; }
+  #mazmorra:not([hidden]) ~ #logro { top: auto; bottom: 8px; left: 8px; max-width: calc(50vw - 172px); transform: translateX(-120%); }
+  #mazmorra:not([hidden]) ~ #logro.ver { transform: none; }
+  #mazmorra:not([hidden]) ~ #logro p { display: none; }
+  #mazmorra:not([hidden]) ~ #logro i { width: 24px; height: 24px; }
+  #mdice { max-width: min(230px, 30vw); font-size: 17px; }
+}

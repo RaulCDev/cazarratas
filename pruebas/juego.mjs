@@ -137,6 +137,65 @@ const PARTES = {
     await p.fill('#tnombre', 'Misifú'); await p.keyboard.press('Enter'); ok(await E(() => cazarratas.e.gato.nombre === 'Misifú'), 'the cat can be renamed'); await p.click('#tpest [data-k=reliquias]'); await T(500); await foto('taller-reliquias'); await p.click('#tpest [data-k=logros]'); await T(200); await foto('taller-logros'); ok(await E(() => document.querySelectorAll('.logro').length > 50), 'the feats are listed'); await p.click('#taller .cerrar'); await T(400); await foto('dragon');
     await E(() => { cazarratas.e.diario = { dia: 'x', racha: 2 }; cazarratas.e.muertes = 500; }); const g = await E(() => cazarratas.e.cajas.hierro || 0); await p.reload(); ok(await hasta(() => document.querySelector('.semana'), null, 6000), 'the daily gift waits for you'); await foto('regalo'); ok(await E((g) => cazarratas.e.cajas.hierro > g && cazarratas.e.diario.racha === 3, g), 'and hands over the crate'); ok(await E(() => cazarratas.e.gato.sombrero === 'chef' && cazarratas.e.mazo.cabeza === 'dragon'), 'clothes and mallet survive a reload');
   },
+  async apegos({ p, ok, E, T, foto, hasta }) {
+    const listo = () => hasta(() => cazarratas.mazmorra.fase === 'tortura');
+    const donde = () => E(() => {
+      const m = cazarratas.mazmorra, [x, y] = m.cosa;
+      return [x * innerWidth / m.lo.w, y * innerHeight / m.lo.h];
+    });
+    const entra = async () => {
+      await E(() => { cazarratas.llegada.quita(); cazarratas.ve('mazmorra'); });
+      ok(await listo(), 'the chair has arrived');
+    };
+    await E(() => {
+      const { e, campo } = cazarratas;
+      Object.assign(e.arbol, { tenazas: 1, gato: 1 });
+      e.presos = ['minera', 'rey'].map(t => ({ t, n: 9, v: 1, f: {}, r: 0 }));
+      campo.refresca();
+    });
+    await entra();
+    await p.click('#mutiles button:nth-child(4)');
+    const sitio = await donde();
+    await p.mouse.move(...sitio);
+    ok(await hasta(() => document.getElementById('mpista').textContent.includes('three times')), 'hover explains the keepsake');
+    await p.mouse.click(...sitio);
+    ok(await E(() => {
+      const m = cazarratas.mazmorra;
+      return m.act.c === 1 && m.cara.cosaN === 1 && !m.I.rayos.si && !m.act.f.rayos && !m.pena;
+    }), 'the first blow frees the canary without firing the electrodes');
+    await T(450); await foto('apego-grietas');
+    await p.touchscreen.tap(...sitio);
+    ok(await E(() => JSON.parse(localStorage.getItem('cazarratas')).presos[0].c === 2), 'the second blow is saved immediately');
+    await p.reload(); await hasta(() => window.cazarratas); await entra();
+    ok(await E(() => cazarratas.mazmorra.cara.cosaN === 2), 'the cracks survive a reload');
+    const xy = await donde(), oro = await E(() => cazarratas.e.oro);
+    await p.touchscreen.tap(...xy);
+    ok(await E(o => {
+      const { e, mazmorra: m } = cazarratas;
+      return !m.cosa && m.cara.rota && m.anicos > 0 && m.pena > 0 && m.pena <= 8 && e.oro > o && e.trastos.minera === 1;
+    }, oro), 'the cart shatters, pays out and starts the grief timer');
+    await T(450); await foto('apego-corazon');
+    await p.touchscreen.tap(...xy);
+    ok(await E(() => cazarratas.e.cuenta.disgustos === 1 && cazarratas.e.trastos.minera === 1), 'no second payout');
+    await p.click('#mcola button:nth-child(2)'); await listo();
+    ok(await E(() => {
+      const m = cazarratas.mazmorra;
+      return m.act.t === 'rey' && !!m.cosa && !m.pena && !m.anicos;
+    }), 'the king has a fresh portrait and no grief');
+    await p.setViewportSize({ width: 844, height: 390 }); await T(300);
+    const retrato = await donde();
+    for (let i = 0; i < 3; i++) await p.touchscreen.tap(...retrato);
+    ok(await E(() => cazarratas.e.trastos.rey === 1 && cazarratas.e.cuenta.disgustos === 2), 'three fast taps also work in landscape');
+    await T(400); await foto('apego-horizontal');
+    await p.setViewportSize({ width: 320, height: 568 }); await T(300);
+    await p.click('#mcola button:first-child'); await listo();
+    ok(await E(() => {
+      const m = cazarratas.mazmorra, r = document.getElementById('mutiles').getBoundingClientRect();
+      return m.act.t === 'minera' && !m.cosa && m.pena > 0 && r.left >= 0 && r.right <= innerWidth;
+    }), 'the miner still has the remaining time and all six controls fit');
+    await foto('apego-pequeno');
+    ok(await hasta(() => !cazarratas.mazmorra.pena && !cazarratas.mazmorra.anicos, null, 16000), 'the damage bonus expires');
+  },
   async mazmorra(H) {
     const { p, ok, E, T, foto, hasta } = H; await E(() => { const { e, campo } = cazarratas; Object.assign(e.arbol, { gato: 3, tenazas: 1 }); e.muertes = 40; campo.refresca(); cazarratas.elige('tenazas'); }); await T(300); ok(await E(() => !document.getElementById('celda').hidden && document.getElementById('npresos').hidden), 'owning the tongs shows the way to the dungeon');
     const donde = (k) => E((k) => { const m = cazarratas.mazmorra, [x, y] = m.sitio(k); return [x * innerWidth / m.lo.w, y * innerHeight / m.lo.h]; }, k), vol = () => E(() => cazarratas.mazmorra.act.v), coge = () => E(() => { const { campo: c, donde } = cazarratas; let m = null, q = 1e9; for (let k = 0; k < c.nl; k++) { const i = c.lista[k]; if (c.est[i] !== 1 || c.bo[i] || c.aire[i]) continue; const s = donde(c.x[i], c.y[i] + 0.45, c.z[i]), d = Math.hypot(s[0] - 800, s[1] - 500); if (d < q) { q = d; m = s; } } return m; });
@@ -166,7 +225,8 @@ const PARTES = {
     await p.setViewportSize({ width: 390, height: 800 }); await p.click('#caja .cierra'); await T(600); await foto('movil'); ok(await E(() => document.documentElement.scrollWidth <= innerWidth), 'no overflow on mobile'); await p.click('#barbol'); await T(300); await foto('movil-arbol'); await p.click('#arbol .cerrar'); await E(() => { cazarratas.e.cajas = { hierro: 2 }; }); await p.click('#btaller'); await T(500); await foto('movil-taller'); await p.click('#tpest [data-k=gato]'); await T(700); await foto('movil-gato'); await p.click('#tpest [data-k=cajas]'); await p.click('#tinfo .oroso'); await T(300); await p.click('#apertura', { position: { x: 200, y: 300 } }); await T(700); await p.click('#apertura', { position: { x: 200, y: 300 } }); await hasta(() => document.querySelector('#tbot button')); await foto('movil-caja'); ok(await E(() => document.documentElement.scrollWidth <= innerWidth), 'nor in the workshop');
   },
 };
-const COMO = { bolsillo: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } }; // the parts that are not played on a desktop
+const MOVIL = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
+const COMO = { bolsillo: MOVIL, apegos: MOVIL }; // the parts that are not played on a desktop
 // one after another and with nothing else running
 const SOLAS = {
   async mapas({ ok, E, T, foto }) { // every scene is built, fills up and throws no errors
